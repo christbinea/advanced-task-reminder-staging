@@ -6,7 +6,12 @@ from django.core.exceptions import ValidationError
 from brp.models import Course, GradingComponent
 from brp.services.parser import extract_text_from_pdf, parse_brp_components
 from core.services.demo_seed import seed_demo_courses_and_brp
-
+from django.http import HttpResponse
+from brp.services.json_io import (
+    export_courses_to_json,
+    import_courses_from_json,
+    apply_builtin_preset,
+)
 
 @login_required
 def brp_dashboard(request):
@@ -150,4 +155,48 @@ def delete_course(request, course_id):
         course_name = course.name
         course.delete()
         messages.info(request, f"Mata kuliah '{course_name}' berhasil dihapus.")
+    return redirect("brp:dashboard")
+
+@login_required
+def export_brp_json(request):
+    json_str = export_courses_to_json(request.user)
+    response = HttpResponse(json_str, content_type="application/json")
+    response["Content-Disposition"] = 'attachment; filename="atr-brp-preset.json"'
+    return response
+
+
+@login_required
+def import_brp_json(request):
+    if request.method == "POST":
+        json_file = request.FILES.get("json_file")
+        if not json_file:
+            messages.error(request, "Pilih file .json terlebih dahulu.")
+            return redirect("brp:dashboard")
+
+        try:
+            raw_text = json_file.read().decode("utf-8")
+            result = import_courses_from_json(request.user, raw_text)
+            messages.success(
+                request,
+                f"Impor JSON berhasil! ({result['created']} matkul baru, {result['updated']} matkul diperbarui).",
+            )
+        except UnicodeDecodeError:
+            messages.error(request, "File harus berformat teks UTF-8 (.json).")
+        except ValueError as e:
+            messages.error(request, str(e))
+
+    return redirect("brp:dashboard")
+
+
+@login_required
+def load_builtin_preset(request):
+    if request.method == "POST":
+        try:
+            result = apply_builtin_preset(request.user, "fasilkom_sem1.json")
+            messages.success(
+                request,
+                f"Preset Fasilkom Semester 1 berhasil diterapkan! ({result['created']} baru, {result['updated']} diperbarui).",
+            )
+        except (FileNotFoundError, ValueError) as e:
+            messages.error(request, str(e))
     return redirect("brp:dashboard")

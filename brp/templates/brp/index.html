@@ -18,6 +18,26 @@
                         ⚡ Muat Demo Fasilkom
                     </button>
                 </form>
+                <div class="flex flex-wrap items-center gap-2 mt-2">
+    <form action="{% url 'brp:load_preset' %}" method="POST">
+        {% csrf_token %}
+        <button type="submit" class="px-3 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700">
+            Preset Sem 1 Fasilkom
+        </button>
+    </form>
+
+    <a href="{% url 'brp:export_json' %}" class="px-3 py-2 bg-slate-800 text-white text-xs font-semibold rounded-lg hover:bg-slate-900">
+        Export .JSON
+    </a>
+
+    <form action="{% url 'brp:import_json' %}" method="POST" enctype="multipart/form-data" class="flex items-center gap-1 bg-white px-2 py-1 rounded-lg">
+        {% csrf_token %}
+        <input type="file" name="json_file" accept=".json" required class="text-xs text-slate-600 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+        <button type="submit" class="px-3 py-1.5 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700">
+            Import .JSON
+        </button>
+    </form>
+</div>
             </div>
         </div>
     </nav>
