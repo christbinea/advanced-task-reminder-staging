@@ -145,6 +145,38 @@
                 </div>
             {% endif %}
         </section>
+        <!-- Integrasi Google Calendar Two-Way Sync (F1.4) -->
+        <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-4">
+            <div>
+                <h2 class="text-lg font-bold text-slate-800">Google Calendar Two-Way Sync</h2>
+                <p class="text-xs text-slate-500">
+                    Kirim deadline tugas ke Google Calendar dan tarik pembaruan jadwal secara dua arah.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                {% if user.preference.gcal_credentials_json %}
+                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        ● Terhubung
+                    </span>
+                    <form action="{% url 'core:gcal_sync' %}" method="POST">
+                        {% csrf_token %}
+                        <button type="submit" class="bg-indigo-600 text-white font-semibold rounded-lg px-4 py-2 text-xs hover:bg-indigo-700">
+                            Sync GCal Sekarang
+                        </button>
+                    </form>
+                    <form action="{% url 'core:gcal_disconnect' %}" method="POST">
+                        {% csrf_token %}
+                        <button type="submit" class="bg-rose-50 text-rose-600 border border-rose-200 font-semibold rounded-lg px-3 py-2 text-xs hover:bg-rose-100">
+                            Putuskan
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'core:gcal_connect' %}" class="bg-slate-800 text-white font-semibold rounded-lg px-4 py-2 text-xs hover:bg-slate-900">
+                        Hubungkan Google Calendar
+                    </a>
+                {% endif %}
+            </div>
+        </section>
         <!-- Daftar Mata Kuliah & Komponen BRP -->
         <section class="space-y-6">
             {% for course in courses %}
