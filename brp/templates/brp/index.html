@@ -54,7 +54,7 @@
         {% endif %}
 
         <!-- Form Tambah Mata Kuliah -->
-        <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-200"> 
             <h2 class="text-lg font-bold mb-3">Tambah Mata Kuliah Baru</h2>
             <form action="{% url 'brp:add_course' %}" method="POST" class="grid grid-cols-1 md:grid-cols-5 gap-3">
                 {% csrf_token %}
@@ -67,6 +67,84 @@
             </form>
         </section>
 
+<!-- Sinkronisasi Kalender SCELE / EMAS2 (.ics) -->
+        <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Sync Kalender SCELE / EMAS2 (.ics)</h2>
+                    <p class="text-xs text-slate-500">Tempel URL export kalender SCELE atau unggah file .ics untuk menarik deadline & memetakan bobot BRP secara otomatis.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    {{ tasks|length }} Tugas Tersinkronisasi
+                </span>
+            </div>
+
+            <form action="{% url 'brp:sync_scele' %}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                {% csrf_token %}
+                <input
+                    type="url"
+                    name="ics_url"
+                    placeholder="https://scele.cs.ui.ac.id/calendar/export_execute.php?..."
+                    class="border rounded-lg px-3 py-2 text-sm md:col-span-6"
+                >
+                <input
+                    type="file"
+                    name="ics_file"
+                    accept=".ics"
+                    class="border rounded-lg px-2.5 py-1.5 text-xs text-slate-600 md:col-span-4 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                >
+                <button type="submit" class="bg-indigo-600 text-white font-semibold rounded-lg px-4 py-2 text-sm hover:bg-indigo-700 md:col-span-2">
+                    Sync SCELE
+                </button>
+            </form>
+
+            {% if tasks %}
+                <div class="overflow-x-auto border-t pt-3">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-100 text-slate-600 uppercase text-xs">
+                            <tr>
+                                <th class="px-4 py-2">Tugas / Event</th>
+                                <th class="px-4 py-2">Mata Kuliah</th>
+                                <th class="px-4 py-2">Komponen BRP</th>
+                                <th class="px-4 py-2">Estimasi Bobot</th>
+                                <th class="px-4 py-2">Deadline (WIB)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            {% for task in tasks %}
+                                <tr>
+                                    <td class="px-4 py-2 font-medium text-slate-800">{{ task.title }}</td>
+                                    <td class="px-4 py-2">
+                                        {% if task.course %}
+                                            <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">{{ task.course.code }}</span>
+                                        {% else %}
+                                            <span class="text-xs text-slate-400">Belum terpetakan</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="px-4 py-2 text-xs text-slate-600">
+                                        {% if task.grading_component %}
+                                            {{ task.grading_component.name }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td class="px-4 py-2 font-semibold text-emerald-700">
+                                        {% if task.estimated_weight > 0 %}
+                                            {{ task.estimated_weight|floatformat:2 }}%
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td class="px-4 py-2 text-xs font-medium text-slate-700">
+                                        {{ task.deadline|date:"d M Y, H:i" }}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </section>
         <!-- Daftar Mata Kuliah & Komponen BRP -->
         <section class="space-y-6">
             {% for course in courses %}

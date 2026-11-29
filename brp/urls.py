@@ -15,4 +15,5 @@ urlpatterns = [
     path("export-json/", views.export_brp_json, name="export_json"),
     path("import-json/", views.import_brp_json, name="import_json"),
     path("preset/fasilkom-sem1/", views.load_builtin_preset, name="load_preset"),
+    path("sync-scele/", views.sync_scele_ics, name="sync_scele"),
 ]

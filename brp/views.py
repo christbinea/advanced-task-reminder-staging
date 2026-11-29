@@ -12,12 +12,15 @@ from brp.services.json_io import (
     import_courses_from_json,
     apply_builtin_preset,
 )
-
+from tasks.models import Task
+from core.services.scele_sync import fetch_ics_from_url, sync_ics_content_for_user
 @login_required
 def brp_dashboard(request):
     courses = Course.objects.filter(user=request.user).prefetch_related("components")
+    tasks = Task.objects.filter(user=request.user).select_related("course", "grading_component")
     context = {
         "courses": courses,
+        "tasks": tasks,
         "categories": GradingComponent.CATEGORY_CHOICES,
     }
     return render(request, "brp/index.html", context)
@@ -199,4 +202,29 @@ def load_builtin_preset(request):
             )
         except (FileNotFoundError, ValueError) as e:
             messages.error(request, str(e))
+    return redirect("brp:dashboard")
+
+@login_required
+def sync_scele_ics(request):
+    if request.method == "POST":
+        ics_url = request.POST.get("ics_url", "").strip()
+        ics_file = request.FILES.get("ics_file")
+
+        try:
+            if ics_file:
+                raw_ics = ics_file.read().decode("utf-8", errors="replace")
+            elif ics_url:
+                raw_ics = fetch_ics_from_url(ics_url)
+            else:
+                messages.error(request, "Masukkan URL kalender .ics SCELE atau unggah file .ics.")
+                return redirect("brp:dashboard")
+
+            result = sync_ics_content_for_user(request.user, raw_ics)
+            messages.success(
+                request,
+                f"Sinkronisasi SCELE selesai! ({result['created']} tugas baru, {result['updated']} diperbarui).",
+            )
+        except ValueError as e:
+            messages.error(request, str(e))
+
     return redirect("brp:dashboard")

@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'brp',
+    'tasks',
     # biarkan app lain yang sudah ada
 ]
 
