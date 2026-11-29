@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "semester": "Gasal 2026/2027",
+  "courses": [
+    {
+      "code": "CSGE601020",
+      "name": "Dasar-Dasar Pemrograman 1",
+      "sks": 4,
+      "components": [
+        {"name": "Lab 1-10", "category": "LAB", "weight_percentage": "20.0", "item_count": 10},
+        {"name": "Tugas Pemrograman 1-4", "category": "TUGAS", "weight_percentage": "24.0", "item_count": 4},
+        {"name": "Kuis", "category": "KUIS", "weight_percentage": "16.0", "item_count": 4},
+        {"name": "UTS", "category": "UTS", "weight_percentage": "20.0", "item_count": 1},
+        {"name": "UAS", "category": "UAS", "weight_percentage": "20.0", "item_count": 1}
+      ]
+    },
+    {
+      "code": "CSGE601010",
+      "name": "Matematika Diskrit 1",
+      "sks": 3,
+      "components": [
+        {"name": "Tugas & Latihan", "category": "TUGAS", "weight_percentage": "20.0", "item_count": 5},
+        {"name": "Kuis", "category": "KUIS", "weight_percentage": "20.0", "item_count": 4},
+        {"name": "UTS", "category": "UTS", "weight_percentage": "30.0", "item_count": 1},
+        {"name": "UAS", "category": "UAS", "weight_percentage": "30.0", "item_count": 1}
+      ]
+    },
+    {
+      "code": "CSGE601012",
+      "name": "Kalkulus 1",
+      "sks": 3,
+      "components": [
+        {"name": "Kuis", "category": "KUIS", "weight_percentage": "25.0", "item_count": 4},
+        {"name": "Tugas Kelompok", "category": "TUGAS", "weight_percentage": "15.0", "item_count": 3},
+        {"name": "UTS", "category": "UTS", "weight_percentage": "30.0", "item_count": 1},
+        {"name": "UAS", "category": "UAS", "weight_percentage": "30.0", "item_count": 1}
+      ]
+    }
+  ]
+}

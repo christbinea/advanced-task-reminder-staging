@@ -12,4 +12,7 @@ urlpatterns = [
     path("component/<int:comp_id>/edit/", views.edit_component, name="edit_component"),
     path("component/<int:comp_id>/delete/", views.delete_component, name="delete_component"),
     path("demo-seed/", views.load_demo_brp, name="load_demo"),
+    path("export-json/", views.export_brp_json, name="export_json"),
+    path("import-json/", views.import_brp_json, name="import_json"),
+    path("preset/fasilkom-sem1/", views.load_builtin_preset, name="load_preset"),
 ]
