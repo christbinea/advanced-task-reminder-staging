@@ -14,14 +14,19 @@ from brp.services.json_io import (
 )
 from tasks.models import Task
 from core.services.scele_sync import fetch_ics_from_url, sync_ics_content_for_user
+from core.models import UserPreference
+
+
 @login_required
 def brp_dashboard(request):
     courses = Course.objects.filter(user=request.user).prefetch_related("components")
-    tasks = Task.objects.filter(user=request.user).select_related("course", "grading_component")
+    tasks = Task.objects.filter(user=request.user).select_related("course", "component")
+    pref = UserPreference.objects.filter(user=request.user).first()
     context = {
         "courses": courses,
         "tasks": tasks,
         "categories": GradingComponent.CATEGORY_CHOICES,
+        "gcal_connected": bool(pref and pref.gcal_credentials_json),
     }
     return render(request, "brp/index.html", context)
 

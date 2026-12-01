@@ -1,7 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
-from django.views.generic import RedirectView
 
 from core.views import register_view
 
@@ -18,5 +17,5 @@ urlpatterns = [
     path("tasks/", include("tasks.urls")),
     path("alerts/", include("tasks.alert_urls")),
     path("", include("core.urls")),
-    path("", RedirectView.as_view(pattern_name="tasks:task_list", permanent=False), name="home"),
+    path("", include("analytics.urls")),
 ]
