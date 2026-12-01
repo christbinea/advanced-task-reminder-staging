@@ -144,18 +144,25 @@ def sync_ics_content_for_user(user, ics_content: str) -> dict:
         if matched_course:
             matched_comp, est_weight = match_task_to_brp(matched_course, summary)
 
-        _, created = Task.objects.update_or_create(
+        from decimal import Decimal
+        from tasks.services.priority import recalculate_task_priority
+
+        task_obj, created = Task.objects.update_or_create(
             user=user,
             external_uid=uid,
             defaults={
-                "title": summary,
+                "title": summary[:200],
                 "description": description,
                 "deadline": deadline,
                 "course": matched_course,
-                "grading_component": matched_comp,
-                "estimated_weight": est_weight,
+                "component": matched_comp,
+                "weight_percentage": Decimal(str(round(est_weight, 2))),
                 "source": "SCELE_ICS",
             },
+        )
+        recalculate_task_priority(task_obj)
+        task_obj.save(
+            update_fields=["priority_score", "priority_level", "priority_reason", "updated_at"]
         )
         if created:
             created_count += 1

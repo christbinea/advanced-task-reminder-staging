@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Kotak Pengingat — ATR{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Kotak Pengingat</h1>
+      <p class="text-sm text-slate-600 mt-1">
+        Kelola pengingat checkpoint bertingkat, penundaan terukur, dan gaya coaching adaptif.
+      </p>
+    </div>
+
+    <form method="post" action="{% url 'alerts:process_now' %}">
+      {% csrf_token %}
+      <button type="submit"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+          <path d="M21 3v5h-5"></path>
+        </svg>
+        <span>Periksa Pengingat Sekarang</span>
+      </button>
+    </form>
+  </div>
+
+  <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900">Pratinjau Gaya Coaching Adaptif</h2>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Lihat contoh gaya bahasa pengingat Ramah, Tegas, atau Ringkas sesuai preferensi belajarmu.
+        </p>
+      </div>
+
+      <div id="coaching-tone-group" class="flex flex-wrap items-center gap-2 text-xs font-semibold" role="group" aria-label="Pilih gaya coaching">
+        <span id="coaching-spinner" class="htmx-indicator items-center gap-1.5 text-xs text-indigo-600 font-medium mr-1">
+          <svg class="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+          <span>Memuat...</span>
+        </span>
+        <button type="button"
+                data-tone-btn="friendly"
+                aria-pressed="false"
+                hx-get="{% url 'alerts:coaching_preview' %}?tone=friendly"
+                hx-target="#coaching-preview-box"
+                hx-swap="innerHTML"
+                hx-sync="#coaching-tone-group:replace"
+                hx-disabled-elt="this"
+                hx-indicator="#coaching-spinner"
+                class="tone-preview-btn px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-50 text-emerald-800 transition">
+          Ramah
+        </button>
+        <button type="button"
+                data-tone-btn="strict"
+                aria-pressed="false"
+                hx-get="{% url 'alerts:coaching_preview' %}?tone=strict"
+                hx-target="#coaching-preview-box"
+                hx-swap="innerHTML"
+                hx-sync="#coaching-tone-group:replace"
+                hx-disabled-elt="this"
+                hx-indicator="#coaching-spinner"
+                class="tone-preview-btn px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 disabled:opacity-50 text-rose-800 transition">
+          Tegas
+        </button>
+        <button type="button"
+                data-tone-btn="minimal"
+                aria-pressed="false"
+                hx-get="{% url 'alerts:coaching_preview' %}?tone=minimal"
+                hx-target="#coaching-preview-box"
+                hx-swap="innerHTML"
+                hx-sync="#coaching-tone-group:replace"
+                hx-disabled-elt="this"
+                hx-indicator="#coaching-spinner"
+                class="tone-preview-btn px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-50 text-slate-700 transition">
+          Ringkas
+        </button>
+      </div>
+    </div>
+
+    <div id="coaching-preview-box" class="mt-3.5">
+      <p class="text-xs text-slate-600 bg-slate-50/80 border border-dashed border-slate-200 rounded-xl px-4 py-3">
+        Pilih salah satu gaya coaching di atas untuk melihat pratinjau pesan pengingat adaptif.
+      </p>
+    </div>
+  </section>
+
+  {% include "tasks/alerts/partials/inbox_sections.html" with include_oob_nav_badge=False %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (() => {
+    const group = document.getElementById('coaching-tone-group');
+    if (!group) return;
+    const btns = [...group.querySelectorAll('.tone-preview-btn')];
+    const activeRings = {
+      friendly: ['ring-2', 'ring-emerald-400', 'border-emerald-500', 'shadow-sm'],
+      strict: ['ring-2', 'ring-rose-400', 'border-rose-500', 'shadow-sm'],
+      minimal: ['ring-2', 'ring-slate-400', 'border-slate-500', 'shadow-sm'],
+    };
+    const allRingClasses = [...new Set(Object.values(activeRings).flat())];
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const chosen = btn.dataset.toneBtn;
+        btns.forEach((b) => {
+          const on = b === btn;
+          b.setAttribute('aria-pressed', String(on));
+          b.classList.remove(...allRingClasses);
+          if (on && activeRings[chosen]) {
+            b.classList.add(...activeRings[chosen]);
+          }
+        });
+      });
+    });
+  })();
+</script>
+{% endblock %}
