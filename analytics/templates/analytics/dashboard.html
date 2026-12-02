@@ -134,10 +134,10 @@
       {% endif %}
     </div>
 
-    <!-- VERTICAL CONSTRUCTIVIST LOAD TOWER -->
+    <!-- VERTICAL CONSTRUCTIVIST LOAD TOWER (Tier 2 architectural frame) -->
     <div class="lg:col-span-4 flex flex-col gap-4">
       <!-- Top Block: Honest Today's Target vs Total Backlog -->
-      <div class="flex-1 bg-blueprint text-white border-4 border-carbon poster-shadow p-5 flex flex-col justify-between gap-2.5 rounded-none">
+      <div class="flex-1 bg-blueprint text-white border-2 border-carbon hard-offset-sm p-5 flex flex-col justify-between gap-2.5 rounded-none">
         <span class="font-mono text-xs uppercase tracking-wider font-bold text-white/90">
           TARGET HARI INI
         </span>
@@ -159,7 +159,7 @@
                 {% if last_synced_at %}
                   {{ last_synced_at|date:"d M Y, H:i" }}
                 {% else %}
-                  <a href="{% url 'brp:dashboard' %}?tab=sync" class="underline decoration-cadmium underline-offset-2 hover:text-cadmium">Belum tersambung</a>
+                  <a href="{% url 'brp:dashboard' %}?tab=sync" class="inline-flex items-center min-h-[28px] underline decoration-cadmium underline-offset-2 hover:text-cadmium">Belum tersambung</a>
                 {% endif %}
               </span>
             </div>
@@ -169,8 +169,8 @@
 
       <!-- Bottom Block: Crunch Overload Warning OR Controlled Status -->
       {% if crunch %}
-        <div role="alert" class="bg-vermilion text-white border-4 border-carbon poster-shadow p-5 flex flex-col justify-between gap-2.5 relative overflow-hidden rounded-none">
-          <div aria-hidden="true" class="h-3 constructivist-stripes bg-cadmium border-y-2 border-carbon -mx-5"></div>
+        <div role="alert" class="bg-vermilion text-white border-2 border-carbon hard-offset-sm p-5 flex flex-col justify-between gap-2.5 relative overflow-hidden rounded-none">
+          <div aria-hidden="true" class="h-2.5 constructivist-stripes bg-cadmium border-y-2 border-carbon -mx-5"></div>
           <span class="font-mono text-xs uppercase tracking-wider font-bold">
             MINGGU PADAT · MINGGU {{ crunch_peak.week }} / {{ crunch_peak.year }}
           </span>
@@ -190,7 +190,7 @@
           </span>
         </div>
       {% else %}
-        <div class="bg-carbon text-cotton border-4 border-carbon poster-shadow p-5 flex flex-col justify-between gap-2.5 rounded-none">
+        <div class="bg-carbon text-cotton border-2 border-carbon hard-offset-sm p-5 flex flex-col justify-between gap-2.5 rounded-none">
           <span class="font-mono text-xs uppercase tracking-wider font-bold text-cadmium">
             STATUS BEBAN MINGGUAN
           </span>
@@ -203,7 +203,7 @@
             </p>
           </div>
           <a href="{% url 'brp:dashboard' %}?tab=sync"
-             class="inline-flex items-center gap-2 self-start px-3 py-1.5 bg-cadmium text-carbon font-mono text-xs uppercase font-bold hover:bg-cotton transition-colors">
+             class="inline-flex items-center gap-2 self-start min-h-[36px] px-3.5 py-1.5 bg-cadmium text-carbon font-mono text-xs uppercase font-bold hover:bg-cotton transition-colors">
             <span>Atur Matkul &amp; Sync</span>
             <span aria-hidden="true">→</span>
           </a>
@@ -212,19 +212,19 @@
     </div>
   </section>
 
-  <!-- ROW 2: UP NEXT QUEUE (5 cols) + 14-DAY HORIZON & TABBED SWITCHER (7 cols) -->
+  <!-- ROW 2: UP NEXT QUEUE (5 cols) + 14-DAY HORIZON & TABBED SWITCHER (7 cols) — Tier 2 shadowless panels -->
   <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-    <!-- LEFT: ANTREAN BERIKUTNYA -->
-    <div class="lg:col-span-5 bg-vellum border-4 border-carbon poster-shadow flex flex-col rounded-none">
-      <div class="px-5 py-3.5 bg-carbon text-cotton flex items-center justify-between gap-2">
+    <!-- LEFT: ANTREAN BERIKUTNYA (Top 4 preview) -->
+    <div class="lg:col-span-5 bg-vellum border-2 border-carbon flex flex-col rounded-none">
+      <div class="px-5 py-3 bg-carbon text-cotton flex items-center justify-between gap-2">
         <h2 class="font-display font-bold uppercase tracking-wider text-sm">ANTREAN BERIKUTNYA</h2>
         <span class="font-mono text-xs uppercase text-cadmium font-bold tabular-nums">
-          {{ up_next_rows|length }} TUGAS
+          {{ up_next_total }} TUGAS
         </span>
       </div>
 
-      <div id="up-next-list" class="divide-y-2 divide-carbon">
+      <div id="up-next-list" class="divide-y divide-carbon/25">
         {% for r in up_next_rows %}
           <article class="p-4 sm:p-5 flex flex-col gap-3 hover:bg-cotton/60 transition-colors">
             <div class="flex items-start justify-between gap-3">
@@ -234,12 +234,12 @@
                   {{ r.score|floatformat:1 }}
                 </span>
                 <div class="min-w-0">
-                  <h3 class="font-display font-bold text-base text-carbon leading-snug">
-                    <a href="{% url 'tasks:task_detail' r.task.pk %}" class="hover:text-vermilion transition-colors">
+                  <h3 class="font-sans font-bold text-base text-carbon leading-snug">
+                    <a href="{% url 'tasks:task_detail' r.task.pk %}" class="inline-block py-0.5 hover:text-vermilion transition-colors">
                       {{ r.task.title }}
                     </a>
                   </h3>
-                  <p class="font-mono text-[11px] uppercase text-graphite mt-1 tabular-nums leading-relaxed">
+                  <p class="font-mono text-[11px] uppercase text-graphite mt-0.5 tabular-nums leading-relaxed">
                     {% if r.task.course %}{{ r.task.course.name }} · {% endif %}{{ r.task.weight|floatformat:"-1" }}% BRP · Tenggat {{ r.task.deadline|date:"d M H:i" }} · Est. {{ r.hours }} jam
                   </p>
                   <p class="text-xs text-graphite mt-1">
@@ -251,11 +251,11 @@
 
             <div class="flex items-center justify-end gap-2 pt-1">
               <a href="{% url 'tasks:task_detail' r.task.pk %}"
-                 class="px-3.5 py-2 bg-vellum border-2 border-carbon font-mono text-xs uppercase font-bold text-carbon hover:bg-cadmium transition-colors">
+                 class="inline-flex items-center min-h-[36px] px-3.5 py-1.5 bg-vellum border-2 border-carbon font-mono text-xs uppercase font-bold text-carbon hover:bg-cadmium transition-colors">
                 Detail
               </a>
               <a href="{% url 'tasks:focus_mode' r.task.pk %}"
-                 class="px-3.5 py-2 bg-carbon text-cotton border-2 border-carbon font-mono text-xs uppercase font-bold hover:bg-vermilion hover:border-vermilion transition-colors">
+                 class="inline-flex items-center min-h-[36px] px-3.5 py-1.5 bg-carbon text-cotton border-2 border-carbon font-mono text-xs uppercase font-bold hover:bg-vermilion hover:border-vermilion transition-colors">
                 Fokus →
               </a>
             </div>
@@ -272,11 +272,15 @@
         {% endfor %}
       </div>
 
-      <div class="px-5 py-3 bg-cotton border-t-2 border-carbon flex items-center justify-between gap-2 font-mono text-xs uppercase font-bold">
-        <a href="{% url 'tasks:task_list' %}" class="py-1 text-carbon hover:text-vermilion transition-colors">
-          Semua Tugas ({{ rows|length }}) →
+      <div class="px-5 py-2.5 bg-cotton border-t-2 border-carbon flex items-center justify-between gap-2 font-mono text-xs uppercase font-bold">
+        <a href="{% url 'tasks:task_list' %}" class="inline-flex items-center min-h-[36px] text-carbon hover:text-vermilion transition-colors">
+          {% if up_next_more > 0 %}
+            +{{ up_next_more }} Tugas Lainnya ({{ rows|length }} Total) →
+          {% else %}
+            Semua Tugas ({{ rows|length }}) →
+          {% endif %}
         </a>
-        <a href="{% url 'tasks:task_create' %}" class="py-1 text-blueprint hover:underline">
+        <a href="{% url 'tasks:task_create' %}" class="inline-flex items-center min-h-[36px] text-blueprint hover:underline">
           + Tugas Baru
         </a>
       </div>
@@ -285,19 +289,19 @@
     <!-- RIGHT: 14-DAY WORKLOAD HORIZON + CHECKPOINTS/SLOTS TABBED CARD -->
     <div class="lg:col-span-7 flex flex-col gap-6">
 
-      <!-- 14-Day Workload Horizon -->
-      <section aria-labelledby="horizon-heading" class="bg-vellum border-4 border-carbon poster-shadow p-5 flex flex-col gap-4 blueprint-grid rounded-none">
+      <!-- 14-Day Workload Infographic Chart (Tier 2, single clean border) -->
+      <section aria-labelledby="horizon-heading" class="bg-vellum border-2 border-carbon p-5 flex flex-col gap-4 rounded-none">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-carbon pb-3">
           <div>
             <h2 id="horizon-heading" class="font-display font-bold uppercase text-sm text-carbon tracking-wide">
               BEBAN KERJA 14 HARI
             </h2>
             <p class="font-mono text-[11px] uppercase text-graphite mt-0.5">
-              Estimasi jam kerja berdasarkan tanggal tenggat
+              Estimasi jam kerja berdasarkan tanggal tenggat · garis batas 4 jam/hari
             </p>
           </div>
           {% if peak_day_label %}
-            <span id="horizon-readout" class="font-mono text-xs uppercase bg-vermilion text-white px-2.5 py-1 font-bold tabular-nums border-2 border-carbon">
+            <span id="horizon-readout" class="font-mono text-xs uppercase bg-vermilion text-white px-2.5 py-1 font-bold tabular-nums border border-carbon">
               PUNCAK: {{ peak_day_label }} ({{ peak_day_hours }} JAM)
             </span>
           {% else %}
@@ -322,21 +326,21 @@
           </span>
         </div>
 
-        <div class="w-full bg-vellum border-2 border-carbon p-3">
-          <canvas id="workload" height="110" aria-label="Grafik beban kerja 14 hari ke depan" role="img"></canvas>
+        <div class="w-full pt-1">
+          <canvas id="workload" height="125" aria-label="Grafik beban kerja 14 hari ke depan" role="img"></canvas>
         </div>
       </section>
 
-      <!-- Tabbed Switcher Card: Checkpoint Hari Ini / Rekomendasi Slot -->
-      <section aria-label="Alur hari ini" class="bg-vellum border-4 border-carbon poster-shadow flex flex-col rounded-none">
-        <div class="px-5 py-2.5 bg-cotton border-b-2 border-carbon flex flex-wrap items-center justify-between gap-3">
+      <!-- Tabbed Switcher Card: Checkpoint Hari Ini / Rekomendasi Slot (Tier 2) -->
+      <section aria-label="Alur hari ini" class="bg-vellum border-2 border-carbon flex flex-col rounded-none">
+        <div class="px-5 py-1.5 bg-cotton border-b-2 border-carbon flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-5 font-mono text-xs uppercase" role="tablist" aria-label="Pilihan tampilan hari ini">
             <button id="tab-checkpoints"
                     type="button"
                     role="tab"
                     aria-selected="true"
                     aria-controls="panel-checkpoints"
-                    class="uppercase text-carbon font-bold border-b-4 border-vermilion py-2 transition-colors">
+                    class="uppercase min-h-[40px] text-carbon font-bold border-b-4 border-vermilion py-2 transition-colors">
               Checkpoint Hari Ini ({{ checkpoints|length }})
             </button>
             <button id="tab-slots"
@@ -344,14 +348,14 @@
                     role="tab"
                     aria-selected="false"
                     aria-controls="panel-slots"
-                    class="uppercase text-graphite hover:text-carbon py-2 border-b-4 border-transparent transition-colors">
+                    class="uppercase min-h-[40px] text-graphite hover:text-carbon py-2 border-b-4 border-transparent transition-colors">
               Rekomendasi Slot ({% if suggestion %}{{ suggestion.sessions|length }}{% else %}0{% endif %})
             </button>
           </div>
         </div>
 
         <!-- Tab Panel 1: Checkpoints Today (always in DOM, ordered by priority) -->
-        <div id="panel-checkpoints" role="tabpanel" aria-labelledby="tab-checkpoints" class="divide-y-2 divide-carbon">
+        <div id="panel-checkpoints" role="tabpanel" aria-labelledby="tab-checkpoints" class="divide-y divide-carbon/20">
           {% for c in checkpoints %}
             <div class="p-4 flex items-center justify-between gap-4 hover:bg-cotton/50 transition-colors">
               <div class="min-w-0 flex-1">
@@ -361,14 +365,14 @@
                 </p>
               </div>
               <a href="{% url 'tasks:focus_mode' c.task_id %}?checkpoint={{ c.pk }}"
-                 class="px-3.5 py-2 bg-cotton text-carbon border-2 border-carbon font-mono text-xs uppercase font-bold hover:bg-vermilion hover:text-white transition-colors shrink-0">
+                 class="inline-flex items-center min-h-[36px] px-3.5 py-1.5 bg-cotton text-carbon border-2 border-carbon font-mono text-xs uppercase font-bold hover:bg-vermilion hover:text-white transition-colors shrink-0">
                 Fokus →
               </a>
             </div>
           {% empty %}
             <div class="p-6 text-center">
               <p class="font-mono text-xs uppercase text-graphite font-bold">Tidak ada checkpoint hari ini.</p>
-              <a href="{% url 'tasks:task_list' %}" class="inline-block mt-2 font-mono text-xs uppercase font-bold text-blueprint hover:underline">
+              <a href="{% url 'tasks:task_list' %}" class="inline-flex items-center min-h-[36px] mt-2 font-mono text-xs uppercase font-bold text-blueprint hover:underline">
                 Kelola Checkpoint di Daftar Tugas →
               </a>
             </div>
@@ -376,13 +380,13 @@
         </div>
 
         <!-- Tab Panel 2: Recommended Study Slots (always in DOM, toggled with hidden) -->
-        <div id="panel-slots" role="tabpanel" aria-labelledby="tab-slots" class="hidden divide-y-2 divide-carbon">
+        <div id="panel-slots" role="tabpanel" aria-labelledby="tab-slots" class="hidden divide-y divide-carbon/20">
           {% if suggestion %}
-            <div class="px-4 py-2.5 bg-carbon text-cotton flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase">
+            <div class="px-4 py-2 bg-carbon text-cotton flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase">
               <span class="truncate">SLOT UNTUK: <strong class="text-cadmium">{{ suggestion.task.title }}</strong></span>
               <div class="flex items-center gap-3 shrink-0">
                 <span class="tabular-nums">{{ suggestion.sessions|length }} SESI</span>
-                <a href="{% url 'tasks:task_detail' suggestion.task.pk %}" class="text-cadmium underline underline-offset-2 hover:text-cotton font-bold">
+                <a href="{% url 'tasks:task_detail' suggestion.task.pk %}" class="inline-flex items-center min-h-[32px] text-cadmium underline underline-offset-2 hover:text-cotton font-bold">
                   Detail Tugas →
                 </a>
               </div>
@@ -393,7 +397,7 @@
                 <span>
                   <strong class="uppercase">Jadwal contoh aktif:</strong> Slot dihitung dari asumsi kuliah Sen–Jum 08:00–10:00 &amp; 13:00–15:00 karena jadwal kuliahmu belum diatur.
                 </span>
-                <a href="{% url 'brp:dashboard' %}" class="font-bold uppercase text-blueprint underline underline-offset-2 shrink-0">
+                <a href="{% url 'brp:dashboard' %}?tab=sync" class="inline-flex items-center min-h-[32px] font-bold uppercase text-blueprint underline underline-offset-2 shrink-0">
                   Atur Jadwal →
                 </a>
               </div>
@@ -411,11 +415,11 @@
                 </div>
                 {% if s.is_today %}
                   <a href="{% url 'tasks:focus_mode' suggestion.task.pk %}"
-                     class="px-3.5 py-2 bg-cotton border-2 border-carbon font-mono text-xs uppercase font-bold text-carbon hover:bg-cadmium transition-colors shrink-0">
+                     class="inline-flex items-center min-h-[36px] px-3.5 py-1.5 bg-cotton border-2 border-carbon font-mono text-xs uppercase font-bold text-carbon hover:bg-cadmium transition-colors shrink-0">
                     Mulai Sekarang →
                   </a>
                 {% else %}
-                  <span class="px-3 py-1.5 bg-cotton border border-carbon font-mono text-[11px] uppercase font-bold text-graphite tabular-nums shrink-0">
+                  <span class="px-3 py-1.5 bg-cotton border border-carbon/40 font-mono text-[11px] uppercase font-bold text-graphite tabular-nums shrink-0">
                     {{ s.duration_minutes }} mnt · Terjadwal
                   </span>
                 {% endif %}
@@ -448,6 +452,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 {{ labels|json_script:"wl-labels" }}
 {{ hours|json_script:"wl-hours" }}
+{{ day_tasks|json_script:"wl-day-tasks" }}
 <script>
   (function () {
     // Progressive disclosure: MENGAPA #1?
@@ -489,22 +494,78 @@
       });
     }
 
-    // 14-Day Constructivist Workload Bar Chart
+    // 14-Day Constructivist Infographic Workload Bar Chart
     const canvas = document.getElementById("workload");
     if (!canvas || typeof Chart === "undefined") return;
 
-    const labels = JSON.parse(document.getElementById("wl-labels").textContent);
+    const rawLabels = JSON.parse(document.getElementById("wl-labels").textContent);
     const data = JSON.parse(document.getElementById("wl-hours").textContent);
+    const dayTasksEl = document.getElementById("wl-day-tasks");
+    const dayTasks = dayTasksEl ? JSON.parse(dayTasksEl.textContent) : [];
+
+    const displayLabels = rawLabels.map(function (lbl, idx) {
+      return idx === 0 ? "Hari Ini" : lbl;
+    });
     const barColors = data.map(function (h) {
       if (h >= 4) return "#C42B14";
       if (h >= 2) return "#F2B705";
       return "#0F4C81";
     });
+    const maxHours = Math.max.apply(null, data.concat([4]));
+    const ySuggestedMax = Math.ceil(maxHours + 1);
+
+    const atrInfographicPlugin = {
+      id: "atrInfographic",
+      afterDatasetsDraw: function (chart) {
+        const ctx = chart.ctx;
+        const area = chart.chartArea;
+        const yScale = chart.scales.y;
+        const meta = chart.getDatasetMeta(0);
+        if (!area || !yScale) return;
+
+        // 1. Dashed 4-hour daily safety threshold line
+        const y4 = yScale.getPixelForValue(4);
+        if (y4 >= area.top && y4 <= area.bottom) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = "rgba(18, 19, 22, 0.55)";
+          ctx.lineWidth = 1.5;
+          ctx.moveTo(area.left, y4);
+          ctx.lineTo(area.right, y4);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#474A52";
+          ctx.font = "700 11px 'Space Mono', monospace";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "bottom";
+          ctx.fillText("BATAS 4 JAM", area.right - 2, y4 - 4);
+          ctx.restore();
+        }
+
+        // 2. Direct hour value stamps above non-zero bars
+        if (meta && meta.data) {
+          ctx.save();
+          ctx.fillStyle = "#121316";
+          ctx.font = "700 11px 'Space Mono', monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          meta.data.forEach(function (bar, idx) {
+            const val = data[idx];
+            if (val > 0) {
+              const label = (Math.round(val * 10) / 10).toString().replace(/\.0$/, "") + "j";
+              ctx.fillText(label, bar.x, bar.y - 4);
+            }
+          });
+          ctx.restore();
+        }
+      },
+    };
 
     new Chart(canvas, {
       type: "bar",
       data: {
-        labels: labels,
+        labels: displayLabels,
         datasets: [{
           label: "Jam kerja",
           data: data,
@@ -512,11 +573,14 @@
           borderColor: "#121316",
           borderWidth: 2,
           borderRadius: 0,
-          borderSkipped: false
-        }]
+          borderSkipped: false,
+        }],
       },
       options: {
         responsive: true,
+        layout: {
+          padding: { top: 20 },
+        },
         plugins: {
           legend: { display: false },
           tooltip: {
@@ -526,36 +590,59 @@
             borderColor: "#121316",
             borderWidth: 2,
             cornerRadius: 0,
+            padding: 10,
             titleFont: { family: "'Space Mono', monospace", size: 11, weight: "bold" },
-            bodyFont: { family: "'Space Mono', monospace", size: 11 }
-          }
+            bodyFont: { family: "'Space Mono', monospace", size: 11 },
+            callbacks: {
+              title: function (items) {
+                if (!items.length) return "";
+                const idx = items[0].dataIndex;
+                return idx === 0 ? "Hari Ini (" + rawLabels[0] + ")" : rawLabels[idx];
+              },
+              label: function (item) {
+                return "Total: " + item.parsed.y + " jam";
+              },
+              afterBody: function (items) {
+                if (!items.length) return [];
+                const tasksForDay = dayTasks[items[0].dataIndex] || [];
+                if (!tasksForDay.length) return ["Tidak ada deadline tugas"];
+                return tasksForDay.map(function (t) {
+                  return "• " + t.title + " (" + t.hours + " jam)";
+                });
+              },
+            },
+          },
         },
         scales: {
           x: {
             grid: { display: false },
             border: { color: "#121316", width: 2 },
             ticks: {
-              color: "#121316",
-              font: { family: "'Space Mono', monospace", size: 10, weight: "bold" }
-            }
+              color: function (ctx) {
+                return ctx.index === 0 ? "#C42B14" : "#121316";
+              },
+              font: { family: "'Space Mono', monospace", size: 11, weight: "bold" },
+            },
           },
           y: {
             beginAtZero: true,
+            suggestedMax: ySuggestedMax,
             border: { color: "#121316", width: 2 },
             grid: { color: "rgba(18, 19, 22, 0.12)" },
             title: {
               display: true,
               text: "JAM",
               color: "#474A52",
-              font: { family: "'Space Mono', monospace", size: 10, weight: "bold" }
+              font: { family: "'Space Mono', monospace", size: 11, weight: "bold" },
             },
             ticks: {
               color: "#474A52",
-              font: { family: "'Space Mono', monospace", size: 10 }
-            }
-          }
-        }
-      }
+              font: { family: "'Space Mono', monospace", size: 11 },
+            },
+          },
+        },
+      },
+      plugins: [atrInfographicPlugin],
     });
   })();
 </script>

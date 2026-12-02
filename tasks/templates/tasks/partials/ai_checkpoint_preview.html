@@ -1,13 +1,13 @@
 {% load task_ux %}
 {% phase_choices as checkpoint_phases %}
-<div id="ai-preview-panel" class="border-4 border-carbon hard-offset-sm bg-cotton">
+<div id="ai-preview-panel" class="border-2 border-carbon bg-cotton">
   <div class="px-4 py-2.5 bg-blueprint text-white flex flex-wrap items-center justify-between gap-2 border-b-2 border-carbon">
     <div class="flex flex-wrap items-center gap-2">
       <h3 class="font-display font-bold uppercase text-xs tracking-wider">Saran Sub-tugas</h3>
       {% if source == "ai" %}
-        <span class="px-2 py-0.5 bg-cadmium text-carbon border border-carbon font-mono text-[10px] uppercase font-bold">Saran AI</span>
+        <span class="px-2 py-0.5 bg-cadmium text-carbon border border-carbon font-mono text-[11px] uppercase font-bold">Saran AI</span>
       {% else %}
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-vellum text-carbon border border-carbon font-mono text-[10px] uppercase font-bold">
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-vellum text-carbon border border-carbon font-mono text-[11px] uppercase font-bold">
           <span>Template Cerdas</span>
           <span class="text-graphite">· Luring</span>
         </span>
@@ -15,7 +15,7 @@
     </div>
     <button type="button"
             onclick="document.getElementById('ai-checkpoint-preview-box').innerHTML = ''"
-            class="px-2 py-0.5 border border-white/50 font-mono text-[11px] uppercase font-bold text-white hover:bg-carbon hover:text-cadmium transition-colors">
+            class="uppercase min-h-[36px] inline-flex items-center px-3 py-1 border border-white/60 font-mono text-[11px] font-bold text-white hover:bg-carbon hover:text-cadmium transition-colors">
       Tutup
     </button>
   </div>
@@ -34,7 +34,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-1">
         <button type="button"
                 id="ai-toggle-all-btn"
-                class="px-2.5 py-1 border-2 border-carbon bg-vellum text-carbon hover:bg-cadmium font-mono text-[11px] uppercase font-bold transition-colors">
+                class="uppercase min-h-[36px] inline-flex items-center px-3 py-1.5 border-2 border-carbon bg-vellum text-carbon hover:bg-cadmium font-mono text-[11px] font-bold transition-colors">
           Batal Pilih Semua
         </button>
         <span id="ai-selection-summary" class="font-mono text-xs font-bold text-blueprint tabular-nums uppercase">
@@ -44,7 +44,7 @@
     {% endif %}
 
     {% for item in suggestions %}
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-vellum p-2.5 border-2 border-carbon" data-ai-row>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-vellum p-2.5 border border-carbon/30" data-ai-row>
         <input type="checkbox"
                name="selected"
                value="{{ forloop.counter0 }}"
@@ -78,7 +78,7 @@
         </div>
       </div>
     {% empty %}
-      <p class="font-mono text-xs text-graphite bg-vellum border-2 border-carbon p-3">
+      <p class="font-sans text-xs text-graphite bg-vellum border border-carbon/30 p-3">
         Belum ada saran yang dihasilkan. Coba tambahkan sedikit konteks tugas lalu ulangi.
       </p>
     {% endfor %}
@@ -87,12 +87,12 @@
       <div class="flex items-center justify-end gap-2 pt-2 font-mono text-xs uppercase font-bold">
         <button type="button"
                 onclick="document.getElementById('ai-checkpoint-preview-box').innerHTML = ''"
-                class="uppercase px-3.5 py-1.5 border-2 border-carbon bg-vellum text-carbon hover:bg-cadmium transition-colors">
+                class="uppercase min-h-[38px] inline-flex items-center px-3.5 py-1.5 border-2 border-carbon bg-vellum text-carbon hover:bg-cadmium transition-colors">
           Batal
         </button>
         <button type="submit"
                 id="ai-apply-btn"
-                class="uppercase px-4 py-1.5 border-2 border-carbon bg-blueprint hover:bg-carbon disabled:opacity-50 disabled:cursor-not-allowed text-white transition-colors">
+                class="uppercase min-h-[38px] inline-flex items-center px-4 py-1.5 border-2 border-carbon bg-blueprint hover:bg-carbon disabled:opacity-50 disabled:cursor-not-allowed text-white transition-colors">
           Terapkan Checkpoint
         </button>
       </div>

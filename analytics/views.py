@@ -88,6 +88,16 @@ def dashboard(request):
     score_by_task_id = {r["task"].pk: r["score"] for r in rows}
 
     labels, hours = services.workload_by_day(tasks, today, 14)
+    day_tasks = []
+    for i in range(14):
+        d = today + timedelta(days=i)
+        day_tasks.append(
+            [
+                {"title": t.title, "hours": services.task_hours(t)}
+                for t in tasks
+                if t.deadline.date() == d
+            ]
+        )
     crunch = [
         {"year": y, "week": w, "hours": h}
         for (y, w), h in sorted(services.crunch_weeks(tasks).items())
@@ -131,7 +141,9 @@ def dashboard(request):
             last_synced_at = max(sync_times)
 
     top_row = rows[0] if rows else None
-    up_next_rows = rows[1:]
+    up_next_total = max(0, len(rows) - 1)
+    up_next_rows = rows[1:5]
+    up_next_more = max(0, up_next_total - len(up_next_rows))
     top_next_checkpoint = None
     top_cp_stats = {"done": 0, "total": 0, "percent": 0}
     if top_row:
@@ -160,6 +172,8 @@ def dashboard(request):
         "rows": rows,
         "top_row": top_row,
         "up_next_rows": up_next_rows,
+        "up_next_total": up_next_total,
+        "up_next_more": up_next_more,
         "top_next_checkpoint": top_next_checkpoint,
         "top_cp_stats": top_cp_stats,
         "suggestion": suggestion,
@@ -172,6 +186,7 @@ def dashboard(request):
         "crunch_peak": crunch_peak,
         "labels": labels,
         "hours": hours,
+        "day_tasks": day_tasks,
         "peak_day_label": peak_day_label,
         "peak_day_hours": peak_day_hours,
         "now": now,

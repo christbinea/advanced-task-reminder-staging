@@ -4,12 +4,12 @@
     <ul class="space-y-2.5">
       {% for r in reminders %}
         {% with rdl=r.scheduled_for|relative_deadline %}
-        <li class="p-3 border-2 border-carbon border-l-8 text-xs {% if r.escalation_level == 3 %}bg-vermilion/10 border-l-vermilion{% elif r.escalation_level == 2 %}bg-cadmium/20 border-l-cadmium{% else %}bg-cotton border-l-blueprint{% endif %}">
+        <li class="p-3 border border-carbon/30 border-l-4 text-xs {% if r.escalation_level == 3 %}bg-[#FDECE8] border-l-vermilion{% elif r.escalation_level == 2 %}bg-cadmium/20 border-l-cadmium{% else %}bg-cotton border-l-blueprint{% endif %}">
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <span class="font-mono font-bold uppercase text-[11px] {% if r.escalation_level == 3 %}text-vermilion{% elif r.escalation_level == 2 %}text-carbon{% else %}text-blueprint{% endif %}">
               L{{ r.escalation_level }} · {{ r.escalation_level|reminder_escalation_label }}
             </span>
-            <span class="px-2 py-0.5 border border-carbon bg-vellum font-mono text-[10px] uppercase font-bold text-carbon">
+            <span class="px-2 py-0.5 border border-carbon/40 bg-vellum font-mono text-[11px] uppercase font-bold text-carbon">
               {{ r.status|reminder_status_label }}
             </span>
           </div>
@@ -25,12 +25,8 @@
       {% endfor %}
     </ul>
   {% else %}
-    <div class="py-6 px-4 text-center border-2 border-dashed border-carbon bg-cotton">
-      <svg class="w-7 h-7 mx-auto text-graphite mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
-      </svg>
-      <p class="font-mono text-xs font-bold uppercase text-carbon">Belum ada pengingat terjadwal</p>
-      <p class="text-[11px] text-graphite mt-1">Pengingat dibuat otomatis mengikuti tenggat tugas &amp; checkpoint aktif.</p>
-    </div>
+    <p class="text-xs text-graphite leading-relaxed">
+      Belum ada pengingat terjadwal. Pengingat dibuat otomatis mengikuti tenggat tugas &amp; checkpoint aktif.
+    </p>
   {% endif %}
 </div>

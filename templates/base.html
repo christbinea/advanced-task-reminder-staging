@@ -113,8 +113,8 @@
           </details>
         {% else %}
           {% with url_name=request.resolver_match.url_name %}
-          <a href="{% url 'login' %}" class="inline-flex items-center min-h-[38px] px-3.5 border border-cotton/40 font-bold transition-colors {% if url_name == 'login' %}bg-cotton text-carbon{% else %}text-cotton hover:bg-cotton hover:text-carbon{% endif %}">Masuk</a>
-          <a href="{% url 'register' %}" class="inline-flex items-center min-h-[38px] px-3.5 font-bold transition-colors {% if url_name == 'register' %}border border-cotton/40 bg-cotton text-carbon{% else %}bg-vermilion hover:bg-cadmium hover:text-carbon text-white{% endif %}">Daftar</a>
+          <a href="{% url 'login' %}" {% if url_name == 'login' %}aria-current="page"{% endif %} class="inline-flex items-center min-h-[38px] px-3.5 border border-cotton/40 font-bold transition-colors {% if url_name == 'login' %}text-cadmium border-cadmium{% else %}text-cotton hover:bg-cotton hover:text-carbon{% endif %}">Masuk</a>
+          <a href="{% url 'register' %}" {% if url_name == 'register' %}aria-current="page"{% endif %} class="inline-flex items-center min-h-[38px] px-3.5 font-bold transition-colors {% if url_name == 'register' %}border border-cadmium text-cadmium{% else %}bg-vermilion hover:bg-cadmium hover:text-carbon text-white{% endif %}">Daftar</a>
           {% endwith %}
         {% endif %}
       </div>
@@ -137,7 +137,7 @@
            class="min-h-[44px] flex items-center justify-center gap-1 px-1 transition-colors {% if app_name == 'alerts' %}text-cadmium font-bold border-b-2 border-cadmium bg-cotton/10{% else %}text-cotton/90 hover:text-cadmium{% endif %}"
            {% if app_name == 'alerts' %}aria-current="page"{% endif %}>
           <span>Pengingat</span>
-          <span id="nav-alert-badge-mobile" data-nav-alert-badge class="{% if not nav_active_alert_count %}hidden {% endif %}inline-flex items-center justify-center min-w-[1.15rem] h-4 px-1 bg-cadmium text-carbon text-[10px] font-bold">{% if nav_active_alert_count > 99 %}99+{% else %}{{ nav_active_alert_count|default:0 }}{% endif %}</span>
+          <span id="nav-alert-badge-mobile" data-nav-alert-badge class="{% if not nav_active_alert_count %}hidden {% endif %}inline-flex items-center justify-center min-w-[1.2rem] h-4 px-1 bg-cadmium text-carbon text-[11px] font-bold">{% if nav_active_alert_count > 99 %}99+{% else %}{{ nav_active_alert_count|default:0 }}{% endif %}</span>
         </a>
       </div>
     </nav>
@@ -153,10 +153,10 @@
           <div data-flash-item
                data-flash-auto-dismiss="{% if 'error' in message.tags or 'warning' in message.tags %}false{% else %}true{% endif %}"
                role="{% if 'error' in message.tags or 'warning' in message.tags %}alert{% else %}status{% endif %}"
-               class="flex items-start justify-between gap-3 px-4 py-3 text-sm border-2 border-carbon hard-offset-sm {% if 'error' in message.tags %}bg-vermilion text-white{% elif 'success' in message.tags %}bg-vellum border-l-8 border-l-blueprint text-carbon{% elif 'warning' in message.tags %}bg-cadmium text-carbon{% else %}bg-vellum border-l-8 border-l-carbon text-carbon{% endif %}">
+               class="flex items-center justify-between gap-3 px-4 py-3 text-sm border-2 border-carbon hard-offset-sm {% if 'error' in message.tags %}bg-vermilion text-white{% elif 'success' in message.tags %}bg-vellum border-l-8 border-l-blueprint text-carbon{% elif 'warning' in message.tags %}bg-cadmium text-carbon{% else %}bg-vellum border-l-8 border-l-carbon text-carbon{% endif %}">
             <span class="flex-1 leading-relaxed font-semibold">{{ message }}</span>
             <button type="button" data-dismiss-flash aria-label="Tutup pesan"
-                    class="shrink-0 -mr-1 px-2 py-0.5 font-mono text-xs font-bold uppercase border border-current hover:bg-carbon hover:text-cotton">×</button>
+                    class="uppercase shrink-0 min-w-[36px] min-h-[36px] inline-flex items-center justify-center font-mono text-sm font-bold border border-current hover:bg-carbon hover:text-cotton">×</button>
           </div>
         {% endfor %}
       </div>

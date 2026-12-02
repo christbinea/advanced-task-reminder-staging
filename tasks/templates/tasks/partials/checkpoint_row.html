@@ -27,7 +27,7 @@
           <span class="text-graphite" aria-hidden="true">·</span>
           <span class="text-blueprint font-bold uppercase">{{ cp.estimated_minutes|human_duration }}</span>
           {% if cp.is_ai_generated %}
-            <span class="px-2 py-0.5 bg-blueprint text-white border border-carbon text-[10px] font-bold uppercase">AI</span>
+            <span class="px-2 py-0.5 bg-blueprint text-white border border-carbon text-[11px] font-bold uppercase">AI</span>
           {% endif %}
         </div>
       </div>
@@ -36,7 +36,7 @@
     <div class="flex items-center gap-1.5 shrink-0 ml-auto font-mono text-[11px] uppercase font-bold">
       {% if not cp.is_done %}
         <a href="{% url 'tasks:focus_mode' cp.task_id %}?checkpoint={{ cp.pk }}"
-           class="inline-flex items-center gap-1 px-2.5 py-1.5 border-2 border-carbon bg-cotton hover:bg-vermilion hover:text-white text-carbon transition-colors"
+           class="inline-flex items-center gap-1 min-h-[36px] px-3 py-1.5 border-2 border-carbon bg-cotton hover:bg-vermilion hover:text-white text-carbon transition-colors"
            title="Mulai sesi fokus untuk checkpoint ini">
           <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
@@ -48,7 +48,7 @@
               data-toggle-editor="#cp-edit-{{ cp.pk }}"
               aria-expanded="{% if edit_error %}true{% else %}false{% endif %}"
               aria-controls="cp-edit-{{ cp.pk }}"
-              class="uppercase px-2.5 py-1.5 border-2 border-carbon bg-vellum text-carbon hover:bg-cadmium transition-colors">
+              class="uppercase min-h-[36px] px-3 py-1.5 border-2 border-carbon bg-vellum text-carbon hover:bg-cadmium transition-colors">
         Edit
       </button>
       <button type="button"
@@ -57,7 +57,7 @@
               hx-swap="outerHTML"
               hx-confirm="Hapus checkpoint ini?"
               hx-disabled-elt="this"
-              class="uppercase px-2.5 py-1.5 border-2 border-carbon bg-vellum text-vermilion hover:bg-vermilion hover:text-white disabled:opacity-50 transition-colors">
+              class="uppercase min-h-[36px] px-3 py-1.5 border-2 border-carbon bg-vellum text-vermilion hover:bg-vermilion hover:text-white disabled:opacity-50 transition-colors">
         Hapus
       </button>
     </div>
@@ -73,12 +73,12 @@
     {% csrf_token %}
     <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
       <div class="sm:col-span-4">
-        <label for="edit-cp-title-{{ cp.pk }}" class="block font-mono text-[10px] uppercase font-bold text-graphite mb-1">Judul Langkah</label>
+        <label for="edit-cp-title-{{ cp.pk }}" class="block font-mono text-[11px] uppercase font-bold text-graphite mb-1">Judul Langkah</label>
         <input id="edit-cp-title-{{ cp.pk }}" type="text" name="title" value="{% if edit_values %}{{ edit_values.title }}{% else %}{{ cp.title }}{% endif %}" data-orig-value="{{ cp.title }}" required aria-label="Judul checkpoint"
                class="w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-1.5 text-xs text-carbon focus:border-blueprint focus:bg-vellum focus:outline-none focus:ring-2 focus:ring-blueprint/20">
       </div>
       <div class="sm:col-span-3">
-        <label for="edit-cp-phase-{{ cp.pk }}" class="block font-mono text-[10px] uppercase font-bold text-graphite mb-1">Tahap</label>
+        <label for="edit-cp-phase-{{ cp.pk }}" class="block font-mono text-[11px] uppercase font-bold text-graphite mb-1">Tahap</label>
         <select id="edit-cp-phase-{{ cp.pk }}" name="phase" data-orig-value="{{ cp.phase }}" aria-label="Tahap checkpoint"
                 class="w-full rounded-none border-2 border-carbon px-2 py-1.5 text-xs bg-cotton text-carbon focus:border-blueprint focus:bg-vellum focus:outline-none focus:ring-2 focus:ring-blueprint/20">
           {% for val, label in checkpoint_phases %}
@@ -87,12 +87,12 @@
         </select>
       </div>
       <div class="sm:col-span-3">
-        <label for="edit-cp-deadline-{{ cp.pk }}" class="block font-mono text-[10px] uppercase font-bold text-graphite mb-1">Target Tenggat</label>
+        <label for="edit-cp-deadline-{{ cp.pk }}" class="block font-mono text-[11px] uppercase font-bold text-graphite mb-1">Target Tenggat</label>
         <input id="edit-cp-deadline-{{ cp.pk }}" type="datetime-local" name="target_deadline" value="{% if edit_values %}{{ edit_values.target_deadline }}{% else %}{{ cp.target_deadline|date:'Y-m-d\TH:i' }}{% endif %}" data-orig-value="{{ cp.target_deadline|date:'Y-m-d\TH:i' }}" max="{{ cp.task.deadline|date:'Y-m-d\TH:i' }}" required aria-label="Target tenggat checkpoint"
                class="w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-1.5 text-xs text-carbon focus:border-blueprint focus:bg-vellum focus:outline-none focus:ring-2 focus:ring-blueprint/20">
       </div>
       <div class="sm:col-span-2">
-        <label for="edit-cp-minutes-{{ cp.pk }}" class="block font-mono text-[10px] uppercase font-bold text-graphite mb-1">Estimasi (mnt)</label>
+        <label for="edit-cp-minutes-{{ cp.pk }}" class="block font-mono text-[11px] uppercase font-bold text-graphite mb-1">Estimasi (mnt)</label>
         <input id="edit-cp-minutes-{{ cp.pk }}" type="number" name="estimated_minutes" value="{% if edit_values %}{{ edit_values.estimated_minutes }}{% else %}{{ cp.estimated_minutes }}{% endif %}" data-orig-value="{{ cp.estimated_minutes }}" min="1" max="600" aria-label="Estimasi menit"
                class="w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-1.5 text-xs text-carbon focus:border-blueprint focus:bg-vellum focus:outline-none focus:ring-2 focus:ring-blueprint/20">
       </div>

@@ -9,13 +9,13 @@
 <section class="bg-vellum border-4 border-carbon hard-offset grid grid-cols-1 {% if history_stats.total_completed > 0 or selected_course_id %}lg:grid-cols-12{% endif %} mb-6">
   <div class="{% if history_stats.total_completed > 0 or selected_course_id %}lg:col-span-8 border-b-4 lg:border-b-0 lg:border-r-4 border-carbon{% endif %} p-5 sm:p-6 blueprint-grid flex flex-col justify-between gap-3">
     <span class="font-mono text-[11px] sm:text-xs uppercase font-bold text-blueprint tracking-widest">
-      ARCHIVE LEDGER // EVALUASI DURASI &amp; KETUNTASAN
+      ARSIP SELESAI // EVALUASI DURASI &amp; KETUNTASAN
     </span>
     <div>
       <h1 class="font-display font-extrabold uppercase text-3xl sm:text-4xl text-carbon tracking-tight leading-none">
         RIWAYAT <span class="text-vermilion">//</span> TUGAS
       </h1>
-      <p class="font-mono text-xs text-graphite mt-2">
+      <p class="font-sans text-sm text-graphite mt-2 leading-relaxed">
         Evaluasi tugas yang sudah selesai dan bandingkan estimasi dengan durasi fokus aktualmu.
       </p>
     </div>
@@ -38,7 +38,7 @@
             {% endfor %}
           </select>
           {% if request.GET.course %}
-            <a href="{% url 'tasks:task_history' %}" class="px-3 py-2 border-2 border-carbon bg-carbon text-cadmium hover:bg-blueprint hover:text-white font-mono text-xs uppercase font-bold transition-colors">
+            <a href="{% url 'tasks:task_history' %}" class="min-h-[38px] inline-flex items-center px-3 py-2 border-2 border-carbon bg-carbon text-cadmium hover:bg-blueprint hover:text-white font-mono text-xs uppercase font-bold transition-colors">
               Reset
             </a>
           {% endif %}
@@ -49,24 +49,24 @@
 </section>
 
 {% if history_stats.total_completed > 0 %}
-  <!-- 3-CARD CONSTRUCTIVIST KPI STRIP (only rendered when completed tasks exist) -->
+  <!-- 3-CARD CONSTRUCTIVIST KPI STRIP (Tier 2 shadowless, Space Mono numbers) -->
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-    <div class="bg-vellum border-4 border-carbon hard-offset p-5 border-t-8 border-t-carbon">
+    <div class="bg-vellum border-2 border-carbon p-5 border-t-4 border-t-carbon">
       <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-carbon">Total Tugas Selesai</p>
-      <p class="font-display text-3xl sm:text-4xl font-extrabold text-carbon mt-2 tabular-nums leading-none">{{ history_stats.total_completed }}</p>
-      <p class="font-mono text-[11px] text-graphite mt-2">Tugas tuntas sesuai filter aktif</p>
+      <p class="font-mono text-3xl sm:text-4xl font-bold text-carbon mt-2 tabular-nums leading-none">{{ history_stats.total_completed }}</p>
+      <p class="font-sans text-xs text-graphite mt-2">Tugas tuntas sesuai filter aktif</p>
     </div>
 
-    <div class="bg-vellum border-4 border-carbon hard-offset p-5 border-t-8 border-t-blueprint">
+    <div class="bg-vellum border-2 border-carbon p-5 border-t-4 border-t-blueprint">
       <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-blueprint">Total Waktu Fokus</p>
-      <p class="font-display text-3xl sm:text-4xl font-extrabold text-carbon mt-2 tabular-nums leading-none">{{ history_stats.total_focus_minutes|human_duration }}</p>
-      <p class="font-mono text-[11px] text-graphite mt-2">Akumulasi durasi fokus tercatat</p>
+      <p class="font-mono text-3xl sm:text-4xl font-bold text-carbon mt-2 tabular-nums leading-none">{{ history_stats.total_focus_minutes|human_duration }}</p>
+      <p class="font-sans text-xs text-graphite mt-2">Akumulasi durasi fokus tercatat</p>
     </div>
 
-    <div class="bg-vellum border-4 border-carbon hard-offset p-5 border-t-8 border-t-cadmium">
+    <div class="bg-vellum border-2 border-carbon p-5 border-t-4 border-t-cadmium">
       <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-carbon">Akurasi Estimasi</p>
-      <p class="font-display text-xl sm:text-2xl font-extrabold text-carbon mt-2 leading-tight">{{ history_stats.avg_accuracy_label }}</p>
-      <p class="font-mono text-[11px] text-graphite mt-2">
+      <p class="font-sans text-xl sm:text-2xl font-bold text-carbon mt-2 leading-tight">{{ history_stats.avg_accuracy_label }}</p>
+      <p class="font-sans text-xs text-graphite mt-2">
         {% if history_stats.tracked_count > 0 %}
           Dari {{ history_stats.tracked_count }} tugas terlacak
         {% else %}
@@ -78,11 +78,11 @@
 {% endif %}
 
 {% if page_obj and page_obj.object_list %}
-  <!-- CONSTRUCTIVIST ARCHIVE LEDGER TABLE -->
-  <div class="bg-vellum border-4 border-carbon hard-offset overflow-hidden">
+  <!-- CONSTRUCTIVIST ARCHIVE TABLE (Tier 2 shadowless) -->
+  <div class="bg-vellum border-2 border-carbon overflow-hidden">
     <div class="overflow-x-auto">
       <table class="w-full text-sm text-left">
-        <thead class="bg-carbon text-cotton border-b-4 border-carbon font-mono text-xs uppercase tracking-wider">
+        <thead class="bg-carbon text-cotton border-b-2 border-carbon font-mono text-xs uppercase tracking-wider">
           <tr>
             <th class="px-5 py-3.5 font-bold">Tugas</th>
             <th class="px-5 py-3.5 font-bold">Mata Kuliah</th>
@@ -96,7 +96,7 @@
             {% with actual=task.effective_actual_minutes diff=task.duration_diff_minutes %}
             <tr class="hover:bg-cadmium/20 transition-colors">
               <td class="px-5 py-4 font-bold text-carbon">
-                <a href="{% url 'tasks:task_detail' task.pk %}" class="hover:text-vermilion transition-colors">
+                <a href="{% url 'tasks:task_detail' task.pk %}" class="inline-block py-1 hover:text-vermilion transition-colors">
                   {{ task.title }}
                 </a>
               </td>
@@ -153,18 +153,18 @@
     </div>
 
     {% if page_obj.paginator.num_pages > 1 %}
-      <div class="px-5 py-3.5 bg-cotton border-t-4 border-carbon flex flex-wrap items-center justify-between gap-2 font-mono text-xs uppercase font-bold text-carbon">
+      <div class="px-5 py-3.5 bg-cotton border-t-2 border-carbon flex flex-wrap items-center justify-between gap-2 font-mono text-xs uppercase font-bold text-carbon">
         <span>Halaman {{ page_obj.number }} dari {{ page_obj.paginator.num_pages }}</span>
         <div class="flex items-center gap-2">
           {% if page_obj.has_previous %}
             <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.course %}&course={{ request.GET.course|urlencode }}{% endif %}"
-               class="px-3.5 py-1.5 border-2 border-carbon bg-vellum hover:bg-cadmium transition-colors">
+               class="min-h-[36px] inline-flex items-center px-3.5 py-1.5 border-2 border-carbon bg-vellum hover:bg-cadmium transition-colors">
               &larr; Sebelumnya
             </a>
           {% endif %}
           {% if page_obj.has_next %}
             <a href="?page={{ page_obj.next_page_number }}{% if request.GET.course %}&course={{ request.GET.course|urlencode }}{% endif %}"
-               class="px-3.5 py-1.5 border-2 border-carbon bg-carbon text-cadmium hover:bg-blueprint hover:text-white transition-colors">
+               class="min-h-[36px] inline-flex items-center px-3.5 py-1.5 border-2 border-carbon bg-carbon text-cadmium hover:bg-blueprint hover:text-white transition-colors">
               Berikutnya &rarr;
             </a>
           {% endif %}
@@ -173,8 +173,8 @@
     {% endif %}
   </div>
 {% else %}
-  <!-- CLEAN FOCUSED EMPTY STATE -->
-  <div class="bg-vellum border-4 border-carbon hard-offset p-8 sm:p-10 text-center blueprint-grid">
+  <!-- CLEAN FOCUSED EMPTY STATE (Tier 2 shadowless) -->
+  <div class="bg-vellum border-2 border-carbon p-8 sm:p-10 text-center blueprint-grid">
     <svg class="w-11 h-11 mx-auto text-blueprint mb-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
       <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
     </svg>
@@ -183,7 +183,7 @@
       <p class="text-sm text-graphite mt-1.5 max-w-md mx-auto">
         Pilih mata kuliah lain atau tampilkan semua mata kuliah untuk melihat riwayat tugas yang sudah kamu selesaikan.
       </p>
-      <a href="{% url 'tasks:task_history' %}" class="inline-flex items-center gap-1.5 mt-5 px-5 py-2.5 border-2 border-carbon bg-carbon text-cadmium hover:bg-blueprint hover:text-white font-mono text-xs uppercase font-bold hard-offset-sm transition-colors">
+      <a href="{% url 'tasks:task_history' %}" class="inline-flex items-center gap-1.5 mt-5 min-h-[40px] px-5 py-2.5 border-2 border-carbon bg-carbon text-cadmium hover:bg-blueprint hover:text-white font-mono text-xs uppercase font-bold hard-offset-sm transition-colors">
         Tampilkan Semua Mata Kuliah
       </a>
     {% else %}
@@ -191,7 +191,7 @@
       <p class="text-sm text-graphite mt-1.5 max-w-md mx-auto">
         Selesaikan checkpoint atau tandai tugas sebagai <strong class="text-carbon">Selesai</strong> untuk melihat riwayat ketuntasan dan evaluasi akurasi estimasi waktumu di sini.
       </p>
-      <a href="{% url 'tasks:task_list' %}" class="inline-flex items-center gap-1.5 mt-5 px-5 py-2.5 border-2 border-carbon bg-vermilion hover:bg-carbon text-white font-mono text-xs uppercase font-bold hard-offset-sm transition-colors">
+      <a href="{% url 'tasks:task_list' %}" class="inline-flex items-center gap-1.5 mt-5 min-h-[40px] px-5 py-2.5 border-2 border-carbon bg-vermilion hover:bg-carbon text-white font-mono text-xs uppercase font-bold hard-offset-sm transition-colors">
         Lihat Daftar Tugas →
       </a>
     {% endif %}

@@ -8,12 +8,12 @@
 <div class="max-w-3xl mx-auto">
   <div class="mb-5 flex items-center justify-between gap-3">
     <a href="{% if is_edit and task %}{% url 'tasks:task_detail' task.pk %}{% else %}{% url 'tasks:task_list' %}{% endif %}"
-       class="inline-flex items-center gap-2 px-3 py-1.5 border-2 border-carbon bg-vellum hover:bg-cadmium font-mono text-xs uppercase font-bold text-carbon hard-offset-sm transition-colors">
+       class="inline-flex items-center gap-2 min-h-[38px] px-3.5 py-2 border-2 border-carbon bg-vellum hover:bg-cadmium font-mono text-xs uppercase font-bold text-carbon transition-colors">
       <span aria-hidden="true">&larr;</span>
       <span>{% if is_edit %}Kembali ke Detail Tugas{% else %}Kembali ke Daftar Tugas{% endif %}</span>
     </a>
     <span class="hidden sm:inline-block font-mono text-[11px] uppercase font-bold text-blueprint tracking-widest">
-      {% if is_edit %}EDIT SPECIMEN // FORM{% else %}NEW SPECIMEN // FORM{% endif %}
+      {% if is_edit %}SUNTING TUGAS{% else %}FORMULIR TUGAS{% endif %}
     </span>
   </div>
 
@@ -22,16 +22,16 @@
     <div class="p-4 sm:p-6 border-b-4 border-carbon blueprint-grid">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
         <span class="font-mono text-[11px] uppercase font-bold text-blueprint tracking-widest">
-          {% if is_edit %}UPDATE ARCHIVE RECORD{% else %}REGISTER NEW ACADEMIC TASK{% endif %}
+          {% if is_edit %}PERBARUI DATA TUGAS{% else %}TAMBAH TUGAS KULIAH{% endif %}
         </span>
-        <span class="px-2 py-0.5 bg-carbon text-cadmium font-mono text-[10px] uppercase font-bold">
-          AUTO-PRIORITY + BRP
+        <span class="px-2 py-0.5 bg-carbon text-cadmium font-mono text-[11px] uppercase font-bold">
+          PRIORITAS &amp; BRP OTOMATIS
         </span>
       </div>
       <h1 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-carbon leading-none">
         {% if is_edit %}Edit Tugas{% else %}Buat Tugas Baru{% endif %}
       </h1>
-      <p class="font-mono text-xs text-graphite mt-1.5 leading-relaxed">
+      <p class="font-sans text-sm text-graphite mt-2 leading-relaxed">
         Isi judul, mata kuliah, tenggat, dan durasi — prioritas, bobot BRP, dan checkpoint dihitung otomatis.
       </p>
     </div>
@@ -49,7 +49,7 @@
         <!-- BAGIAN INTI: 4 FIELD UTAMA (LANGSUNG TERLIHAT DI ATAS FOLD) -->
         <section class="space-y-3.5">
           <div class="flex items-center gap-3 pb-2 border-b-2 border-carbon">
-            <span class="w-7 h-7 bg-carbon text-cadmium font-mono text-xs font-bold flex items-center justify-center shrink-0">01</span>
+            <span class="w-7 h-7 bg-carbon text-cadmium font-mono text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">01</span>
             <h2 class="font-display text-sm font-extrabold text-carbon uppercase tracking-wider">Informasi Inti</h2>
           </div>
 
@@ -85,11 +85,11 @@
                  data-quick-course-url="{% url 'tasks:quick_add_course' %}"
                  data-dismiss-on-escape
                  data-return-focus="#quick-course-toggle-btn"
-                 class="hidden mt-3 p-3.5 border-2 border-carbon bg-cotton hard-offset-sm space-y-2.5">
+                 class="hidden mt-3 p-3.5 border-2 border-carbon bg-cotton space-y-2.5">
               <p class="font-mono text-xs uppercase font-bold text-blueprint">Tambah Mata Kuliah Cepat</p>
               <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
                 <div class="sm:col-span-2">
-                  <label for="quick-course-code" class="block font-mono text-[10px] uppercase font-bold text-graphite mb-0.5">Kode Matkul</label>
+                  <label for="quick-course-code" class="block font-mono text-[11px] uppercase font-bold text-graphite mb-0.5">Kode Matkul</label>
                   <input id="quick-course-code"
                          type="text"
                          maxlength="20"
@@ -97,7 +97,7 @@
                          class="w-full rounded-none border-2 border-carbon bg-vellum px-2.5 py-2 font-mono text-xs text-carbon uppercase focus:border-blueprint focus:outline-none focus:ring-2 focus:ring-blueprint/20">
                 </div>
                 <div class="sm:col-span-3">
-                  <label for="quick-course-name" class="block font-mono text-[10px] uppercase font-bold text-graphite mb-0.5">Nama Mata Kuliah</label>
+                  <label for="quick-course-name" class="block font-mono text-[11px] uppercase font-bold text-graphite mb-0.5">Nama Mata Kuliah</label>
                   <input id="quick-course-name"
                          type="text"
                          maxlength="150"
@@ -181,13 +181,13 @@
           </div>
         </section>
 
-        <!-- PROGRESSIVE DISCLOSURE: PENGATURAN LANJUTAN (KATEGORI, KESULITAN, BRP, CATATAN) -->
+        <!-- PROGRESSIVE DISCLOSURE: PENGATURAN LANJUTAN (Tier 2 shadowless) -->
         <details id="advanced-task-options"
                  {% if is_edit or form.category.errors or form.difficulty.errors or form.weight_percentage.errors or form.component.errors or form.description.errors or form.is_group_project.errors or form.status.errors %}open{% endif %}
-                 class="border-4 border-carbon bg-cotton">
+                 class="border-2 border-carbon bg-cotton">
           <summary class="list-none cursor-pointer select-none px-4 py-3.5 bg-cotton hover:bg-cadmium flex flex-wrap items-center justify-between gap-2 transition-colors">
             <div class="flex flex-wrap items-center gap-2.5">
-              <span class="w-6 h-6 bg-carbon text-cadmium font-mono text-[11px] font-bold inline-flex items-center justify-center shrink-0">02</span>
+              <span class="w-6 h-6 bg-carbon text-cadmium font-mono text-[11px] font-bold inline-flex items-center justify-center shrink-0 tabular-nums">02</span>
               <span class="font-display font-bold uppercase text-xs sm:text-sm text-carbon tracking-wider">
                 Pengaturan Lanjutan
               </span>
@@ -201,7 +201,7 @@
             </span>
           </summary>
 
-          <div class="p-4 sm:p-5 bg-vellum border-t-4 border-carbon space-y-5">
+          <div class="p-4 sm:p-5 bg-vellum border-t-2 border-carbon space-y-5">
             <!-- Kategori (& Status on edit) -->
             <div class="grid grid-cols-1 {% if is_edit %}sm:grid-cols-2{% endif %} gap-4">
               <div>
@@ -244,15 +244,15 @@
                           aria-pressed="false"
                           class="difficulty-pill uppercase min-h-[44px] flex flex-col items-start gap-1.5 p-2.5 border-2 border-carbon bg-vellum hover:bg-cadmium/30 text-left transition-colors">
                     <div class="flex items-center gap-1.5 w-full">
-                      <span class="w-5 h-5 border border-carbon font-mono text-[11px] font-bold flex items-center justify-center bg-cotton text-carbon" data-diff-badge>{{ opt.level }}</span>
+                      <span class="w-5 h-5 border border-carbon font-mono text-[11px] font-bold flex items-center justify-center bg-cotton text-carbon tabular-nums" data-diff-badge>{{ opt.level }}</span>
                       <span class="w-2.5 h-2.5 border border-carbon {{ opt.bar_color }} ml-auto"></span>
                     </div>
                     <span class="font-mono text-[11px] font-bold text-carbon leading-tight">{{ opt.short_label }}</span>
                   </button>
                 {% endfor %}
               </div>
-              <div id="difficulty-desc-box" aria-live="polite" class="mt-2.5 px-3.5 py-2.5 bg-cotton border-2 border-carbon font-mono text-xs text-graphite">
-                <strong id="difficulty-desc-label" class="text-carbon uppercase">Sedang</strong> — <span id="difficulty-desc-text">Butuh 1–2 sesi fokus dan pemahaman konsep yang rapi.</span>
+              <div id="difficulty-desc-box" aria-live="polite" class="mt-2.5 px-3.5 py-2.5 bg-cotton border border-carbon/30 font-sans text-xs text-graphite">
+                <strong id="difficulty-desc-label" class="font-mono text-carbon uppercase">Sedang</strong> — <span id="difficulty-desc-text">Butuh 1–2 sesi fokus dan pemahaman konsep yang rapi.</span>
               </div>
               {% for error in form.difficulty.errors %}
                 <p class="font-mono text-xs font-bold text-vermilion mt-1">{{ error }}</p>
@@ -288,12 +288,12 @@
               {% endfor %}
             </div>
 
-            <!-- Auto-BRP Component Selector -->
+            <!-- Auto-BRP Component Selector (Tier 3 recessed) -->
             <div id="auto-brp-box"
                  data-match-url="{% url 'tasks:brp_match_api' %}"
                  data-brp-dashboard-url="{% url 'brp:dashboard' %}"
                  data-is-edit="{% if is_edit %}true{% else %}false{% endif %}"
-                 class="p-4 border-2 border-carbon border-l-8 border-l-blueprint bg-cotton space-y-2.5">
+                 class="p-4 border border-carbon/30 border-l-4 border-l-blueprint bg-cotton space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <label for="{{ form.component.id_for_label }}" class="block font-mono text-xs uppercase font-bold text-carbon">
                   {{ form.component.label }}
@@ -324,10 +324,10 @@
               {% endfor %}
             </div>
 
-            <!-- Checkboxes -->
+            <!-- Checkboxes (Tier 3 recessed) -->
             <div class="space-y-3">
               <label for="{{ form.is_group_project.id_for_label }}"
-                     class="flex items-start gap-3 p-3.5 border-2 border-carbon bg-cotton hover:bg-cadmium/20 cursor-pointer transition-colors">
+                     class="flex items-start gap-3 p-3.5 border border-carbon/30 bg-cotton hover:bg-cadmium/20 cursor-pointer transition-colors">
                 <span class="mt-0.5">{{ form.is_group_project }}</span>
                 <span class="text-sm">
                   <span class="block font-mono text-xs uppercase font-bold text-carbon">{{ form.is_group_project.label }}</span>
@@ -337,7 +337,7 @@
 
               {% if not is_edit %}
                 <label for="{{ form.auto_generate_checkpoints.id_for_label }}"
-                       class="flex items-start gap-3 p-3.5 border-2 border-carbon border-l-8 border-l-blueprint bg-cotton hover:bg-cadmium/20 cursor-pointer transition-colors">
+                       class="flex items-start gap-3 p-3.5 border border-carbon/30 border-l-4 border-l-blueprint bg-cotton hover:bg-cadmium/20 cursor-pointer transition-colors">
                   <span class="mt-0.5">{{ form.auto_generate_checkpoints }}</span>
                   <span class="text-sm">
                     <span class="block font-mono text-xs uppercase font-bold text-carbon">{{ form.auto_generate_checkpoints.label }}</span>
@@ -352,7 +352,7 @@
         </details>
 
         <!-- PRIMARY SUBMIT BAR -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t-4 border-carbon">
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t-2 border-carbon">
           <p class="font-mono text-[11px] text-graphite">
             {% if not is_edit %}
               Auto-checkpoint aktif secara bawaan · ubah di <strong class="text-carbon">Pengaturan Lanjutan</strong>.
@@ -362,11 +362,11 @@
           </p>
           <div class="flex items-center gap-3 font-display uppercase font-bold text-xs sm:text-sm ml-auto">
             <a href="{% if is_edit and task %}{% url 'tasks:task_detail' task.pk %}{% else %}{% url 'tasks:task_list' %}{% endif %}"
-               class="uppercase px-5 py-2.5 border-2 border-carbon bg-cotton text-carbon hover:bg-cadmium transition-colors">
+               class="uppercase min-h-[42px] inline-flex items-center px-5 py-2.5 border-2 border-carbon bg-cotton text-carbon hover:bg-cadmium transition-colors">
               Batal
             </a>
             <button type="submit"
-                    class="uppercase px-6 py-2.5 border-2 border-carbon bg-vermilion hover:bg-carbon text-white hard-offset-sm transition-colors">
+                    class="uppercase min-h-[42px] inline-flex items-center px-6 py-2.5 border-2 border-carbon bg-vermilion hover:bg-carbon text-white hard-offset-sm transition-colors">
               {% if is_edit %}Simpan Perubahan{% else %}Buat Tugas{% endif %}
             </button>
           </div>
