@@ -14,6 +14,7 @@
   const cpSelect = $('checkpoint-select');
   const markDone = $('mark-checkpoint-done');
   const markCpHint = $('mark-checkpoint-hint');
+  const markCpWrap = $('mark-checkpoint-wrapper');
   const customWrap = $('custom-minutes-wrapper');
   const customIn = $('custom-minutes');
   const focusControls = $('focus-controls');
@@ -34,9 +35,9 @@
 
   const RING_RADIUS = 96;
   const CIRC = 2 * Math.PI * RING_RADIUS; // ~603.19
-  const STROKE_FOCUS = '#4F46E5';
-  const STROKE_BREAK = '#10B981';
-  const STROKE_PAUSED = '#F59E0B';
+  const STROKE_FOCUS = '#C42B14';
+  const STROKE_BREAK = '#0F4C81';
+  const STROKE_PAUSED = '#F2B705';
 
   if (ringEl) {
     ringEl.style.strokeDasharray = CIRC.toFixed(2);
@@ -87,30 +88,28 @@
 
     if (phasePill) {
       phasePill.textContent = isBreak ? 'Waktu Istirahat' : 'Sesi Fokus';
-      phasePill.classList.toggle('bg-indigo-50', !isBreak);
-      phasePill.classList.toggle('text-indigo-700', !isBreak);
-      phasePill.classList.toggle('border-indigo-200', !isBreak);
-      phasePill.classList.toggle('bg-emerald-50', isBreak);
-      phasePill.classList.toggle('text-emerald-700', isBreak);
-      phasePill.classList.toggle('border-emerald-200', isBreak);
+      phasePill.classList.toggle('bg-carbon', !isBreak);
+      phasePill.classList.toggle('text-cadmium', !isBreak);
+      phasePill.classList.toggle('bg-blueprint', isBreak);
+      phasePill.classList.toggle('text-white', isBreak);
     }
 
     if (statusDot) {
       statusDot.classList.remove(
-        'bg-slate-300',
-        'bg-indigo-500',
-        'bg-emerald-500',
-        'bg-amber-500',
+        'bg-graphite',
+        'bg-vermilion',
+        'bg-blueprint',
+        'bg-cadmium',
         'animate-pulse'
       );
       if (isPaused) {
-        statusDot.classList.add('bg-amber-500');
+        statusDot.classList.add('bg-cadmium');
       } else if (running && isBreak) {
-        statusDot.classList.add('bg-emerald-500', 'animate-pulse');
+        statusDot.classList.add('bg-blueprint', 'animate-pulse');
       } else if (running) {
-        statusDot.classList.add('bg-indigo-500', 'animate-pulse');
+        statusDot.classList.add('bg-vermilion', 'animate-pulse');
       } else {
-        statusDot.classList.add('bg-slate-300');
+        statusDot.classList.add('bg-graphite');
       }
     }
 
@@ -165,6 +164,9 @@
     } else {
       markDone.disabled = Boolean(busy || phase === 'BREAK');
     }
+    if (markCpWrap) {
+      markCpWrap.classList.toggle('hidden', !hasCp);
+    }
     if (markCpHint) {
       markCpHint.classList.toggle('hidden', hasCp);
     }
@@ -172,7 +174,8 @@
 
   const syncUI = () => {
     const isBreak = phase === 'BREAK';
-    const locked = Boolean(running || sessionId || busy || isBreak);
+    const hasSession = Boolean(running || sessionId);
+    const locked = Boolean(hasSession || busy || isBreak);
     const awaitingFinish = Boolean(sessionId && remSec === 0);
 
     if (focusControls) focusControls.classList.toggle('hidden', isBreak);
@@ -180,11 +183,21 @@
 
     if (btnStart) {
       btnStart.disabled = running || busy || isBreak || awaitingFinish;
-      btnStart.textContent = (!running && sessionId) ? 'Lanjutkan' : 'Mulai';
+      btnStart.classList.toggle('hidden', running);
+      btnStart.textContent = (!running && sessionId) ? 'Lanjutkan' : 'Mulai Fokus';
     }
-    if (btnPause) btnPause.disabled = !running || busy || isBreak;
-    if (btnDone) btnDone.disabled = (!sessionId && !running) || busy || isBreak;
-    if (btnStop) btnStop.disabled = (!sessionId && !running) || busy || isBreak;
+    if (btnPause) {
+      btnPause.disabled = !running || busy || isBreak;
+      btnPause.classList.toggle('hidden', !running);
+    }
+    if (btnDone) {
+      btnDone.disabled = !hasSession || busy || isBreak;
+      btnDone.classList.toggle('hidden', !hasSession);
+    }
+    if (btnStop) {
+      btnStop.disabled = !hasSession || busy || isBreak;
+      btnStop.classList.toggle('hidden', !hasSession);
+    }
     if (btnBreakPause) {
       btnBreakPause.disabled = busy || !isBreak;
       btnBreakPause.textContent = breakPaused ? 'Lanjutkan Istirahat' : 'Jeda Istirahat';
@@ -290,17 +303,14 @@
 
     modeBtns.forEach((b) => {
       const on = b === btn;
-      b.classList.toggle('border-indigo-600', on);
-      b.classList.toggle('bg-indigo-50', on);
-      b.classList.toggle('text-indigo-700', on);
-      b.classList.toggle('ring-1', on);
-      b.classList.toggle('ring-indigo-200', on);
-      b.classList.toggle('border-slate-200', !on);
-      b.classList.toggle('bg-white', !on);
-      b.classList.toggle('text-slate-700', !on);
+      b.classList.toggle('bg-carbon', on);
+      b.classList.toggle('text-cadmium', on);
+      b.classList.toggle('bg-cotton', !on);
+      b.classList.toggle('text-carbon', !on);
+      b.classList.toggle('hover:bg-cadmium', !on);
       b.setAttribute('aria-pressed', String(on));
     });
-    setStatus('Siap memulai sesi fokus');
+    setStatus('Siap fokus');
     syncUI();
   };
 

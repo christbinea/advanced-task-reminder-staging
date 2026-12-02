@@ -3,16 +3,17 @@
 
 {% block content %}
 <div class="max-w-3xl mx-auto space-y-6">
+  {% include "tasks/alerts/partials/alert_hub_tabs.html" %}
   <!-- ARCHITECTURAL HEADER BANNER -->
   <section aria-labelledby="telegram-heading" class="bg-vellum border-4 border-carbon hard-offset blueprint-grid p-6 sm:p-7 relative overflow-hidden">
-    <div aria-hidden="true" class="hidden sm:block absolute top-0 right-0 w-24 h-24 {% if link.is_verified %}bg-emerald-700{% else %}bg-vermilion{% endif %}" style="clip-path: polygon(0 0, 100% 0, 100% 100%);"></div>
+    <div aria-hidden="true" class="hidden sm:block absolute top-0 right-0 w-24 h-24 {% if link.is_verified %}bg-blueprint{% else %}bg-vermilion{% endif %}" style="clip-path: polygon(0 0, 100% 0, 100% 100%);"></div>
 
     <div class="flex flex-wrap items-start justify-between gap-4 relative z-10 pr-12">
       <div class="space-y-2">
         <div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase font-bold">
-          <span class="text-blueprint tracking-widest">CHANNEL // INTEGRASI BOT</span>
+          <span class="text-blueprint tracking-widest">INTEGRASI BOT TELEGRAM</span>
           {% if link.is_verified %}
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-emerald-700 text-white border border-carbon">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-blueprint text-white border border-carbon">
               <span class="w-2 h-2 bg-cadmium inline-block" aria-hidden="true"></span>
               <span>Terhubung</span>
             </span>
@@ -47,7 +48,7 @@
           <span>Token berlaku 30 menit</span>
         </span>
       {% else %}
-        <span class="font-mono text-[11px] uppercase font-bold text-cadmium">VERIFIED // ACTIVE</span>
+        <span class="font-mono text-[11px] uppercase font-bold text-cadmium">TERVERIFIKASI // AKTIF</span>
       {% endif %}
     </div>
 
@@ -57,15 +58,16 @@
       </p>
 
       {% if not bot_username_configured and not link.is_verified %}
-        <div class="p-4 bg-cadmium/25 border-2 border-carbon border-l-8 border-l-cadmium text-xs text-carbon leading-relaxed">
-          <strong class="font-mono uppercase">Catatan konfigurasi:</strong> Variabel <code class="px-1.5 py-0.5 bg-vellum border border-carbon font-mono font-bold">TELEGRAM_BOT_USERNAME</code> belum diatur di <code class="px-1.5 py-0.5 bg-vellum border border-carbon font-mono font-bold">.env</code> (saat ini menggunakan placeholder <span class="font-mono font-bold">@{{ bot_username }}</span>).
+        <div role="status" class="p-4 bg-cadmium/25 border-2 border-carbon border-l-8 border-l-cadmium text-xs text-carbon leading-relaxed">
+          <strong class="font-mono uppercase">Integrasi Telegram Belum Diaktifkan:</strong>
+          Bot Telegram resmi belum tersedia di server ini. Token verifikasi pribadimu tetap disiapkan di bawah dan bisa digunakan segera setelah bot diaktifkan oleh pengelola.
         </div>
       {% endif %}
 
       {% if link.is_verified %}
-        <div class="p-5 bg-emerald-50 border-2 border-carbon border-l-8 border-l-emerald-700 space-y-4">
+        <div class="p-5 bg-cotton border-2 border-carbon border-l-8 border-l-blueprint space-y-4">
           <div class="flex items-start gap-3.5">
-            <span class="w-10 h-10 bg-emerald-700 border-2 border-carbon text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="w-10 h-10 bg-blueprint border-2 border-carbon text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
               <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
                 <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/>
               </svg>
@@ -80,12 +82,12 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
             <div class="bg-vellum border-2 border-carbon px-4 py-3">
-              <span class="font-mono text-[11px] uppercase font-bold text-emerald-800 block">Chat ID</span>
+              <span class="font-mono text-[11px] uppercase font-bold text-blueprint block">Chat ID</span>
               <code class="font-mono font-bold text-sm text-carbon mt-1 block">{{ link.chat_id }}</code>
             </div>
             {% if link.linked_at %}
               <div class="bg-vellum border-2 border-carbon px-4 py-3">
-                <span class="font-mono text-[11px] uppercase font-bold text-emerald-800 block">Terhubung sejak</span>
+                <span class="font-mono text-[11px] uppercase font-bold text-blueprint block">Terhubung sejak</span>
                 <span class="font-mono font-bold text-sm text-carbon mt-1 block atr-tabular">{{ link.linked_at|date:"d M Y, H:i" }}</span>
               </div>
             {% endif %}
@@ -94,38 +96,52 @@
       {% else %}
         <ol class="space-y-4">
           <li class="flex items-start gap-4 p-4 bg-cotton border-2 border-carbon">
-            <span class="w-9 h-9 bg-carbon text-cadmium border-2 border-carbon font-display font-extrabold text-base inline-flex items-center justify-center shrink-0">
+            <span class="w-10 h-10 bg-carbon text-cadmium border-2 border-carbon font-mono font-bold text-sm inline-flex items-center justify-center shrink-0 atr-tabular">
               01
             </span>
             <div class="space-y-3 flex-1 min-w-0">
-              <div>
-                <p class="font-display font-bold uppercase text-sm text-carbon">Buka bot Telegram ATR</p>
-                <p class="text-xs text-graphite mt-1">
-                  Buka bot <span class="font-mono font-bold text-carbon">@{{ bot_username }}</span> lewat tombol di bawah atau cari manual di aplikasi Telegram.
-                </p>
-              </div>
-              <a href="https://t.me/{{ bot_username }}?start={{ link.link_token }}"
-                 target="_blank"
-                 rel="noopener noreferrer"
-                 class="inline-flex items-center gap-2 px-4 py-2.5 bg-blueprint hover:bg-carbon text-white font-mono text-xs uppercase font-bold border-2 border-carbon hard-offset-sm transition-colors">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <line x1="22" y1="2" x2="11" y2="13"></line>
-                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                </svg>
-                <span>Buka @{{ bot_username }} di Telegram</span>
-              </a>
+              {% if bot_username_configured %}
+                <div>
+                  <p class="font-display font-bold uppercase text-sm text-carbon">Buka bot Telegram ATR</p>
+                  <p class="text-xs text-graphite mt-1">
+                    Buka bot <span class="font-mono font-bold text-carbon">@{{ bot_username }}</span> lewat tombol di bawah atau cari manual di aplikasi Telegram.
+                  </p>
+                </div>
+                <a href="https://t.me/{{ bot_username }}?start={{ link.link_token }}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 bg-blueprint hover:bg-carbon text-white font-mono text-xs uppercase font-bold border-2 border-carbon hard-offset-sm transition-colors">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                  </svg>
+                  <span>Buka @{{ bot_username }} di Telegram</span>
+                </a>
+              {% else %}
+                <div>
+                  <p class="font-display font-bold uppercase text-sm text-carbon">Menunggu Aktivasi Bot Resmi</p>
+                  <p class="text-xs text-graphite mt-1">
+                    Tautan otomatis Telegram dinonaktifkan sementara agar token pribadimu tidak terkirim ke akun yang belum terverifikasi.
+                  </p>
+                </div>
+                <button type="button"
+                        disabled
+                        class="uppercase inline-flex items-center gap-2 px-4 py-2.5 bg-vellum text-graphite border-2 border-carbon/40 font-mono text-xs font-bold cursor-not-allowed">
+                  <span>Bot Telegram Belum Aktif</span>
+                </button>
+              {% endif %}
             </div>
           </li>
 
           <li class="flex items-start gap-4 p-4 bg-cotton border-2 border-carbon">
-            <span class="w-9 h-9 bg-carbon text-cadmium border-2 border-carbon font-display font-extrabold text-base inline-flex items-center justify-center shrink-0">
+            <span class="w-10 h-10 bg-carbon text-cadmium border-2 border-carbon font-mono font-bold text-sm inline-flex items-center justify-center shrink-0 atr-tabular">
               02
             </span>
             <div class="space-y-3 flex-1 min-w-0">
               <div>
                 <p class="font-display font-bold uppercase text-sm text-carbon">Kirim perintah verifikasi</p>
                 <p class="text-xs text-graphite mt-1">
-                  Jika tombol otomatis belum mengisi pesan, salin dan kirim perintah ini di chat pribadi bot:
+                  Salin dan kirim perintah satu kali berikut di chat pribadi bot resmi ATR setelah bot tersedia:
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-2 p-3 bg-vellum border-2 border-carbon">
@@ -134,7 +150,7 @@
                         data-copy-text="/start {{ link.link_token }}"
                         data-copied-label="Tersalin!"
                         data-copy-toast="Perintah /start berhasil disalin!"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-carbon hover:bg-vermilion text-cadmium hover:text-white font-mono text-xs uppercase font-bold shrink-0 transition-colors">
+                        class="uppercase inline-flex items-center gap-1.5 px-4 py-2 bg-carbon hover:bg-vermilion text-cadmium hover:text-white font-mono text-xs font-bold shrink-0 transition-colors">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="9" y="9" width="13" height="13"></rect>
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -146,7 +162,7 @@
           </li>
 
           <li class="flex items-start gap-4 p-4 bg-cotton border-2 border-carbon">
-            <span class="w-9 h-9 bg-carbon text-cadmium border-2 border-carbon font-display font-extrabold text-base inline-flex items-center justify-center shrink-0">
+            <span class="w-10 h-10 bg-carbon text-cadmium border-2 border-carbon font-mono font-bold text-sm inline-flex items-center justify-center shrink-0 atr-tabular">
               03
             </span>
             <div class="space-y-1 flex-1 min-w-0">
@@ -171,43 +187,12 @@
           {% csrf_token %}
           <input type="hidden" name="action" value="regenerate">
           <button type="submit"
-                  class="px-4 py-2 border-2 border-carbon font-mono text-xs uppercase font-bold transition-colors {% if link.is_verified %}bg-vermilion hover:bg-carbon text-white{% else %}bg-cotton hover:bg-cadmium text-carbon{% endif %}">
+                  class="uppercase px-4 py-2.5 border-2 border-carbon font-mono text-xs font-bold transition-colors {% if link.is_verified %}bg-vermilion hover:bg-carbon text-white{% else %}bg-cotton hover:bg-cadmium text-carbon{% endif %}">
             {% if link.is_verified %}Putuskan &amp; Buat Token Baru{% else %}Buat Token Baru{% endif %}
           </button>
         </form>
       </div>
     </div>
   </section>
-
-  <!-- DEVELOPER LOCAL POLLING ACCORDION -->
-  <details class="group bg-vellum border-4 border-carbon hard-offset overflow-hidden">
-    <summary class="px-5 py-4 cursor-pointer list-none flex items-center justify-between gap-3 font-mono text-xs uppercase font-bold text-carbon hover:bg-cotton transition-colors">
-      <span class="inline-flex items-center gap-2.5">
-        <svg class="w-4 h-4 text-blueprint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="4 17 10 11 4 5"></polyline>
-          <line x1="12" y1="19" x2="20" y2="19"></line>
-        </svg>
-        <span>Untuk Pengembang: Mode Polling Lokal</span>
-      </span>
-      <svg class="w-4 h-4 text-carbon transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="6 9 12 15 18 9"></polyline>
-      </svg>
-    </summary>
-    <div class="px-5 pb-5 pt-4 border-t-2 border-carbon bg-cotton space-y-3 text-xs text-graphite">
-      <p>
-        Untuk pengembangan lokal tanpa URL webhook publik, jalankan perintah polling berikut di terminal:
-      </p>
-      <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 bg-carbon text-cotton border-2 border-carbon">
-        <code class="font-mono text-xs overflow-x-auto text-cadmium">python manage.py run_telegram_bot</code>
-        <button type="button"
-                data-copy-text="python manage.py run_telegram_bot"
-                data-copied-label="Tersalin!"
-                data-copy-toast="Perintah polling berhasil disalin!"
-                class="inline-flex items-center gap-1.5 px-3 py-1 bg-cadmium hover:bg-vermilion text-carbon hover:text-white font-mono text-[11px] uppercase font-bold shrink-0 transition-colors">
-          <span data-copy-label>Salin</span>
-        </button>
-      </div>
-    </div>
-  </details>
 </div>
 {% endblock %}

@@ -185,7 +185,7 @@ def parse_brp_upload(request, course_id):
         messages.info(
             request,
             f"Ditemukan {len(parsed_items)} komponen penilaian dari {source_name} (total {total_pct}%). "
-            "Periksa atau sunting pada panel pratinjau di atas, lalu klik 'Simpan ke BRP'.",
+            "Periksa atau sunting pada panel pratinjau di bawah, lalu klik 'Simpan ke BRP'.",
         )
 
     return redirect("brp:dashboard")

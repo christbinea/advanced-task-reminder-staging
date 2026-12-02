@@ -57,11 +57,11 @@
                        placeholder="{% if field.name == 'password2' %}Ketik ulang kata sandi{% else %}Minimal 8 karakter{% endif %}"
                        autocomplete="new-password"
                        {% if field.field.required %}required{% endif %}
-                       class="w-full rounded-none border-2 {% if field.errors %}border-vermilion bg-rose-50{% else %}border-carbon bg-cotton focus:border-vermilion focus:bg-vellum{% endif %} px-3.5 py-2.5 pr-24 text-sm text-carbon placeholder:text-graphite/70 focus:outline-none focus:ring-0">
+                       class="w-full rounded-none border-2 {% if field.errors %}border-vermilion bg-[#FDECE8]{% else %}border-carbon bg-cotton focus:border-blueprint focus:bg-vellum focus:ring-2 focus:ring-blueprint/20{% endif %} px-3.5 py-2.5 pr-24 text-sm text-carbon placeholder:text-graphite/70 focus:outline-none">
                 <button type="button"
                         data-toggle-password="#{{ field.id_for_label }}"
                         aria-pressed="false"
-                        class="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 border border-carbon bg-vellum hover:bg-cadmium font-mono text-[11px] uppercase font-bold text-carbon transition-colors">
+                        class="uppercase absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1.5 border border-carbon bg-vellum hover:bg-cadmium font-mono text-[11px] font-bold text-carbon transition-colors">
                   Lihat
                 </button>
               </div>
@@ -73,7 +73,7 @@
                      placeholder="{% if field.name == 'username' %}contoh: budi.santoso{% endif %}"
                      {% if field.name == 'username' %}autocomplete="username" autofocus{% endif %}
                      {% if field.field.required %}required{% endif %}
-                     class="w-full rounded-none border-2 {% if field.errors %}border-vermilion bg-rose-50{% else %}border-carbon bg-cotton focus:border-vermilion focus:bg-vellum{% endif %} px-3.5 py-2.5 text-sm text-carbon placeholder:text-graphite/70 focus:outline-none focus:ring-0">
+                     class="w-full rounded-none border-2 {% if field.errors %}border-vermilion bg-[#FDECE8]{% else %}border-carbon bg-cotton focus:border-blueprint focus:bg-vellum focus:ring-2 focus:ring-blueprint/20{% endif %} px-3.5 py-2.5 text-sm text-carbon placeholder:text-graphite/70 focus:outline-none">
             {% endif %}
 
             {% for error in field.errors %}

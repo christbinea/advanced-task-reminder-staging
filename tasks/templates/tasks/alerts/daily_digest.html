@@ -5,6 +5,7 @@
 {% block content %}
 {% with active_slot=slot|default:"MORNING" %}
 <div class="space-y-6">
+  {% include "tasks/alerts/partials/alert_hub_tabs.html" %}
   <!-- ARCHITECTURAL BRIEFING HERO -->
   <section aria-labelledby="digest-heading" class="bg-vellum border-4 border-carbon hard-offset grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
     <div class="lg:col-span-7 p-6 sm:p-7 border-b-4 lg:border-b-0 lg:border-r-4 border-carbon blueprint-grid flex flex-col justify-between gap-5 relative overflow-hidden">
@@ -131,7 +132,7 @@
         {% for item in digest.items %}
           <li class="p-4 sm:p-5 bg-vellum hover:bg-cotton border-l-8 flex flex-wrap items-center justify-between gap-4 text-xs transition-colors {% if item.is_overdue %}border-l-vermilion{% elif item.kind == 'today_checkpoint' %}border-l-cadmium{% else %}border-l-blueprint{% endif %}">
             <div class="flex items-start gap-4 min-w-0 flex-1">
-              <span class="font-display font-extrabold text-2xl text-carbon leading-none atr-tabular w-8 shrink-0 pt-0.5">
+              <span class="font-mono font-bold text-2xl text-carbon leading-none atr-tabular min-w-[3rem] shrink-0 pt-0.5">
                 0{{ forloop.counter }}
               </span>
 

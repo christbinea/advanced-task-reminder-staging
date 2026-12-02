@@ -49,8 +49,8 @@
     <!-- TASK HEADER DOSSIER CARD -->
     <section class="bg-vellum border-4 border-carbon hard-offset">
       <div class="p-6 blueprint-grid border-b-4 border-carbon">
-        <div class="flex flex-wrap items-start justify-between gap-4">
-          <div class="space-y-2.5 min-w-0 flex-1">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap items-start justify-between gap-4">
+          <div class="space-y-2.5 min-w-0 flex-1 w-full">
             <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase font-bold">
               {% if task.course %}
                 <span class="px-2.5 py-0.5 bg-carbon text-cotton">
@@ -71,52 +71,55 @@
             </h1>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase font-bold shrink-0">
-            <div class="flex flex-wrap items-center gap-2">
-              {% if task.status != 'ARCHIVED' %}
-                <a href="{% url 'tasks:focus_mode' task.pk %}"
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 border-2 border-carbon bg-vermilion hover:bg-carbon text-white hard-offset-sm transition-colors">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                    <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
-                  </svg>
-                  <span>Mulai Mode Fokus</span>
-                </a>
-              {% endif %}
-              {% if task.status != 'ARCHIVED' %}
-                <form method="post" action="{% url 'tasks:task_quick_done' task.pk %}" class="inline">
-                  {% csrf_token %}
-                  <input type="hidden" name="next" value="{% url 'tasks:task_detail' task.pk %}">
-                  {% if task.status == 'DONE' %}
-                    <button type="submit" class="px-3 py-2 border-2 border-carbon bg-cotton hover:bg-cadmium text-carbon transition-colors">
-                      Buka Lagi
-                    </button>
-                  {% else %}
-                    <button type="submit" class="px-3 py-2 border-2 border-carbon bg-emerald-700 hover:bg-carbon text-white transition-colors">
-                      Selesai
-                    </button>
-                  {% endif %}
-                </form>
-              {% endif %}
-            </div>
-
-            <div class="flex flex-wrap items-center gap-1.5">
-              <a href="{% url 'tasks:task_update' task.pk %}"
-                 class="px-3 py-2 border-2 border-carbon bg-vellum hover:bg-cadmium text-carbon transition-colors">
-                Edit
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase font-bold w-full sm:w-auto max-w-full">
+            {% if task.status != 'ARCHIVED' %}
+              <a href="{% url 'tasks:focus_mode' task.pk %}"
+                 class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 border-2 border-carbon bg-vermilion hover:bg-carbon text-white hard-offset-sm transition-colors">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
+                </svg>
+                <span>Mulai Mode Fokus</span>
               </a>
-              <form method="post" action="{% url 'tasks:task_archive' task.pk %}" class="inline">
+
+              <form method="post" action="{% url 'tasks:task_quick_done' task.pk %}" class="inline">
                 {% csrf_token %}
-                <button type="submit" class="px-3 py-2 border-2 border-carbon bg-cadmium/40 hover:bg-cadmium text-carbon transition-colors">
-                  {% if task.status == 'ARCHIVED' %}Pulihkan{% else %}Arsipkan{% endif %}
-                </button>
+                <input type="hidden" name="next" value="{% url 'tasks:task_detail' task.pk %}">
+                {% if task.status == 'DONE' %}
+                  <button type="submit" class="uppercase px-3.5 py-2.5 border-2 border-carbon bg-cotton hover:bg-cadmium text-carbon transition-colors">
+                    Buka Lagi
+                  </button>
+                {% else %}
+                  <button type="submit" class="uppercase px-3.5 py-2.5 border-2 border-carbon bg-carbon hover:bg-blueprint text-cotton transition-colors">
+                    Selesai
+                  </button>
+                {% endif %}
               </form>
-              <form method="post" action="{% url 'tasks:task_delete' task.pk %}" class="inline" onsubmit="return confirm('Hapus tugas ini secara permanen?');">
-                {% csrf_token %}
-                <button type="submit" class="px-3 py-2 border-2 border-carbon bg-vellum hover:bg-vermilion hover:text-white text-vermilion transition-colors">
-                  Hapus
-                </button>
-              </form>
-            </div>
+            {% endif %}
+
+            <details class="relative">
+              <summary class="list-none cursor-pointer select-none inline-flex items-center gap-1.5 px-3.5 py-2.5 border-2 border-carbon bg-vellum hover:bg-cadmium text-carbon transition-colors">
+                <span>Lainnya</span>
+                <span aria-hidden="true">▾</span>
+              </summary>
+              <div class="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-44 bg-vellum border-2 border-carbon hard-offset-sm z-20 flex flex-col divide-y divide-carbon/20">
+                <a href="{% url 'tasks:task_update' task.pk %}"
+                   class="block px-3.5 py-2.5 text-left text-carbon hover:bg-cadmium transition-colors">
+                  Edit Tugas
+                </a>
+                <form method="post" action="{% url 'tasks:task_archive' task.pk %}" class="block">
+                  {% csrf_token %}
+                  <button type="submit" class="w-full text-left uppercase px-3.5 py-2.5 text-carbon hover:bg-cadmium transition-colors">
+                    {% if task.status == 'ARCHIVED' %}Pulihkan Tugas{% else %}Arsipkan{% endif %}
+                  </button>
+                </form>
+                <form method="post" action="{% url 'tasks:task_delete' task.pk %}" class="block" onsubmit="return confirm('Hapus tugas ini secara permanen?');">
+                  {% csrf_token %}
+                  <button type="submit" class="w-full text-left uppercase px-3.5 py-2.5 text-vermilion hover:bg-vermilion hover:text-white transition-colors">
+                    Hapus Tugas
+                  </button>
+                </form>
+              </div>
+            </details>
           </div>
         </div>
 
@@ -381,6 +384,59 @@
           <div class="py-5 px-3 text-center border-2 border-dashed border-carbon bg-cotton">
             <p class="font-mono text-xs font-bold uppercase text-carbon">Belum ada sesi fokus tercatat.</p>
             <p class="text-[11px] text-graphite mt-1">Gunakan Mode Fokus agar waktu pengerjaan tercatat otomatis.</p>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- RECOMMENDED STUDY SLOTS (Unified from Analytics) -->
+    <section aria-labelledby="study-slots-heading" class="bg-vellum border-4 border-carbon hard-offset">
+      <div class="px-5 py-3 bg-carbon text-cotton flex items-center justify-between border-b-4 border-carbon">
+        <h2 id="study-slots-heading" class="font-display font-bold text-xs uppercase tracking-wider">Rekomendasi waktu pengerjaan</h2>
+        <span class="font-mono text-[11px] uppercase font-bold text-cadmium tabular-nums">
+          {{ plan.sessions|length }} sesi
+        </span>
+      </div>
+      {% if using_sample_schedule %}
+        <div class="px-4 py-2.5 bg-cadmium/30 border-b-2 border-carbon font-mono text-[11px] text-carbon leading-relaxed">
+          <strong class="uppercase">Jadwal contoh:</strong> Asumsi kuliah Sen–Jum 08–10 &amp; 13–15.
+          <a href="{% url 'brp:dashboard' %}" class="font-bold uppercase text-blueprint underline underline-offset-2 ml-1">Atur Jadwal →</a>
+        </div>
+      {% endif %}
+      <div class="p-4 space-y-2.5">
+        {% if plan.sessions %}
+          <ul class="divide-y divide-carbon/20">
+            {% for s in plan.sessions %}
+              <li class="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-mono text-[11px] uppercase font-bold {% if s.is_today %}text-vermilion{% else %}text-blueprint{% endif %} tabular-nums">
+                    {% if s.is_today %}HARI INI · {% endif %}{{ s.start|date:"D, d M" }}
+                  </span>
+                  <p class="font-mono text-xs font-bold text-carbon tabular-nums mt-0.5">
+                    {{ s.start|date:"H:i" }} – {{ s.end|date:"H:i" }}
+                  </p>
+                </div>
+                {% if s.is_today and task.status != 'ARCHIVED' %}
+                  <a href="{% url 'tasks:focus_mode' task.pk %}"
+                     class="px-2.5 py-1.5 bg-cotton border-2 border-carbon font-mono text-[11px] uppercase font-bold text-carbon hover:bg-cadmium transition-colors shrink-0">
+                    Mulai →
+                  </a>
+                {% else %}
+                  <span class="px-2 py-1 bg-cotton border border-carbon font-mono text-[11px] uppercase font-bold text-graphite tabular-nums shrink-0">
+                    {{ s.duration_minutes }} mnt
+                  </span>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+          {% if plan.unscheduled_hours %}
+            <p role="alert" class="p-2.5 bg-cadmium text-carbon border border-carbon font-mono text-[11px] font-bold leading-snug">
+              ⚠ {{ plan.unscheduled_hours }} jam belum punya slot sebelum deadline.
+            </p>
+          {% endif %}
+        {% else %}
+          <div class="py-4 px-3 text-center border-2 border-dashed border-carbon bg-cotton">
+            <p class="font-mono text-xs font-bold uppercase text-carbon">Belum ada slot luang tersisa.</p>
           </div>
         {% endif %}
       </div>

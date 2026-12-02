@@ -450,15 +450,29 @@ def task_create(request):
 @login_required
 @require_GET
 def task_detail(request, pk: int):
-    """Task detail workspace with HTMX checkpoints, focus logs, and upcoming reminders (F3.1 & F6.2)."""
+    """Canonical task detail workspace with HTMX checkpoints, focus logs, upcoming reminders, and study slots."""
+    from analytics import services as analytics_services
+    from analytics.views import _annotate_slot_sessions, _busy_blocks_with_source
+
     task = get_object_or_404(
         Task.objects.select_related("course", "component").prefetch_related("checkpoints"),
         pk=pk,
         user=request.user,
     )
-    checkpoints = task.checkpoints.all()
+    checkpoints = list(task.checkpoints.all())
+    total_cp = len(checkpoints)
+    done_cp = sum(1 for cp in checkpoints if cp.is_done)
+    progress = round((done_cp / total_cp) * 100) if total_cp else (100 if task.status == "DONE" else 0)
+
     focus_sessions = task.focus_sessions.select_related("checkpoint")[:10]
     reminders = _active_reminders_for_task(task)
+
+    local_now = timezone.localtime()
+    busy_blocks, using_sample_schedule = _busy_blocks_with_source(request.user)
+    plan = _annotate_slot_sessions(
+        analytics_services.recommend_slots(task, busy_blocks, local_now),
+        local_now.date(),
+    )
 
     return render(
         request,
@@ -466,9 +480,12 @@ def task_detail(request, pk: int):
         {
             "task": task,
             "checkpoints": checkpoints,
+            "progress": progress,
             "focus_sessions": focus_sessions,
             "total_focus_minutes": task.total_focus_minutes(),
             "reminders": reminders,
+            "plan": plan,
+            "using_sample_schedule": using_sample_schedule,
         },
     )
 

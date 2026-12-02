@@ -78,7 +78,7 @@
              data-existing-weight="{{ brp_preview.existing_total_weight }}"
              data-max-weight="{{ max_total_weight }}"
              aria-labelledby="preview-dossier-heading"
-             class="border-4 border-vermilion bg-vellum hard-offset">
+             class="scroll-mt-32 border-4 border-vermilion bg-vellum hard-offset">
         <div class="px-5 py-4 bg-blueprint text-white border-b-4 border-carbon flex flex-wrap items-start justify-between gap-4">
             <div class="space-y-1.5">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-cadmium text-carbon border-2 border-carbon font-mono text-[11px] font-bold uppercase tracking-wider">
@@ -100,9 +100,9 @@
 
         <form action="{% url 'brp:confirm_parse' brp_preview.course.id %}" method="POST" id="brp-preview-form" class="p-5 sm:p-6 space-y-5">
             {% csrf_token %}
-            <div class="overflow-x-auto border-2 border-carbon">
-                <table class="w-full text-sm text-left border-collapse">
-                    <thead class="bg-carbon text-cotton font-mono text-[11px] uppercase tracking-wider">
+            <div class="border-2 border-carbon md:overflow-x-auto">
+                <table class="block md:table w-full text-sm text-left border-collapse">
+                    <thead class="hidden md:table-header-group bg-carbon text-cotton font-mono text-[11px] uppercase tracking-wider">
                         <tr>
                             <th class="px-3 py-2.5 w-12 text-center border-r border-cotton/20">Pilih</th>
                             <th class="px-3 py-2.5 border-r border-cotton/20">Nama Komponen</th>
@@ -113,39 +113,50 @@
                             <th class="px-3 py-2.5 w-20 text-right">Hapus</th>
                         </tr>
                     </thead>
-                    <tbody id="preview-rows-body" class="divide-y-2 divide-carbon bg-vellum">
+                    <tbody id="preview-rows-body" class="block md:table-row-group divide-y-2 divide-carbon bg-vellum">
                         {% for item in brp_preview.items %}
-                        <tr class="preview-row hover:bg-cotton/70" data-row-idx="{{ forloop.counter0 }}">
-                            <td class="px-3 py-2.5 text-center border-r border-carbon/20">
+                        <tr class="preview-row block md:table-row p-4 md:p-0 space-y-3 md:space-y-0 hover:bg-cotton/70" data-row-idx="{{ forloop.counter0 }}">
+                            <td class="flex items-center justify-between md:table-cell md:px-3 md:py-2.5 md:text-center md:border-r md:border-carbon/20">
                                 <input type="hidden" name="row_index" value="{{ forloop.counter0 }}">
-                                <input type="checkbox" name="selected" value="{{ forloop.counter0 }}" checked
-                                       aria-label="Pilih komponen {{ item.name }}"
-                                       class="preview-select h-4 w-4 rounded-none border-2 border-carbon text-vermilion accent-vermilion focus:ring-vermilion">
+                                <label class="inline-flex items-center gap-2 font-mono text-[11px] uppercase font-bold text-carbon md:justify-center">
+                                    <input type="checkbox" name="selected" value="{{ forloop.counter0 }}" checked
+                                           aria-label="Pilih komponen {{ item.name }}"
+                                           class="preview-select h-4 w-4 rounded-none border-2 border-carbon text-blueprint accent-blueprint focus:ring-blueprint">
+                                    <span class="md:hidden">Pilih Komponen #{{ forloop.counter }}</span>
+                                </label>
+                                <span class="md:hidden font-mono text-xs font-bold text-blueprint tabular-nums preview-per-item-mobile"></span>
                             </td>
-                            <td class="px-3 py-2.5 border-r border-carbon/20">
+                            <td class="block md:table-cell md:px-3 md:py-2.5 md:border-r md:border-carbon/20">
+                                <span class="block md:hidden font-mono text-[11px] uppercase font-bold text-graphite mb-1">Nama Komponen</span>
                                 <input type="text" name="name_{{ forloop.counter0 }}" value="{{ item.name }}" required
-                                       class="w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-1.5 text-xs sm:text-sm text-carbon focus:border-vermilion focus:ring-vermilion">
+                                       class="w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-2 text-sm text-carbon focus:border-blueprint focus:bg-vellum focus:ring-blueprint">
                             </td>
-                            <td class="px-3 py-2.5 border-r border-carbon/20">
+                            <td class="block md:table-cell md:px-3 md:py-2.5 md:border-r md:border-carbon/20">
+                                <span class="block md:hidden font-mono text-[11px] uppercase font-bold text-graphite mb-1">Kategori</span>
                                 <select name="category_{{ forloop.counter0 }}"
-                                        class="w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-1.5 text-xs sm:text-sm text-carbon focus:border-vermilion focus:ring-vermilion">
+                                        class="w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-2 text-sm text-carbon focus:border-blueprint focus:bg-vellum focus:ring-blueprint">
                                     {% for val, label in categories %}
                                         <option value="{{ val }}" {% if item.category == val %}selected{% endif %}>{{ label }}</option>
                                     {% endfor %}
                                 </select>
                             </td>
-                            <td class="px-3 py-2.5 border-r border-carbon/20">
+                            <td class="block md:table-cell md:px-3 md:py-2.5 md:border-r md:border-carbon/20">
+                                <span class="block md:hidden font-mono text-[11px] uppercase font-bold text-graphite mb-1">Bobot (%)</span>
                                 <input type="number" step="0.1" min="0.1" max="100" name="weight_{{ forloop.counter0 }}" value="{{ item.weight_percentage }}" required
-                                       class="preview-weight w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-1.5 font-mono text-xs sm:text-sm text-carbon tabular-nums focus:border-vermilion focus:ring-vermilion">
+                                       class="preview-weight w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-2 font-mono text-sm text-carbon tabular-nums focus:border-blueprint focus:bg-vellum focus:ring-blueprint">
                             </td>
-                            <td class="px-3 py-2.5 border-r border-carbon/20">
+                            <td class="block md:table-cell md:px-3 md:py-2.5 md:border-r md:border-carbon/20">
+                                <span class="block md:hidden font-mono text-[11px] uppercase font-bold text-graphite mb-1">Jumlah Item</span>
                                 <input type="number" min="1" max="50" name="item_count_{{ forloop.counter0 }}" value="{{ item.item_count }}" required
-                                       class="preview-count w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-1.5 font-mono text-xs sm:text-sm text-carbon tabular-nums focus:border-vermilion focus:ring-vermilion">
+                                       class="preview-count w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-2 font-mono text-sm text-carbon tabular-nums focus:border-blueprint focus:bg-vellum focus:ring-blueprint">
                             </td>
-                            <td class="px-3 py-2.5 font-mono font-bold text-blueprint text-xs sm:text-sm tabular-nums border-r border-carbon/20 preview-per-item">-</td>
-                            <td class="px-3 py-2.5 text-right">
+                            <td class="flex items-center justify-between md:table-cell md:px-3 md:py-2.5 font-mono font-bold text-blueprint text-xs sm:text-sm tabular-nums md:border-r md:border-carbon/20">
+                                <span class="md:hidden text-[11px] uppercase text-graphite">Bobot / Item</span>
+                                <span class="preview-per-item">-</span>
+                            </td>
+                            <td class="block md:table-cell md:px-3 md:py-2.5 text-right">
                                 <button type="button" onclick="removePreviewRow(this)"
-                                        class="px-2 py-1 border border-vermilion text-vermilion hover:bg-vermilion hover:text-white font-mono text-[11px] font-bold uppercase transition-colors">
+                                        class="uppercase w-full md:w-auto px-3 py-2 border border-vermilion text-vermilion hover:bg-vermilion hover:text-white font-mono text-xs font-bold transition-colors">
                                     Hapus
                                 </button>
                             </td>
@@ -401,33 +412,9 @@
             </div>
 
             {% if not gcal_oauth_configured %}
-            <div class="p-4 bg-cotton border-2 border-carbon border-l-8 border-l-cadmium text-xs text-carbon space-y-3">
-                <p class="leading-relaxed">
-                    <strong class="font-mono uppercase text-vermilion">Catatan konfigurasi OAuth asli:</strong> Variabel
-                    <code class="px-1.5 py-0.5 bg-vellum border border-carbon font-mono text-[11px]">GOOGLE_CLIENT_ID</code> dan
-                    <code class="px-1.5 py-0.5 bg-vellum border border-carbon font-mono text-[11px]">GOOGLE_CLIENT_SECRET</code>
-                    belum diisi di file <code class="px-1.5 py-0.5 bg-vellum border border-carbon font-mono text-[11px]">.env</code>.
-                    Kamu tetap bisa langsung mencoba fitur ini dengan <strong>Mode Demo</strong> tanpa error, atau mengaktifkan akun Google Calendar asli lewat panduan di bawah.
-                </p>
-                <details class="group">
-                    <summary class="cursor-pointer font-mono text-xs font-bold uppercase text-blueprint hover:text-vermilion select-none">
-                        ▸ Lihat panduan konfigurasi Google OAuth 2.0 asli (.env)
-                    </summary>
-                    <div class="mt-3 p-4 bg-vellum border-2 border-carbon text-carbon space-y-2.5">
-                        <ol class="list-decimal list-inside space-y-2 leading-relaxed">
-                            <li>Buka <strong>Google Cloud Console</strong> &rarr; <em>APIs &amp; Services</em> &rarr; aktifkan <strong>Google Calendar API</strong>.</li>
-                            <li>Buat kredensial <strong>OAuth 2.0 Client ID (Web application)</strong> dan daftarkan <em>Authorized redirect URI</em> berikut:
-                                <code class="block mt-1.5 px-2.5 py-1.5 bg-cotton border border-carbon font-mono text-[11px] text-carbon select-all">{{ gcal_redirect_uri }}</code>
-                            </li>
-                            <li>Salin <code class="font-mono bg-cotton px-1 border border-carbon">.env.example</code> ke <code class="font-mono bg-cotton px-1 border border-carbon">.env</code> lalu isi kredensialnya:
-                                <pre class="mt-1.5 p-3 bg-carbon text-cotton border-2 border-carbon font-mono text-[11px] overflow-x-auto">GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
-GOOGLE_CLIENT_SECRET=your-client-secret
-GOOGLE_REDIRECT_URI={{ gcal_redirect_uri }}</pre>
-                            </li>
-                            <li>Restart server Django (<code class="font-mono bg-cotton px-1 border border-carbon">python manage.py runserver</code>), lalu klik <strong>Hubungkan Google Calendar</strong>.</li>
-                        </ol>
-                    </div>
-                </details>
+            <div role="status" class="p-4 bg-cotton border-2 border-carbon border-l-8 border-l-cadmium text-xs text-carbon leading-relaxed">
+                <strong class="font-mono uppercase text-blueprint">Mode Demo Tersedia:</strong>
+                Sinkronisasi Google Calendar saat ini berjalan dalam <strong>Mode Demo</strong> agar kamu dapat mencoba simulasi sinkronisasi jadwal dua arah secara langsung tanpa perlu menghubungkan akun Google pribadi.
             </div>
             {% endif %}
         </div>
@@ -553,19 +540,19 @@ GOOGLE_REDIRECT_URI={{ gcal_redirect_uri }}</pre>
                             </div>
                             <div class="grid grid-cols-2 gap-2.5">
                                 <input type="text" name="name" placeholder="Nama (mis. TP 1-4)" required
-                                       class="col-span-2 rounded-none border-2 border-carbon bg-vellum px-3 py-2 text-sm text-carbon focus:border-vermilion focus:ring-vermilion">
+                                       class="col-span-2 rounded-none border-2 border-carbon bg-vellum px-3 py-2 text-sm text-carbon focus:border-blueprint focus:ring-blueprint">
                                 <select name="category"
-                                        class="rounded-none border-2 border-carbon bg-vellum px-2.5 py-2 text-xs sm:text-sm text-carbon focus:border-vermilion focus:ring-vermilion">
+                                        class="col-span-2 sm:col-span-1 rounded-none border-2 border-carbon bg-vellum px-2.5 py-2 text-sm text-carbon focus:border-blueprint focus:ring-blueprint">
                                     {% for val, label in categories %}
                                         <option value="{{ val }}">{{ label }}</option>
                                     {% endfor %}
                                 </select>
                                 <input type="number" step="0.1" name="weight_percentage" placeholder="Bobot (%)" required
-                                       class="rounded-none border-2 border-carbon bg-vellum px-3 py-2 text-sm font-mono tabular-nums text-carbon focus:border-vermilion focus:ring-vermilion">
+                                       class="rounded-none border-2 border-carbon bg-vellum px-3 py-2 text-sm font-mono tabular-nums text-carbon focus:border-blueprint focus:ring-blueprint">
                                 <input type="number" name="item_count" value="1" min="1" placeholder="Jumlah Item"
-                                       class="rounded-none border-2 border-carbon bg-vellum px-3 py-2 text-sm font-mono tabular-nums text-carbon focus:border-vermilion focus:ring-vermilion">
+                                       class="rounded-none border-2 border-carbon bg-vellum px-3 py-2 text-sm font-mono tabular-nums text-carbon focus:border-blueprint focus:ring-blueprint">
                                 <button type="submit"
-                                        class="bg-carbon hover:bg-vermilion text-cotton border-2 border-carbon px-3 py-2 font-mono text-xs font-bold uppercase tracking-wide transition-colors">
+                                        class="uppercase col-span-2 sm:col-span-1 bg-carbon hover:bg-vermilion text-cotton border-2 border-carbon px-3 py-2.5 font-mono text-xs font-bold tracking-wide transition-colors">
                                     Simpan Komponen
                                 </button>
                             </div>
@@ -664,37 +651,48 @@ GOOGLE_REDIRECT_URI={{ gcal_redirect_uri }}</pre>
 
 {% if brp_preview %}
 <template id="preview-row-template">
-    <tr class="preview-row hover:bg-cotton/70" data-row-idx="__IDX__">
-        <td class="px-3 py-2.5 text-center border-r border-carbon/20">
+    <tr class="preview-row block md:table-row p-4 md:p-0 space-y-3 md:space-y-0 hover:bg-cotton/70" data-row-idx="__IDX__">
+        <td class="flex items-center justify-between md:table-cell md:px-3 md:py-2.5 md:text-center md:border-r md:border-carbon/20">
             <input type="hidden" name="row_index" value="__IDX__">
-            <input type="checkbox" name="selected" value="__IDX__" checked
-                   aria-label="Pilih komponen baru"
-                   class="preview-select h-4 w-4 rounded-none border-2 border-carbon text-vermilion accent-vermilion focus:ring-vermilion">
+            <label class="inline-flex items-center gap-2 font-mono text-[11px] uppercase font-bold text-carbon md:justify-center">
+                <input type="checkbox" name="selected" value="__IDX__" checked
+                       aria-label="Pilih komponen baru"
+                       class="preview-select h-4 w-4 rounded-none border-2 border-carbon text-blueprint accent-blueprint focus:ring-blueprint">
+                <span class="md:hidden">Pilih Komponen Baru</span>
+            </label>
+            <span class="md:hidden font-mono text-xs font-bold text-blueprint tabular-nums preview-per-item-mobile">10%</span>
         </td>
-        <td class="px-3 py-2.5 border-r border-carbon/20">
+        <td class="block md:table-cell md:px-3 md:py-2.5 md:border-r md:border-carbon/20">
+            <span class="block md:hidden font-mono text-[11px] uppercase font-bold text-graphite mb-1">Nama Komponen</span>
             <input type="text" name="name___IDX__" value="" placeholder="Nama komponen" required
-                   class="w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-1.5 text-xs sm:text-sm text-carbon focus:border-vermilion focus:ring-vermilion">
+                   class="w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-2 text-sm text-carbon focus:border-blueprint focus:bg-vellum focus:ring-blueprint">
         </td>
-        <td class="px-3 py-2.5 border-r border-carbon/20">
+        <td class="block md:table-cell md:px-3 md:py-2.5 md:border-r md:border-carbon/20">
+            <span class="block md:hidden font-mono text-[11px] uppercase font-bold text-graphite mb-1">Kategori</span>
             <select name="category___IDX__"
-                    class="w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-1.5 text-xs sm:text-sm text-carbon focus:border-vermilion focus:ring-vermilion">
+                    class="w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-2 text-sm text-carbon focus:border-blueprint focus:bg-vellum focus:ring-blueprint">
                 {% for val, label in categories %}
                     <option value="{{ val }}">{{ label }}</option>
                 {% endfor %}
             </select>
         </td>
-        <td class="px-3 py-2.5 border-r border-carbon/20">
+        <td class="block md:table-cell md:px-3 md:py-2.5 md:border-r md:border-carbon/20">
+            <span class="block md:hidden font-mono text-[11px] uppercase font-bold text-graphite mb-1">Bobot (%)</span>
             <input type="number" step="0.1" min="0.1" max="100" name="weight___IDX__" value="10" required
-                   class="preview-weight w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-1.5 font-mono text-xs sm:text-sm text-carbon tabular-nums focus:border-vermilion focus:ring-vermilion">
+                   class="preview-weight w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-2 font-mono text-sm text-carbon tabular-nums focus:border-blueprint focus:bg-vellum focus:ring-blueprint">
         </td>
-        <td class="px-3 py-2.5 border-r border-carbon/20">
+        <td class="block md:table-cell md:px-3 md:py-2.5 md:border-r md:border-carbon/20">
+            <span class="block md:hidden font-mono text-[11px] uppercase font-bold text-graphite mb-1">Jumlah Item</span>
             <input type="number" min="1" max="50" name="item_count___IDX__" value="1" required
-                   class="preview-count w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-1.5 font-mono text-xs sm:text-sm text-carbon tabular-nums focus:border-vermilion focus:ring-vermilion">
+                   class="preview-count w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-2 font-mono text-sm text-carbon tabular-nums focus:border-blueprint focus:bg-vellum focus:ring-blueprint">
         </td>
-        <td class="px-3 py-2.5 font-mono font-bold text-blueprint text-xs sm:text-sm tabular-nums border-r border-carbon/20 preview-per-item">10%</td>
-        <td class="px-3 py-2.5 text-right">
+        <td class="flex items-center justify-between md:table-cell md:px-3 md:py-2.5 font-mono font-bold text-blueprint text-xs sm:text-sm tabular-nums md:border-r md:border-carbon/20">
+            <span class="md:hidden text-[11px] uppercase text-graphite">Bobot / Item</span>
+            <span class="preview-per-item">10%</span>
+        </td>
+        <td class="block md:table-cell md:px-3 md:py-2.5 text-right">
             <button type="button" onclick="removePreviewRow(this)"
-                    class="px-2 py-1 border border-vermilion text-vermilion hover:bg-vermilion hover:text-white font-mono text-[11px] font-bold uppercase transition-colors">
+                    class="uppercase w-full md:w-auto px-3 py-2 border border-vermilion text-vermilion hover:bg-vermilion hover:text-white font-mono text-xs font-bold transition-colors">
                 Hapus
             </button>
         </td>
@@ -766,12 +764,13 @@ GOOGLE_REDIRECT_URI={{ gcal_redirect_uri }}</pre>
                 const wInput = row.querySelector('.preview-weight');
                 const cInput = row.querySelector('.preview-count');
                 const perItemEl = row.querySelector('.preview-per-item');
+                const perItemMobEl = row.querySelector('.preview-per-item-mobile');
 
                 const w = parseFloat(wInput ? wInput.value : '0') || 0;
                 const c = Math.max(1, parseInt(cInput ? cInput.value : '1', 10) || 1);
-                if (perItemEl) {
-                    perItemEl.textContent = (w / c).toFixed(2).replace(/\.00$/, '') + '%';
-                }
+                const perItemText = (w / c).toFixed(2).replace(/\.00$/, '') + '%';
+                if (perItemEl) perItemEl.textContent = perItemText;
+                if (perItemMobEl) perItemMobEl.textContent = perItemText + ' / item';
                 const isSelected = cb && cb.checked;
                 row.classList.toggle('opacity-50', !isSelected);
                 if (isSelected) {
@@ -792,11 +791,11 @@ GOOGLE_REDIRECT_URI={{ gcal_redirect_uri }}</pre>
                 badge.className += 'bg-vermilion text-white';
                 badge.textContent = 'Total: ' + rounded.toFixed(1) + '% (Melebihi batas ' + maxWeight + '%)';
             } else if (Math.abs(rounded - 100) < 0.05) {
-                badge.className += 'bg-emerald-700 text-white';
+                badge.className += 'bg-blueprint text-white';
                 badge.textContent = 'Total: ' + rounded.toFixed(1) + '% / 100% (Pas)';
             } else if (rounded > 100) {
                 badge.className += 'bg-vellum text-blueprint';
-                badge.textContent = 'Total: ' + rounded.toFixed(1) + '% (Bonus >100%, maks 100 di SATU)';
+                badge.textContent = 'Total: ' + rounded.toFixed(1) + '% (Termasuk bonus ' + (rounded - 100).toFixed(1) + '%)';
             } else {
                 badge.className += 'bg-cadmium text-carbon';
                 badge.textContent = 'Total: ' + rounded.toFixed(1) + '% / 100%';
@@ -827,6 +826,10 @@ GOOGLE_REDIRECT_URI={{ gcal_redirect_uri }}</pre>
         panel.addEventListener('input', recalcPreview);
         panel.addEventListener('change', recalcPreview);
         recalcPreview();
+
+        window.requestAnimationFrame(function () {
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
     })();
 </script>
 {% endblock %}

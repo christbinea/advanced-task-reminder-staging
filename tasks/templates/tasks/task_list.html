@@ -4,6 +4,7 @@
 
 {% block content %}
 {% difficulty_levels as difficulty_options %}
+{% include "tasks/partials/task_hub_tabs.html" %}
 
 <!-- TOP ARCHITECTURAL HERO STRIP -->
 <section aria-labelledby="tugas-heading" class="bg-vellum border-4 border-carbon hard-offset grid grid-cols-1 lg:grid-cols-12 mb-6">
@@ -97,8 +98,8 @@
   {% if urgency %}
     <input type="hidden" name="urgency" value="{{ urgency }}">
   {% endif %}
-  <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-    <div class="md:col-span-5">
+  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3 items-end">
+    <div class="md:col-span-2 xl:col-span-4">
       <label for="filter-q" class="block font-mono text-[11px] uppercase font-bold text-graphite mb-1">Cari Tugas</label>
       <div class="relative">
         <svg class="w-4 h-4 text-graphite absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -109,13 +110,13 @@
                name="q"
                value="{{ q }}"
                placeholder="Cari judul tugas, deskripsi, atau matkul..."
-               class="w-full rounded-none border-2 border-carbon bg-cotton pl-9 pr-3 py-2 text-sm text-carbon placeholder:text-graphite focus:border-vermilion focus:outline-none focus:ring-2 focus:ring-vermilion/20">
+               class="w-full rounded-none border-2 border-carbon bg-cotton pl-9 pr-3 py-2 text-sm text-carbon placeholder:text-graphite focus:border-blueprint focus:bg-vellum focus:outline-none focus:ring-2 focus:ring-blueprint/20">
       </div>
     </div>
 
-    <div class="md:col-span-3">
+    <div class="xl:col-span-3">
       <label for="filter-course" class="block font-mono text-[11px] uppercase font-bold text-graphite mb-1">Mata Kuliah</label>
-      <select id="filter-course" name="course" onchange="this.form.submit()" class="w-full rounded-none border-2 border-carbon px-3 py-2 text-sm bg-cotton text-carbon focus:border-vermilion focus:outline-none focus:ring-2 focus:ring-vermilion/20">
+      <select id="filter-course" name="course" onchange="this.form.submit()" class="w-full rounded-none border-2 border-carbon px-3 py-2 text-sm bg-cotton text-carbon focus:border-blueprint focus:bg-vellum focus:outline-none focus:ring-2 focus:ring-blueprint/20">
         <option value="">Semua Mata Kuliah</option>
         {% for c in courses %}
           <option value="{{ c.pk }}" {% if request.GET.course == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.code }} — {{ c.name }}</option>
@@ -123,19 +124,19 @@
       </select>
     </div>
 
-    <div class="md:col-span-2">
+    <div class="xl:col-span-3">
       <label for="filter-status" class="block font-mono text-[11px] uppercase font-bold text-graphite mb-1">Status</label>
-      <select id="filter-status" name="status" onchange="this.form.submit()" class="w-full rounded-none border-2 border-carbon px-3 py-2 text-sm bg-cotton text-carbon focus:border-vermilion focus:outline-none focus:ring-2 focus:ring-vermilion/20">
-        <option value="">Semua Tugas (Kecuali Arsip)</option>
+      <select id="filter-status" name="status" onchange="this.form.submit()" class="w-full rounded-none border-2 border-carbon px-3 py-2 text-sm bg-cotton text-carbon focus:border-blueprint focus:bg-vellum focus:outline-none focus:ring-2 focus:ring-blueprint/20">
+        <option value="">Semua (Non-Arsip)</option>
         {% for val, label in status_choices %}
           <option value="{{ val }}" {% if request.GET.status == val %}selected{% endif %}>{{ label }}</option>
         {% endfor %}
       </select>
     </div>
 
-    <div class="md:col-span-2">
+    <div class="xl:col-span-2">
       <label for="filter-category" class="block font-mono text-[11px] uppercase font-bold text-graphite mb-1">Kategori</label>
-      <select id="filter-category" name="category" onchange="this.form.submit()" class="w-full rounded-none border-2 border-carbon px-3 py-2 text-sm bg-cotton text-carbon focus:border-vermilion focus:outline-none focus:ring-2 focus:ring-vermilion/20">
+      <select id="filter-category" name="category" onchange="this.form.submit()" class="w-full rounded-none border-2 border-carbon px-3 py-2 text-sm bg-cotton text-carbon focus:border-blueprint focus:bg-vellum focus:outline-none focus:ring-2 focus:ring-blueprint/20">
         <option value="">Semua Kategori</option>
         {% for val, label in category_choices %}
           <option value="{{ val }}" {% if request.GET.category == val %}selected{% endif %}>{{ label }}</option>
@@ -147,7 +148,7 @@
   <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t-2 border-carbon">
     <div class="flex items-center gap-2">
       <label for="filter-sort" class="font-mono text-xs uppercase font-bold text-graphite whitespace-nowrap">Urutkan:</label>
-      <select id="filter-sort" name="sort" onchange="this.form.submit()" class="rounded-none border-2 border-carbon px-3 py-1.5 font-mono text-xs font-bold bg-cotton text-carbon focus:border-vermilion focus:outline-none focus:ring-2 focus:ring-vermilion/20">
+      <select id="filter-sort" name="sort" onchange="this.form.submit()" class="rounded-none border-2 border-carbon px-3 py-1.5 font-mono text-xs font-bold bg-cotton text-carbon focus:border-blueprint focus:bg-vellum focus:outline-none focus:ring-2 focus:ring-blueprint/20">
         <option value="deadline" {% if sort == 'deadline' %}selected{% endif %}>Deadline Terdekat</option>
         <option value="priority" {% if sort == 'priority' %}selected{% endif %}>Prioritas Tertinggi</option>
         <option value="progress" {% if sort == 'progress' %}selected{% endif %}>Progres Tertinggi</option>
@@ -155,7 +156,7 @@
       </select>
     </div>
     <div class="flex items-center gap-2 font-mono text-xs uppercase font-bold">
-      <button type="submit" class="px-4 py-2 border-2 border-carbon bg-carbon text-cadmium hover:bg-vermilion hover:text-white transition-colors">
+      <button type="submit" class="uppercase px-4 py-2 border-2 border-carbon bg-carbon text-cadmium hover:bg-vermilion hover:text-white transition-colors">
         Terapkan
       </button>
       <a href="{% url 'tasks:task_list' %}" class="px-3.5 py-2 border-2 border-carbon bg-cotton text-carbon hover:bg-cadmium transition-colors">
@@ -209,12 +210,12 @@
             <div class="flex items-start gap-3.5 min-w-0">
               <!-- Sequence Code + Priority Score -->
               <div class="flex flex-col items-center shrink-0 w-14 pt-0.5">
-                <span class="font-display font-extrabold text-2xl leading-none text-carbon tabular-nums">
+                <span class="font-mono font-bold text-xl leading-none text-carbon tabular-nums">
                   {% if forloop.counter < 10 %}0{% endif %}{{ forloop.counter }}
                 </span>
                 <span class="mt-1.5 px-1.5 py-0.5 border border-carbon font-mono text-[11px] font-bold tabular-nums {% if task.priority_level == 'CRITICAL' %}bg-vermilion text-white{% elif task.priority_level == 'HIGH' %}bg-cadmium text-carbon{% elif task.priority_level == 'MEDIUM' %}bg-blueprint text-white{% else %}bg-cotton text-carbon{% endif %}"
                       title="Skor prioritas: {{ task.priority_score|floatformat:1 }} ({{ prio.label }})">
-                  {{ task.priority_score|floatformat:0 }}
+                  {{ task.priority_score|floatformat:1 }}
                 </span>
               </div>
 

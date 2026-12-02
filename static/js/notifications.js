@@ -73,7 +73,7 @@
   const desktopSupported = ('Notification' in window) && Boolean(window.isSecureContext);
   const setDotColor = (colorClass) => {
     if (!dot) return;
-    dot.classList.remove('bg-slate-300', 'bg-emerald-500', 'bg-rose-500');
+    dot.classList.remove('bg-graphite', 'bg-blueprint', 'bg-vermilion', 'bg-slate-300', 'bg-emerald-500', 'bg-rose-500');
     dot.classList.add(colorClass);
   };
 
@@ -86,17 +86,17 @@
     }
     const labelEl = btn.querySelector('[data-label]');
     if (Notification.permission === 'granted') {
-      if (labelEl) labelEl.textContent = 'Aktif';
-      setDotColor('bg-emerald-500');
-      btn.title = 'Notifikasi desktop aktif';
+      if (labelEl) labelEl.textContent = 'Notifikasi Aktif';
+      setDotColor('bg-blueprint');
+      btn.title = 'Notifikasi browser aktif';
     } else if (Notification.permission === 'denied') {
-      if (labelEl) labelEl.textContent = 'Diblokir';
-      setDotColor('bg-rose-500');
-      btn.title = 'Notifikasi desktop diblokir oleh browser';
+      if (labelEl) labelEl.textContent = 'Notifikasi Diblokir';
+      setDotColor('bg-vermilion');
+      btn.title = 'Notifikasi browser diblokir oleh browser';
     } else {
-      if (labelEl) labelEl.textContent = 'Notifikasi';
-      setDotColor('bg-slate-300');
-      btn.title = 'Aktifkan notifikasi desktop';
+      if (labelEl) labelEl.textContent = 'Notifikasi Browser';
+      setDotColor('bg-graphite');
+      btn.title = 'Aktifkan notifikasi browser';
     }
   };
 
@@ -134,7 +134,7 @@
     let errEl = card.querySelector('.toast-error');
     if (!errEl) {
       errEl = Object.assign(document.createElement('p'), {
-        className: 'toast-error text-rose-700 font-semibold pt-1',
+        className: 'toast-error text-vermilion font-semibold pt-1',
       });
       card.appendChild(errEl);
     }

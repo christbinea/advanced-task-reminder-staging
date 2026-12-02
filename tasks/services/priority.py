@@ -50,32 +50,46 @@ def _format_weight_value(weight: float) -> str:
     return f"{weight:.2f}".rstrip("0").rstrip(".")
 
 
-def recalculate_task_priority(
+PRIORITY_LEVEL_LABELS: dict[str, str] = {
+    "CRITICAL": "Kritis",
+    "HIGH": "Tinggi",
+    "MEDIUM": "Sedang",
+    "LOW": "Rendah",
+}
+
+
+def priority_breakdown(
     task: Task,
     now: datetime | None = None,
-) -> tuple[float, str, str]:
-    """Computes priority_score (0–100), priority_level, and Indonesian priority_reason.
-
-    Mutates ``task.priority_score``, ``task.priority_level``, and ``task.priority_reason``
-    in memory without calling ``task.save()`` so the caller controls persistence.
-    """
+) -> dict[str, object]:
+    """Computes canonical 0–100 priority score, tier, additive point breakdown, and reasons."""
     if task.status in ("DONE", "ARCHIVED"):
-        score = 0.0
-        level = "LOW"
         reason = "Tugas sudah selesai atau diarsipkan."
-        task.priority_score = score
-        task.priority_level = level
-        task.priority_reason = reason
-        return score, level, reason
+        return {
+            "score": 0.0,
+            "level": "LOW",
+            "level_label": PRIORITY_LEVEL_LABELS["LOW"],
+            "reason": reason,
+            "reasons": [reason],
+            "deadline_pts": 0.0,
+            "weight_pts": 0.0,
+            "difficulty_pts": 0.0,
+            "bonus_pts": 0.0,
+        }
 
     if task.deadline is None:
-        score = 0.0
-        level = "LOW"
         reason = "Tenggat waktu belum ditentukan."
-        task.priority_score = score
-        task.priority_level = level
-        task.priority_reason = reason
-        return score, level, reason
+        return {
+            "score": 0.0,
+            "level": "LOW",
+            "level_label": PRIORITY_LEVEL_LABELS["LOW"],
+            "reason": reason,
+            "reasons": [reason],
+            "deadline_pts": 0.0,
+            "weight_pts": 0.0,
+            "difficulty_pts": 0.0,
+            "bonus_pts": 0.0,
+        }
 
     current_now = now if now is not None else timezone.now()
     deadline = _normalize_dt(task.deadline, current_now)
@@ -98,11 +112,11 @@ def recalculate_task_priority(
 
     # 2. BRP weight (0–25 pts)
     weight_val = max(0.0, float(task.weight_percentage or 0))
-    weight_pts = min(25.0, weight_val * 0.85)
+    weight_pts = round(min(25.0, weight_val * 0.85), 1)
 
     # 3. Difficulty (0–15 pts)
     difficulty_val = max(1, min(5, int(task.difficulty or 3)))
-    difficulty_pts = difficulty_val * 3.0
+    difficulty_pts = round(difficulty_val * 3.0, 1)
 
     # 4. Group project & effort bonus (0–10 pts)
     bonus_pts = 0.0
@@ -114,7 +128,7 @@ def recalculate_task_priority(
     elif estimated_minutes >= 90:
         bonus_pts += 2.0
 
-    raw_score = deadline_pts + weight_pts + difficulty_pts + bonus_pts
+    raw_score = deadline_pts + min(25.0, weight_val * 0.85) + (difficulty_val * 3.0) + bonus_pts
     score = round(min(100.0, max(0.0, raw_score)), 1)
 
     if score >= 75:
@@ -136,7 +150,32 @@ def recalculate_task_priority(
         reason_parts.append("Proyek kelompok")
 
     reason = " · ".join(reason_parts)[:255]
+    return {
+        "score": score,
+        "level": level,
+        "level_label": PRIORITY_LEVEL_LABELS[level],
+        "reason": reason,
+        "reasons": reason_parts,
+        "deadline_pts": round(deadline_pts, 1),
+        "weight_pts": weight_pts,
+        "difficulty_pts": difficulty_pts,
+        "bonus_pts": round(bonus_pts, 1),
+    }
 
+
+def recalculate_task_priority(
+    task: Task,
+    now: datetime | None = None,
+) -> tuple[float, str, str]:
+    """Computes priority_score (0–100), priority_level, and Indonesian priority_reason.
+
+    Mutates ``task.priority_score``, ``task.priority_level``, and ``task.priority_reason``
+    in memory without calling ``task.save()`` so the caller controls persistence.
+    """
+    info = priority_breakdown(task, now=now)
+    score = float(info["score"])
+    level = str(info["level"])
+    reason = str(info["reason"])
     task.priority_score = score
     task.priority_level = level
     task.priority_reason = reason
