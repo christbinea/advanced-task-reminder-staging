@@ -6,26 +6,26 @@
      ======================================================================== */
   const TONE_STYLES = {
     success: {
-      card: 'bg-white border-emerald-200 text-slate-800',
-      iconWrap: 'bg-emerald-50 text-emerald-600',
+      card: 'bg-vellum border-carbon border-l-8 border-l-emerald-700 text-carbon',
+      iconWrap: 'bg-emerald-700 text-white',
       svg: '<svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/></svg>',
       role: 'status',
     },
     info: {
-      card: 'bg-white border-indigo-200 text-slate-800',
-      iconWrap: 'bg-indigo-50 text-indigo-600',
+      card: 'bg-vellum border-carbon border-l-8 border-l-blueprint text-carbon',
+      iconWrap: 'bg-blueprint text-white',
       svg: '<svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd"/></svg>',
       role: 'status',
     },
     warning: {
-      card: 'bg-white border-amber-200 text-slate-800',
-      iconWrap: 'bg-amber-50 text-amber-600',
+      card: 'bg-cadmium border-carbon text-carbon',
+      iconWrap: 'bg-carbon text-cadmium',
       svg: '<svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>',
       role: 'status',
     },
     error: {
-      card: 'bg-white border-rose-200 text-slate-800',
-      iconWrap: 'bg-rose-50 text-rose-600',
+      card: 'bg-vermilion border-carbon text-white',
+      iconWrap: 'bg-carbon text-white',
       svg: '<svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd"/></svg>',
       role: 'alert',
     },
@@ -37,7 +37,7 @@
       container = document.createElement('div');
       container.id = 'ux-toast-container';
       container.setAttribute('aria-live', 'polite');
-      container.className = 'fixed top-16 right-4 z-50 w-80 max-w-[calc(100vw-2rem)] space-y-2 pointer-events-none';
+      container.className = 'fixed top-20 right-4 z-50 w-80 max-w-[calc(100vw-2rem)] space-y-2 pointer-events-none';
       document.body.appendChild(container);
     }
     return container;
@@ -66,22 +66,22 @@
     toast.setAttribute('role', style.role);
     toast.className = [
       'pointer-events-auto atr-toast-enter flex items-start gap-2.5 px-3.5 py-2.5',
-      'rounded-xl border shadow-md text-xs sm:text-[13px] leading-snug',
+      'border-2 hard-offset-sm text-xs sm:text-[13px] leading-snug',
       style.card,
     ].join(' ');
 
     const icon = document.createElement('span');
-    icon.className = `shrink-0 mt-0.5 w-6 h-6 rounded-lg flex items-center justify-center ${style.iconWrap}`;
+    icon.className = `shrink-0 mt-0.5 w-6 h-6 flex items-center justify-center ${style.iconWrap}`;
     icon.innerHTML = style.svg;
 
     const text = document.createElement('p');
-    text.className = 'flex-1 font-medium text-slate-800 pt-0.5 break-words';
+    text.className = 'flex-1 font-semibold pt-0.5 break-words';
     text.textContent = String(message);
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.setAttribute('aria-label', 'Tutup notifikasi');
-    closeBtn.className = 'shrink-0 -mr-1 p-1 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 leading-none text-base font-medium';
+    closeBtn.className = 'shrink-0 -mr-1 px-1.5 py-0.5 font-mono text-xs font-bold border border-current hover:bg-carbon hover:text-cotton leading-none';
     closeBtn.textContent = '×';
     closeBtn.addEventListener('click', () => dismissToast(toast));
 

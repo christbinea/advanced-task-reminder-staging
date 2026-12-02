@@ -8,203 +8,220 @@
      data-start-url="{% url 'tasks:start_focus_session' %}"
      data-finish-url-template="{% url 'tasks:finish_focus_session' 0 %}"
      data-csrf="{{ csrf_token }}"
-     class="max-w-xl mx-auto space-y-5">
+     class="max-w-2xl mx-auto space-y-5">
 
   <div class="flex flex-wrap items-center justify-between gap-3">
     <a href="{% url 'tasks:task_detail' task.pk %}"
-       class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-indigo-600 transition">
+       class="inline-flex items-center gap-2 px-3 py-1.5 border-2 border-carbon bg-vellum hover:bg-cadmium font-mono text-xs uppercase font-bold text-carbon hard-offset-sm transition-colors">
       <span aria-hidden="true">&larr;</span>
       <span>Kembali ke Detail Tugas</span>
     </a>
-    <span class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 atr-tabular">
-      <span class="w-1.5 h-1.5 rounded-full bg-indigo-500" aria-hidden="true"></span>
-      <span>Fokus hari ini: <strong id="today-focus-minutes" class="font-bold">{{ today_focus_minutes|default:0 }}</strong> mnt</span>
+    <span class="inline-flex items-center gap-2 font-mono text-xs uppercase font-bold px-3.5 py-1.5 bg-carbon text-cotton border-2 border-carbon hard-offset-sm atr-tabular">
+      <span class="w-2 h-2 bg-cadmium shrink-0" aria-hidden="true"></span>
+      <span>Fokus hari ini: <strong id="today-focus-minutes" class="text-cadmium font-bold">{{ today_focus_minutes|default:0 }}</strong> mnt</span>
     </span>
   </div>
 
-  <section class="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 sm:p-8 text-center space-y-6">
-    <div class="space-y-2.5">
-      <div class="flex flex-wrap items-center justify-center gap-2">
-        <span id="phase-pill"
-              class="inline-flex items-center px-3 py-1 rounded-full border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-semibold">
-          Sesi Fokus
-        </span>
-        {% if task.course %}
-          <span class="inline-flex items-center px-2.5 py-1 rounded-full border text-xs font-semibold {{ task.course|course_badge_class }}">
-            {{ task.course.code }}
-          </span>
-        {% endif %}
-      </div>
+  <section class="bg-vellum border-4 border-carbon hard-offset text-center">
+    <div class="px-5 py-3 bg-carbon text-cotton flex flex-wrap items-center justify-between gap-2 border-b-4 border-carbon">
+      <span class="font-display font-bold uppercase tracking-wider text-xs sm:text-sm">
+        FOCUS STUDIO // POMODORO ENGINE
+      </span>
+      <span class="font-mono text-[11px] uppercase font-bold text-cadmium">
+        LIVE TIMER TELEMETRY
+      </span>
+    </div>
 
-      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 leading-snug">
-        {{ task.title }}
-      </h1>
-
-      {% with dl=task.deadline|relative_deadline %}
-        <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border font-semibold {{ dl.badge_class }}">
-            {{ dl.text }}
+    <div class="p-6 sm:p-8 space-y-6">
+      <div class="space-y-3 pb-5 border-b-2 border-carbon blueprint-grid -mx-6 -mt-6 px-6 pt-6 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pt-7">
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <span id="phase-pill"
+                class="inline-flex items-center px-3 py-1 border-2 border-indigo-200 bg-indigo-50 text-indigo-700 font-mono text-xs uppercase font-bold">
+            Sesi Fokus
           </span>
-          <span class="text-slate-500">Tenggat: {{ task.deadline|date:"d M Y, H:i" }}</span>
+          {% if task.course %}
+            <span class="inline-flex items-center px-2.5 py-1 bg-carbon text-cotton font-mono text-xs uppercase font-bold">
+              {{ task.course.code }}
+            </span>
+          {% endif %}
         </div>
-      {% endwith %}
-    </div>
 
-    <div class="text-left bg-slate-50/80 rounded-xl border border-slate-200/80 p-3.5 space-y-1.5">
-      <label for="checkpoint-select" class="block text-xs font-semibold text-slate-700">
-        Target Checkpoint (Opsional)
-      </label>
-      <select id="checkpoint-select" name="checkpoint_id"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100 disabled:text-slate-500">
-        <option value="">Fokus Umum Tugas</option>
-        {% for cp in checkpoints %}
-          <option value="{{ cp.pk }}" {% if selected_checkpoint_id and cp.pk == selected_checkpoint_id %}selected{% endif %}>
-            {{ cp.title }} ({{ cp.estimated_minutes|human_duration }})
-          </option>
-        {% endfor %}
-      </select>
-    </div>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-carbon leading-tight">
+          {{ task.title }}
+        </h1>
 
-    <div class="space-y-3">
-      <div class="grid grid-cols-3 gap-2" role="group" aria-label="Pilih mode fokus">
-        <button type="button" data-mode="POMODORO_25_5" data-minutes="25" data-break-minutes="5" aria-pressed="true"
-                class="mode-btn py-2.5 px-3 rounded-xl border border-indigo-600 bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200 text-xs font-semibold disabled:opacity-50 transition">
-          Pomodoro 25/5
-        </button>
-        <button type="button" data-mode="DEEP_50_10" data-minutes="50" data-break-minutes="10" aria-pressed="false"
-                class="mode-btn py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold disabled:opacity-50 transition">
-          Deep Work 50/10
-        </button>
-        <button type="button" data-mode="CUSTOM" data-minutes="30" data-break-minutes="5" aria-pressed="false"
-                class="mode-btn py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold disabled:opacity-50 transition">
-          Kustom
-        </button>
-      </div>
-
-      <div id="custom-minutes-wrapper" class="hidden items-center justify-center gap-2 text-xs text-slate-600 pt-1">
-        <label for="custom-minutes" class="font-medium">Durasi fokus (menit):</label>
-        <input id="custom-minutes" type="number" min="1" max="180" value="30"
-               class="w-20 rounded-lg border border-slate-300 px-2.5 py-1.5 text-center text-sm font-semibold text-slate-900 bg-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
-      </div>
-    </div>
-
-    <div class="py-2 flex flex-col items-center">
-      <div class="relative w-60 h-60 flex items-center justify-center">
-        <svg class="w-60 h-60 -rotate-90" viewBox="0 0 224 224" aria-hidden="true">
-          <circle cx="112" cy="112" r="96"
-                  fill="none" stroke="#E2E8F0" stroke-width="10"></circle>
-          <circle id="timer-ring-progress"
-                  class="atr-ring-progress"
-                  cx="112" cy="112" r="96"
-                  fill="none" stroke="#4F46E5" stroke-width="10"
-                  stroke-linecap="round"
-                  stroke-dasharray="603.19"
-                  stroke-dashoffset="0"></circle>
-        </svg>
-        <div class="absolute inset-0 flex flex-col items-center justify-center px-5">
-          <div id="timer-display"
-               class="text-4xl sm:text-5xl font-mono font-extrabold tracking-tight text-slate-900 tabular-nums atr-tabular">
-            25:00
+        {% with dl=task.deadline|relative_deadline %}
+          <div class="flex flex-wrap items-center justify-center gap-2 font-mono text-xs">
+            <span class="inline-flex items-center px-2.5 py-0.5 border border-carbon font-bold uppercase {% if dl.is_overdue %}bg-vermilion text-white{% elif dl.tone == 'urgent' or dl.tone == 'soon' %}bg-cadmium text-carbon{% else %}bg-cotton text-carbon{% endif %}">
+              {{ dl.text }}
+            </span>
+            <span class="text-graphite font-bold">Tenggat: {{ task.deadline|date:"d M Y, H:i" }}</span>
           </div>
-          <span class="text-[11px] font-medium text-slate-500 uppercase tracking-widest mt-1">
-            menit : detik
-          </span>
+        {% endwith %}
+      </div>
+
+      <div class="text-left bg-cotton border-2 border-carbon p-4 space-y-1.5">
+        <label for="checkpoint-select" class="block font-mono text-[11px] uppercase font-bold text-carbon">
+          Target Checkpoint (Opsional)
+        </label>
+        <select id="checkpoint-select" name="checkpoint_id"
+                class="w-full rounded-none border-2 border-carbon px-3 py-2 text-sm text-carbon bg-vellum focus:border-vermilion focus:outline-none focus:ring-2 focus:ring-vermilion/20 disabled:bg-cotton disabled:text-graphite">
+          <option value="">Fokus Umum Tugas</option>
+          {% for cp in checkpoints %}
+            <option value="{{ cp.pk }}" {% if selected_checkpoint_id and cp.pk == selected_checkpoint_id %}selected{% endif %}>
+              {{ cp.title }} ({{ cp.estimated_minutes|human_duration }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="space-y-3">
+        <div class="grid grid-cols-3 gap-2.5" role="group" aria-label="Pilih mode fokus">
+          <button type="button" data-mode="POMODORO_25_5" data-minutes="25" data-break-minutes="5" aria-pressed="true"
+                  class="mode-btn py-2.5 px-3 rounded-none border-2 border-indigo-600 bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200 font-mono text-xs uppercase font-bold disabled:opacity-50 transition-colors">
+            Pomodoro 25/5
+          </button>
+          <button type="button" data-mode="DEEP_50_10" data-minutes="50" data-break-minutes="10" aria-pressed="false"
+                  class="mode-btn py-2.5 px-3 rounded-none border-2 border-slate-200 bg-white text-slate-700 hover:bg-cadmium font-mono text-xs uppercase font-bold disabled:opacity-50 transition-colors">
+            Deep Work 50/10
+          </button>
+          <button type="button" data-mode="CUSTOM" data-minutes="30" data-break-minutes="5" aria-pressed="false"
+                  class="mode-btn py-2.5 px-3 rounded-none border-2 border-slate-200 bg-white text-slate-700 hover:bg-cadmium font-mono text-xs uppercase font-bold disabled:opacity-50 transition-colors">
+            Kustom
+          </button>
+        </div>
+
+        <div id="custom-minutes-wrapper" class="hidden items-center justify-center gap-2.5 font-mono text-xs text-carbon pt-1">
+          <label for="custom-minutes" class="font-bold uppercase">Durasi fokus (menit):</label>
+          <input id="custom-minutes" type="number" min="1" max="180" value="30"
+                 class="w-20 rounded-none border-2 border-carbon px-2.5 py-1.5 text-center font-mono text-sm font-bold text-carbon bg-cotton focus:border-vermilion focus:outline-none focus:ring-2 focus:ring-vermilion/20">
         </div>
       </div>
 
-      <div class="mt-3 inline-flex items-center justify-center gap-2 text-xs font-medium text-slate-600">
-        <span id="timer-status-dot" class="w-2 h-2 rounded-full bg-slate-300 shrink-0" aria-hidden="true"></span>
-        <p id="timer-status" aria-live="polite">Siap memulai sesi fokus</p>
-      </div>
-    </div>
-
-    <div id="session-complete-banner"
-         class="hidden rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 sm:p-5 text-left space-y-3 atr-swap-enter">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
-            <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/>
-            </svg>
-          </span>
-          <div>
-            <p id="complete-minutes-text" class="text-sm font-bold text-emerald-900">+25 menit dicatat!</p>
-            <p class="text-xs text-emerald-700">Kerja bagus — beri jeda singkat agar fokus tetap tajam.</p>
+      <!-- SVG PROGRESS DIAL & HUGE MONO CLOCK -->
+      <div class="py-3 flex flex-col items-center">
+        <div class="relative w-64 h-64 flex items-center justify-center bg-cotton border-4 border-carbon hard-offset-sm">
+          <svg class="w-56 h-56 -rotate-90" viewBox="0 0 224 224" aria-hidden="true">
+            <circle cx="112" cy="112" r="96"
+                    fill="none" stroke="#121316" stroke-opacity="0.14" stroke-width="12"></circle>
+            <circle id="timer-ring-progress"
+                    class="atr-ring-progress"
+                    cx="112" cy="112" r="96"
+                    fill="none" stroke="#C42B14" stroke-width="12"
+                    stroke-linecap="butt"
+                    stroke-dasharray="603.19"
+                    stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center px-5">
+            <div id="timer-display"
+                 class="text-4xl sm:text-5xl font-mono font-bold tracking-tight text-carbon tabular-nums atr-tabular">
+              25:00
+            </div>
+            <span class="font-mono text-[10px] font-bold text-graphite uppercase tracking-widest mt-1.5">
+              menit : detik
+            </span>
           </div>
         </div>
-        <span id="complete-checkpoint-badge"
-              class="hidden px-2.5 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-700 text-[11px] font-bold">
-          Checkpoint selesai ✓
+
+        <div class="mt-4 inline-flex items-center justify-center gap-2 px-3 py-1.5 border-2 border-carbon bg-cotton font-mono text-xs font-bold text-carbon">
+          <span id="timer-status-dot" class="w-2.5 h-2.5 bg-slate-300 border border-carbon shrink-0" aria-hidden="true"></span>
+          <p id="timer-status" aria-live="polite">Siap memulai sesi fokus</p>
+        </div>
+      </div>
+
+      <!-- SESSION COMPLETE BANNER -->
+      <div id="session-complete-banner"
+           class="hidden border-4 border-carbon bg-cadmium/30 hard-offset-sm p-4 sm:p-5 text-left space-y-3 atr-swap-enter">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 border-2 border-carbon bg-emerald-700 text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/>
+              </svg>
+            </span>
+            <div>
+              <p id="complete-minutes-text" class="font-display font-extrabold uppercase text-sm text-carbon">+25 menit dicatat!</p>
+              <p class="font-mono text-xs text-graphite">Kerja bagus — beri jeda singkat agar fokus tetap tajam.</p>
+            </div>
+          </div>
+          <span id="complete-checkpoint-badge"
+                class="hidden px-2.5 py-0.5 bg-emerald-700 border-2 border-carbon text-white font-mono text-[11px] uppercase font-bold">
+            Checkpoint selesai &#10003;
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1 font-mono text-xs uppercase font-bold">
+          <button id="btn-start-break" type="button"
+                  class="px-4 py-2 border-2 border-carbon bg-emerald-700 hover:bg-carbon text-white transition-colors">
+            Mulai Istirahat 5 Menit
+          </button>
+          <button id="btn-next-focus" type="button"
+                  class="px-4 py-2 border-2 border-carbon bg-vellum hover:bg-cadmium text-carbon transition-colors">
+            Mulai Sesi Berikutnya
+          </button>
+        </div>
+      </div>
+
+      <!-- MARK CHECKPOINT DONE TOGGLE -->
+      <div class="space-y-1.5 bg-cotton border-2 border-carbon p-3.5">
+        <label for="mark-checkpoint-done"
+               class="inline-flex items-center justify-center gap-2.5 text-sm font-semibold text-carbon cursor-pointer select-none">
+          <input id="mark-checkpoint-done" type="checkbox"
+                 class="h-4 w-4 rounded-none border-2 border-carbon text-vermilion accent-vermilion focus:ring-vermilion disabled:opacity-40 disabled:cursor-not-allowed">
+          <span>Tandai checkpoint terpilih selesai setelah sesi berakhir</span>
+        </label>
+        <p id="mark-checkpoint-hint" class="font-mono text-[11px] text-graphite">
+          Pilih checkpoint spesifik di atas untuk mengaktifkan opsi ini.
+        </p>
+      </div>
+
+      <!-- FOCUS CONTROLS -->
+      <div id="focus-controls" class="pt-1">
+        <div class="flex flex-wrap items-center justify-center gap-2.5 font-display uppercase font-bold text-xs sm:text-sm">
+          <button id="btn-start" type="button"
+                  class="px-7 py-3 border-2 border-carbon bg-vermilion hover:bg-carbon text-white hard-offset-sm disabled:opacity-40 transition-colors">
+            Mulai
+          </button>
+          <button id="btn-pause" type="button" disabled
+                  class="px-5 py-3 border-2 border-carbon bg-cotton hover:bg-cadmium text-carbon disabled:opacity-40 transition-colors">
+            Jeda
+          </button>
+          <button id="btn-complete" type="button" disabled
+                  class="px-5 py-3 border-2 border-carbon bg-emerald-700 hover:bg-carbon text-white disabled:opacity-40 transition-colors">
+            Selesai
+          </button>
+          <button id="btn-abandon" type="button" disabled
+                  class="px-5 py-3 border-2 border-carbon bg-vellum hover:bg-vermilion hover:text-white text-vermilion disabled:opacity-40 transition-colors">
+            Batalkan
+          </button>
+        </div>
+      </div>
+
+      <!-- BREAK CONTROLS -->
+      <div id="break-controls" class="hidden pt-1">
+        <div class="flex flex-wrap items-center justify-center gap-2.5 font-display uppercase font-bold text-xs sm:text-sm">
+          <button id="btn-break-pause" type="button"
+                  class="px-5 py-3 border-2 border-carbon bg-cotton hover:bg-cadmium text-carbon transition-colors">
+            Jeda Istirahat
+          </button>
+          <button id="btn-skip-break" type="button"
+                  class="px-5 py-3 border-2 border-carbon bg-blueprint hover:bg-carbon text-white transition-colors">
+            Lewati Istirahat
+          </button>
+        </div>
+      </div>
+
+      <!-- SHORTCUT FOOTER -->
+      <div class="pt-4 border-t-2 border-carbon flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-xs text-graphite">
+        <span class="inline-flex items-center gap-2">
+          <kbd class="atr-kbd">Space</kbd>
+          <span class="uppercase font-bold">Mulai / Jeda</span>
+        </span>
+        <span class="text-carbon font-bold" aria-hidden="true">//</span>
+        <span class="inline-flex items-center gap-2">
+          <kbd class="atr-kbd">R</kbd>
+          <span class="uppercase font-bold">Reset</span>
         </span>
       </div>
-      <div class="flex flex-wrap items-center gap-2 pt-1">
-        <button id="btn-start-break" type="button"
-                class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition">
-          Mulai Istirahat 5 Menit
-        </button>
-        <button id="btn-next-focus" type="button"
-                class="px-4 py-2 rounded-xl bg-white border border-emerald-200 hover:bg-emerald-100/60 text-emerald-800 text-xs font-semibold transition">
-          Mulai Sesi Berikutnya
-        </button>
-      </div>
-    </div>
-
-    <div class="space-y-1">
-      <label for="mark-checkpoint-done"
-             class="inline-flex items-center justify-center gap-2 text-sm text-slate-700 cursor-pointer select-none">
-        <input id="mark-checkpoint-done" type="checkbox"
-               class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed">
-        <span>Tandai checkpoint terpilih selesai setelah sesi berakhir</span>
-      </label>
-      <p id="mark-checkpoint-hint" class="text-[11px] text-slate-500">
-        Pilih checkpoint spesifik di atas untuk mengaktifkan opsi ini.
-      </p>
-    </div>
-
-    <div id="focus-controls" class="pt-1">
-      <div class="flex flex-wrap items-center justify-center gap-2.5">
-        <button id="btn-start" type="button"
-                class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm disabled:opacity-40 transition">
-          Mulai
-        </button>
-        <button id="btn-pause" type="button" disabled
-                class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold disabled:opacity-40 transition">
-          Jeda
-        </button>
-        <button id="btn-complete" type="button" disabled
-                class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm disabled:opacity-40 transition">
-          Selesai
-        </button>
-        <button id="btn-abandon" type="button" disabled
-                class="px-5 py-2.5 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-sm font-semibold disabled:opacity-40 transition">
-          Batalkan
-        </button>
-      </div>
-    </div>
-
-    <div id="break-controls" class="hidden pt-1">
-      <div class="flex flex-wrap items-center justify-center gap-2.5">
-        <button id="btn-break-pause" type="button"
-                class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
-          Jeda Istirahat
-        </button>
-        <button id="btn-skip-break" type="button"
-                class="px-5 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-sm font-semibold transition">
-          Lewati Istirahat
-        </button>
-      </div>
-    </div>
-
-    <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-slate-500">
-      <span class="inline-flex items-center gap-1.5">
-        <kbd class="atr-kbd">Space</kbd>
-        <span>Mulai / Jeda</span>
-      </span>
-      <span class="text-slate-300" aria-hidden="true">·</span>
-      <span class="inline-flex items-center gap-1.5">
-        <kbd class="atr-kbd">R</kbd>
-        <span>Reset</span>
-      </span>
     </div>
   </section>
 </div>

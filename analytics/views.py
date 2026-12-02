@@ -80,14 +80,39 @@ def dashboard(request):
         if sync_times:
             last_synced_at = max(sync_times)
 
+    top_row = rows[0] if rows else None
+    up_next_rows = rows[1:]
+    top_next_checkpoint = None
+    if top_row:
+        top_next_checkpoint = (
+            top_row["task"].checkpoints.filter(is_done=False).first()
+        )
+
+    crunch_peak = max(crunch, key=lambda c: c["hours"]) if crunch else None
+
+    peak_day_label = None
+    peak_day_hours = 0
+    if hours:
+        max_h = max(hours)
+        if max_h > 0:
+            peak_idx = hours.index(max_h)
+            peak_day_label = labels[peak_idx]
+            peak_day_hours = max_h
+
     context = {
         "rows": rows,
+        "top_row": top_row,
+        "up_next_rows": up_next_rows,
+        "top_next_checkpoint": top_next_checkpoint,
         "suggestion": suggestion,
         "checkpoints": checkpoints,
         "total_hours": round(sum(r["hours"] for r in rows), 1),
         "crunch": crunch,
+        "crunch_peak": crunch_peak,
         "labels": labels,
         "hours": hours,
+        "peak_day_label": peak_day_label,
+        "peak_day_hours": peak_day_hours,
         "now": now,
         "last_synced_at": last_synced_at,
     }
@@ -112,10 +137,13 @@ def task_detail(request, pk):
         "task": task,
         "score": score,
         "reasons": reasons,
+        "priority_code": code,
         "icon": icon,
         "color": color,
         "hours": services.task_hours(task),
         "checkpoints": checkpoints,
+        "done_count": done,
+        "total_count": total,
         "progress": round(done / total * 100) if total else (100 if task.status == "DONE" else 0),
         "plan": services.recommend_slots(task, _busy_blocks(request.user), timezone.localtime()),
     }

@@ -1,41 +1,54 @@
 /* ==========================================================================
    ATR — Advanced Task Reminder Design System
-   Modern academic-productivity styling (Linear / Things 3 aesthetic)
+   Constructivist Architectural Broadsheet & Red Wedge Editorial System
    ========================================================================== */
 
 :root {
-  --atr-bg: #F7F8FA;
-  --atr-surface: #FFFFFF;
-  --atr-surface-muted: #F1F5F9;
-  --atr-border: #E2E8F0;
-  --atr-border-strong: #CBD5E1;
-  --atr-text: #0F172A;
-  --atr-text-muted: #64748B;
-  --atr-primary: #4F46E5;
-  --atr-primary-hover: #4338CA;
-  --atr-primary-soft: #EEF2FF;
-  --atr-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --atr-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --atr-cotton: #F5F1E8;
+  --atr-vellum: #FCFBF7;
+  --atr-carbon: #121316;
+  --atr-graphite: #474A52;
+  --atr-vermilion: #C42B14;
+  --atr-blueprint: #0F4C81;
+  --atr-cadmium: #F2B705;
+  --atr-emerald: #15803D;
+
+  --atr-bg: var(--atr-cotton);
+  --atr-surface: var(--atr-vellum);
+  --atr-surface-muted: #EAE3D5;
+  --atr-border: var(--atr-carbon);
+  --atr-border-strong: var(--atr-carbon);
+  --atr-text: var(--atr-carbon);
+  --atr-text-muted: var(--atr-graphite);
+  --atr-primary: var(--atr-vermilion);
+  --atr-primary-hover: #9E1F0C;
+  --atr-primary-soft: #FDECE8;
+
+  --atr-font-display: 'Syne', 'Inter', system-ui, sans-serif;
+  --atr-font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --atr-font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Base typography & subtle airy surface depth */
+/* Base paper canvas & typography */
 html {
   font-family: var(--atr-font-sans);
-  color: var(--atr-text);
-  background-color: var(--atr-bg);
+  color: var(--atr-carbon);
+  background-color: var(--atr-cotton);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   font-family: var(--atr-font-sans);
-  background-color: var(--atr-bg);
-  background-image: radial-gradient(ellipse 80% 40% at 50% -8%, rgba(79, 70, 229, 0.045), transparent 72%);
-  background-repeat: no-repeat;
-  color: var(--atr-text);
+  background-color: var(--atr-cotton);
+  color: var(--atr-carbon);
 }
 
-/* Monospace tokens, timers & course codes */
+/* Display & Monospace tokens */
+.font-display {
+  font-family: var(--atr-font-display);
+}
+
 code,
 pre,
 kbd,
@@ -48,20 +61,79 @@ kbd,
   font-variant-numeric: tabular-nums;
 }
 
+/* Constructivist signature geometry & editorial textures */
+.hard-offset {
+  box-shadow: 5px 5px 0px var(--atr-carbon);
+}
+
+.hard-offset-sm {
+  box-shadow: 3px 3px 0px var(--atr-carbon);
+}
+
+.poster-shadow {
+  box-shadow: 6px 6px 0px var(--atr-carbon);
+}
+
+.blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 76, 129, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 76, 129, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.hatch-band {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #121316 0px,
+    #121316 2px,
+    transparent 2px,
+    transparent 8px
+  );
+}
+
+.constructivist-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #121316 0px,
+    #121316 4px,
+    transparent 4px,
+    transparent 12px
+  );
+}
+
+/* Reusable Constructivist component primitives */
+.atr-card {
+  background-color: var(--atr-vellum);
+  border: 4px solid var(--atr-carbon);
+  box-shadow: 5px 5px 0px var(--atr-carbon);
+}
+
+.atr-card-sm {
+  background-color: var(--atr-vellum);
+  border: 2px solid var(--atr-carbon);
+  box-shadow: 3px 3px 0px var(--atr-carbon);
+}
+
+.atr-section-head {
+  background-color: var(--atr-carbon);
+  color: var(--atr-cotton);
+  border-bottom: 2px solid var(--atr-carbon);
+}
+
 /* Crisp accessible focus-visible rings */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid #6366F1;
+  outline: 2px solid var(--atr-vermilion);
   outline-offset: 2px;
 }
 
-/* Subtle tactile transitions on interactive elements */
+/* Snappy editorial transitions */
 a,
 button,
 input,
 select,
 textarea {
   transition-property: color, background-color, border-color, box-shadow, opacity, transform;
-  transition-duration: 150ms;
+  transition-duration: 140ms;
   transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -82,12 +154,11 @@ textarea {
   top: 0;
   left: 0;
   z-index: 60;
-  height: 3px;
+  height: 4px;
   width: 0%;
   opacity: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, var(--atr-primary) 0%, #6366F1 65%, #818CF8 100%);
-  border-radius: 0 2px 2px 0;
+  background: linear-gradient(90deg, var(--atr-vermilion) 0%, var(--atr-cadmium) 70%, var(--atr-blueprint) 100%);
   transition: width 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
 }
 
@@ -108,7 +179,7 @@ textarea {
 @keyframes atrSwapEnter {
   from {
     opacity: 0;
-    transform: translateY(5px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -118,7 +189,7 @@ textarea {
 
 .atr-swap-enter,
 .htmx-added {
-  animation: atrSwapEnter 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: atrSwapEnter 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .htmx-indicator {
@@ -140,22 +211,22 @@ textarea {
 @keyframes atrToastIn {
   from {
     opacity: 0;
-    transform: translateY(-8px) scale(0.98);
+    transform: translateY(-6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 .atr-toast-enter {
-  animation: atrToastIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: atrToastIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .atr-toast-exit {
   opacity: 0 !important;
-  transform: translateY(-6px) scale(0.97) !important;
-  transition: opacity 200ms ease, transform 200ms ease !important;
+  transform: translateY(-6px) !important;
+  transition: opacity 180ms ease, transform 180ms ease !important;
 }
 
 .atr-flash-exit {
@@ -179,24 +250,23 @@ textarea {
 }
 
 /* ==========================================================================
-   Styled <kbd> Shortcut Chips
+   Styled <kbd> Shortcut Chips (Constructivist stamp)
    ========================================================================== */
 .atr-kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.45rem;
-  height: 1.4rem;
-  padding: 0 0.375rem;
+  min-width: 1.5rem;
+  height: 1.45rem;
+  padding: 0 0.4rem;
   font-family: var(--atr-font-mono);
   font-size: 0.6875rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1;
-  color: #334155;
-  background-color: #F8FAFC;
-  border: 1px solid var(--atr-border-strong);
-  border-radius: 0.375rem;
-  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.08);
+  color: var(--atr-carbon);
+  background-color: var(--atr-cotton);
+  border: 2px solid var(--atr-carbon);
+  box-shadow: 2px 2px 0px var(--atr-carbon);
   user-select: none;
 }
 

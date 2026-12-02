@@ -6,338 +6,352 @@
 {% difficulty_levels as difficulty_options %}
 
 <div class="max-w-3xl mx-auto">
-  <div class="mb-4">
+  <div class="mb-5 flex items-center justify-between gap-3">
     <a href="{% if is_edit and task %}{% url 'tasks:task_detail' task.pk %}{% else %}{% url 'tasks:task_list' %}{% endif %}"
-       class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-indigo-600 transition">
+       class="inline-flex items-center gap-2 px-3 py-1.5 border-2 border-carbon bg-vellum hover:bg-cadmium font-mono text-xs uppercase font-bold text-carbon hard-offset-sm transition-colors">
       <span aria-hidden="true">&larr;</span>
       <span>{% if is_edit %}Kembali ke Detail Tugas{% else %}Kembali ke Daftar Tugas{% endif %}</span>
     </a>
+    <span class="hidden sm:inline-block font-mono text-[11px] uppercase font-bold text-blueprint tracking-widest">
+      {% if is_edit %}EDIT SPECIMEN // FORM{% else %}NEW SPECIMEN // FORM{% endif %}
+    </span>
   </div>
 
-  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-    <div class="mb-6 pb-5 border-b border-slate-100">
-      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">
+  <div class="bg-vellum border-4 border-carbon hard-offset">
+    <!-- ARCHITECTURAL FORM HEADER -->
+    <div class="p-6 sm:p-8 border-b-4 border-carbon blueprint-grid">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span class="font-mono text-[11px] uppercase font-bold text-blueprint tracking-widest">
+          {% if is_edit %}UPDATE ARCHIVE RECORD{% else %}REGISTER NEW ACADEMIC TASK{% endif %}
+        </span>
+        <span class="px-2 py-0.5 bg-carbon text-cadmium font-mono text-[10px] uppercase font-bold">
+          AUTO-PRIORITY + BRP
+        </span>
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-carbon leading-none">
         {% if is_edit %}Edit Tugas{% else %}Buat Tugas Baru{% endif %}
       </h1>
-      <p class="text-sm text-slate-600 mt-1">
+      <p class="font-mono text-xs text-graphite mt-2 leading-relaxed">
         Isi detail tugas, tenggat waktu, estimasi durasi, dan bobot BRP agar prioritas dan checkpoint dihitung otomatis.
       </p>
     </div>
 
-    {% if form.non_field_errors %}
-      <div role="alert" class="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
-        {{ form.non_field_errors }}
-      </div>
-    {% endif %}
-
-    <form method="post" class="space-y-8" id="task-main-form">
-      {% csrf_token %}
-
-      <!-- Bagian 1: Informasi Utama -->
-      <section class="space-y-4">
-        <div class="flex items-center gap-2.5">
-          <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">1</span>
-          <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Informasi Utama</h2>
+    <div class="p-6 sm:p-8">
+      {% if form.non_field_errors %}
+        <div role="alert" class="mb-6 p-4 bg-vermilion text-white border-2 border-carbon hard-offset-sm font-mono text-xs font-bold">
+          {{ form.non_field_errors }}
         </div>
+      {% endif %}
 
-        <div>
-          <label for="{{ form.title.id_for_label }}" class="block text-sm font-semibold text-slate-700 mb-1">
-            {{ form.title.label }} <span class="text-rose-500">*</span>
-          </label>
-          {{ form.title }}
-          {% for error in form.title.errors %}
-            <p class="text-xs text-rose-600 mt-1">{{ error }}</p>
-          {% endfor %}
-        </div>
+      <form method="post" class="space-y-8" id="task-main-form">
+        {% csrf_token %}
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+        <!-- Bagian 1: Informasi Utama -->
+        <section class="space-y-4">
+          <div class="flex items-center gap-3 pb-2.5 border-b-2 border-carbon">
+            <span class="w-7 h-7 bg-carbon text-cadmium font-mono text-xs font-bold flex items-center justify-center shrink-0">01</span>
+            <h2 class="font-display text-sm font-extrabold text-carbon uppercase tracking-wider">Informasi Utama</h2>
+          </div>
+
           <div>
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <label for="{{ form.course.id_for_label }}" class="block text-sm font-semibold text-slate-700">
-                {{ form.course.label }}
-              </label>
-              <button type="button"
-                      id="quick-course-toggle-btn"
-                      aria-expanded="false"
-                      aria-controls="quick-course-panel"
-                      class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 hover:underline transition">
-                + Tambah Mata Kuliah
-              </button>
-            </div>
-            {{ form.course }}
-            {% if form.course.help_text %}
-              <p class="text-xs text-slate-500 mt-1">{{ form.course.help_text }}</p>
-            {% endif %}
-            {% for error in form.course.errors %}
-              <p class="text-xs text-rose-600 mt-1">{{ error }}</p>
+            <label for="{{ form.title.id_for_label }}" class="block font-mono text-xs uppercase font-bold text-carbon mb-1.5">
+              {{ form.title.label }} <span class="text-vermilion">*</span>
+            </label>
+            {{ form.title }}
+            {% for error in form.title.errors %}
+              <p class="font-mono text-xs font-bold text-vermilion mt-1">{{ error }}</p>
             {% endfor %}
+          </div>
 
-            <div id="quick-course-panel"
-                 data-quick-course-url="{% url 'tasks:quick_add_course' %}"
-                 data-dismiss-on-escape
-                 data-return-focus="#quick-course-toggle-btn"
-                 class="hidden mt-3 p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/60 space-y-2.5">
-              <p class="text-xs font-bold text-indigo-900">Tambah Mata Kuliah Cepat</p>
-              <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-                <div class="sm:col-span-2">
-                  <label for="quick-course-code" class="block text-[11px] font-semibold text-slate-600 mb-0.5">Kode Matkul</label>
-                  <input id="quick-course-code"
-                         type="text"
-                         maxlength="20"
-                         placeholder="CSGE601020"
-                         class="w-full rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 uppercase focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
-                </div>
-                <div class="sm:col-span-3">
-                  <label for="quick-course-name" class="block text-[11px] font-semibold text-slate-600 mb-0.5">Nama Mata Kuliah</label>
-                  <input id="quick-course-name"
-                         type="text"
-                         maxlength="150"
-                         placeholder="Dasar-Dasar Pemrograman 1"
-                         class="w-full rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
-                </div>
-              </div>
-              <p id="quick-course-error" class="hidden text-xs text-rose-600 font-medium"></p>
-              <div class="flex items-center justify-end gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <label for="{{ form.course.id_for_label }}" class="block font-mono text-xs uppercase font-bold text-carbon">
+                  {{ form.course.label }}
+                </label>
                 <button type="button"
-                        id="quick-course-cancel-btn"
-                        class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-slate-50 transition">
-                  Batal
-                </button>
-                <button type="button"
-                        id="quick-course-save-btn"
-                        class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-semibold transition">
-                  Simpan Matkul
+                        id="quick-course-toggle-btn"
+                        aria-expanded="false"
+                        aria-controls="quick-course-panel"
+                        class="font-mono text-[11px] uppercase font-bold text-blueprint hover:text-vermilion hover:underline transition-colors">
+                  + Tambah Mata Kuliah
                 </button>
               </div>
-            </div>
-          </div>
+              {{ form.course }}
+              {% if form.course.help_text %}
+                <p class="font-mono text-[11px] text-graphite mt-1.5">{{ form.course.help_text }}</p>
+              {% endif %}
+              {% for error in form.course.errors %}
+                <p class="font-mono text-xs font-bold text-vermilion mt-1">{{ error }}</p>
+              {% endfor %}
 
-          <div>
-            <label for="{{ form.category.id_for_label }}" class="block text-sm font-semibold text-slate-700 mb-1">
-              {{ form.category.label }}
-            </label>
-            {{ form.category }}
-            {% for error in form.category.errors %}
-              <p class="text-xs text-rose-600 mt-1">{{ error }}</p>
-            {% endfor %}
-          </div>
-        </div>
-
-        <div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-            <label for="{{ form.deadline.id_for_label }}" class="block text-sm font-semibold text-slate-700">
-              {{ form.deadline.label }} <span class="text-rose-500">*</span>
-            </label>
-            <span id="deadline-preview-hint" class="text-xs font-semibold text-indigo-600"></span>
-          </div>
-          {{ form.deadline }}
-          <div class="flex flex-wrap items-center gap-1.5 mt-2">
-            <span class="text-[11px] font-medium text-slate-500 mr-0.5">Cepat:</span>
-            <button type="button" data-deadline-preset="today" aria-pressed="false"
-                    class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 text-xs font-medium text-slate-700 transition">
-              Hari Ini 23:59
-            </button>
-            <button type="button" data-deadline-preset="tomorrow" aria-pressed="false"
-                    class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 text-xs font-medium text-slate-700 transition">
-              Besok 23:59
-            </button>
-            <button type="button" data-deadline-preset="3days" aria-pressed="false"
-                    class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 text-xs font-medium text-slate-700 transition">
-              +3 Hari
-            </button>
-            <button type="button" data-deadline-preset="7days" aria-pressed="false"
-                    class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 text-xs font-medium text-slate-700 transition">
-              +1 Minggu
-            </button>
-          </div>
-          {% if form.deadline.help_text %}
-            <p class="text-xs text-slate-500 mt-1.5">{{ form.deadline.help_text }}</p>
-          {% endif %}
-          {% for error in form.deadline.errors %}
-            <p class="text-xs text-rose-600 mt-1">{{ error }}</p>
-          {% endfor %}
-        </div>
-      </section>
-
-      <!-- Bagian 2: Estimasi, Tingkat Kesulitan & Bobot BRP -->
-      <section class="pt-6 border-t border-slate-100 space-y-5">
-        <div class="flex items-center gap-2.5">
-          <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">2</span>
-          <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Estimasi, Tingkat Kesulitan &amp; Bobot BRP</h2>
-        </div>
-
-        <div>
-          <label for="{{ form.difficulty.id_for_label }}" id="difficulty-field-label" class="block text-sm font-semibold text-slate-700 mb-2">
-            {{ form.difficulty.label }}
-          </label>
-          <div class="sr-only" aria-hidden="true">
-            {{ form.difficulty }}
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" role="group" aria-label="Pilih tingkat kesulitan 1 sampai 5">
-            {% for opt in difficulty_options %}
-              <button type="button"
-                      data-difficulty-btn="{{ opt.level }}"
-                      data-difficulty-label="{{ opt.label }}"
-                      data-difficulty-desc="{{ opt.description }}"
-                      data-difficulty-bar="{{ opt.bar_color }}"
-                      aria-pressed="false"
-                      class="difficulty-pill flex flex-col items-start gap-1 p-2.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-left transition">
-                <div class="flex items-center gap-1.5 w-full">
-                  <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center bg-slate-100 text-slate-700" data-diff-badge>{{ opt.level }}</span>
-                  <span class="w-2 h-2 rounded-full {{ opt.bar_color }} ml-auto"></span>
+              <div id="quick-course-panel"
+                   data-quick-course-url="{% url 'tasks:quick_add_course' %}"
+                   data-dismiss-on-escape
+                   data-return-focus="#quick-course-toggle-btn"
+                   class="hidden mt-3 p-3.5 border-2 border-carbon bg-cotton hard-offset-sm space-y-2.5">
+                <p class="font-mono text-xs uppercase font-bold text-blueprint">Tambah Mata Kuliah Cepat</p>
+                <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                  <div class="sm:col-span-2">
+                    <label for="quick-course-code" class="block font-mono text-[10px] uppercase font-bold text-graphite mb-0.5">Kode Matkul</label>
+                    <input id="quick-course-code"
+                           type="text"
+                           maxlength="20"
+                           placeholder="CSGE601020"
+                           class="w-full rounded-none border-2 border-carbon bg-vellum px-2.5 py-1.5 font-mono text-xs text-carbon uppercase focus:border-vermilion focus:outline-none focus:ring-2 focus:ring-vermilion/20">
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label for="quick-course-name" class="block font-mono text-[10px] uppercase font-bold text-graphite mb-0.5">Nama Mata Kuliah</label>
+                    <input id="quick-course-name"
+                           type="text"
+                           maxlength="150"
+                           placeholder="Dasar-Dasar Pemrograman 1"
+                           class="w-full rounded-none border-2 border-carbon bg-vellum px-2.5 py-1.5 text-xs text-carbon focus:border-vermilion focus:outline-none focus:ring-2 focus:ring-vermilion/20">
+                  </div>
                 </div>
-                <span class="text-xs font-semibold text-slate-800 leading-tight">{{ opt.short_label }}</span>
-              </button>
-            {% endfor %}
-          </div>
-          <div id="difficulty-desc-box" aria-live="polite" class="mt-2.5 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600">
-            <strong id="difficulty-desc-label" class="text-slate-800">Sedang</strong> — <span id="difficulty-desc-text">Butuh 1–2 sesi fokus dan pemahaman konsep yang rapi.</span>
-          </div>
-          {% for error in form.difficulty.errors %}
-            <p class="text-xs text-rose-600 mt-1">{{ error }}</p>
-          {% endfor %}
-        </div>
+                <p id="quick-course-error" class="hidden font-mono text-xs text-vermilion font-bold"></p>
+                <div class="flex items-center justify-end gap-2 font-mono text-xs uppercase font-bold">
+                  <button type="button"
+                          id="quick-course-cancel-btn"
+                          class="px-2.5 py-1 border-2 border-carbon bg-vellum text-carbon hover:bg-cadmium transition-colors">
+                    Batal
+                  </button>
+                  <button type="button"
+                          id="quick-course-save-btn"
+                          class="px-3 py-1 border-2 border-carbon bg-carbon text-cadmium hover:bg-vermilion hover:text-white disabled:opacity-50 transition-colors">
+                    Simpan Matkul
+                  </button>
+                </div>
+              </div>
+            </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <label for="{{ form.estimated_minutes.id_for_label }}" class="block text-sm font-semibold text-slate-700">
-                {{ form.estimated_minutes.label }}
+            <div>
+              <label for="{{ form.category.id_for_label }}" class="block font-mono text-xs uppercase font-bold text-carbon mb-1.5">
+                {{ form.category.label }}
               </label>
-              <span id="duration-preview-hint" class="text-xs font-semibold text-indigo-600 tabular-nums"></span>
+              {{ form.category }}
+              {% for error in form.category.errors %}
+                <p class="font-mono text-xs font-bold text-vermilion mt-1">{{ error }}</p>
+              {% endfor %}
             </div>
-            {{ form.estimated_minutes }}
-            <div class="flex flex-wrap gap-1.5 mt-2">
-              <button type="button" data-duration-chip="30" aria-pressed="false" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 text-xs font-medium text-slate-700 transition">30 mnt</button>
-              <button type="button" data-duration-chip="60" aria-pressed="false" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 text-xs font-medium text-slate-700 transition">1 jam</button>
-              <button type="button" data-duration-chip="120" aria-pressed="false" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 text-xs font-medium text-slate-700 transition">2 jam</button>
-              <button type="button" data-duration-chip="240" aria-pressed="false" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 text-xs font-medium text-slate-700 transition">4 jam</button>
-              <button type="button" data-duration-chip="360" aria-pressed="false" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 text-xs font-medium text-slate-700 transition">6 jam</button>
-            </div>
-            {% if form.estimated_minutes.help_text %}
-              <p class="text-xs text-slate-500 mt-1.5">{{ form.estimated_minutes.help_text }}</p>
-            {% endif %}
-            {% for error in form.estimated_minutes.errors %}
-              <p class="text-xs text-rose-600 mt-1">{{ error }}</p>
-            {% endfor %}
           </div>
 
           <div>
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <label for="{{ form.weight_percentage.id_for_label }}" class="block text-sm font-semibold text-slate-700">
-                {{ form.weight_percentage.label }}
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <label for="{{ form.deadline.id_for_label }}" class="block font-mono text-xs uppercase font-bold text-carbon">
+                {{ form.deadline.label }} <span class="text-vermilion">*</span>
               </label>
-              <button type="button"
-                      id="auto-brp-reset-btn"
-                      class="hidden text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 hover:underline transition">
-                Gunakan Auto-BRP
+              <span id="deadline-preview-hint" class="font-mono text-xs font-bold text-blueprint uppercase"></span>
+            </div>
+            {{ form.deadline }}
+            <div class="flex flex-wrap items-center gap-1.5 mt-2">
+              <span class="font-mono text-[11px] uppercase font-bold text-graphite mr-0.5">Cepat:</span>
+              <button type="button" data-deadline-preset="today" aria-pressed="false"
+                      class="px-2.5 py-1 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] uppercase font-bold text-carbon transition-colors">
+                Hari Ini 23:59
+              </button>
+              <button type="button" data-deadline-preset="tomorrow" aria-pressed="false"
+                      class="px-2.5 py-1 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] uppercase font-bold text-carbon transition-colors">
+                Besok 23:59
+              </button>
+              <button type="button" data-deadline-preset="3days" aria-pressed="false"
+                      class="px-2.5 py-1 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] uppercase font-bold text-carbon transition-colors">
+                +3 Hari
+              </button>
+              <button type="button" data-deadline-preset="7days" aria-pressed="false"
+                      class="px-2.5 py-1 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] uppercase font-bold text-carbon transition-colors">
+                +1 Minggu
               </button>
             </div>
-            {{ form.weight_percentage }}
-            <div class="flex flex-wrap gap-1.5 mt-2">
-              <button type="button" data-weight-chip="0" aria-pressed="false" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 text-xs font-medium text-slate-700 transition">0% Belum tahu</button>
-              <button type="button" data-weight-chip="5" aria-pressed="false" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 text-xs font-medium text-slate-700 transition">5%</button>
-              <button type="button" data-weight-chip="10" aria-pressed="false" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 text-xs font-medium text-slate-700 transition">10%</button>
-              <button type="button" data-weight-chip="15" aria-pressed="false" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 text-xs font-medium text-slate-700 transition">15%</button>
-              <button type="button" data-weight-chip="20" aria-pressed="false" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 text-xs font-medium text-slate-700 transition">20%</button>
-              <button type="button" data-weight-chip="30" aria-pressed="false" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 text-xs font-medium text-slate-700 transition">30%</button>
-            </div>
-            {% if form.weight_percentage.help_text %}
-              <p class="text-xs text-slate-500 mt-1.5">{{ form.weight_percentage.help_text }}</p>
+            {% if form.deadline.help_text %}
+              <p class="font-mono text-[11px] text-graphite mt-1.5">{{ form.deadline.help_text }}</p>
             {% endif %}
-            {% for error in form.weight_percentage.errors %}
-              <p class="text-xs text-rose-600 mt-1">{{ error }}</p>
+            {% for error in form.deadline.errors %}
+              <p class="font-mono text-xs font-bold text-vermilion mt-1">{{ error }}</p>
             {% endfor %}
           </div>
-        </div>
+        </section>
 
-        <!-- Auto-BRP Component Selector -->
-        <div id="auto-brp-box"
-             data-match-url="{% url 'tasks:brp_match_api' %}"
-             data-brp-dashboard-url="{% url 'brp:dashboard' %}"
-             data-is-edit="{% if is_edit %}true{% else %}false{% endif %}"
-             class="p-4 rounded-xl border border-indigo-100 bg-indigo-50/40 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <label for="{{ form.component.id_for_label }}" class="block text-sm font-semibold text-slate-800">
-              {{ form.component.label }}
+        <!-- Bagian 2: Estimasi, Tingkat Kesulitan & Bobot BRP -->
+        <section class="pt-6 border-t-4 border-carbon space-y-5">
+          <div class="flex items-center gap-3 pb-2.5 border-b-2 border-carbon">
+            <span class="w-7 h-7 bg-carbon text-cadmium font-mono text-xs font-bold flex items-center justify-center shrink-0">02</span>
+            <h2 class="font-display text-sm font-extrabold text-carbon uppercase tracking-wider">Estimasi, Tingkat Kesulitan &amp; Bobot BRP</h2>
+          </div>
+
+          <div>
+            <label for="{{ form.difficulty.id_for_label }}" id="difficulty-field-label" class="block font-mono text-xs uppercase font-bold text-carbon mb-2">
+              {{ form.difficulty.label }}
             </label>
-            <span id="auto-brp-badge"
-                  aria-live="polite"
-                  class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
-              Pilih mata kuliah untuk Auto-BRP
-            </span>
+            <div class="sr-only" aria-hidden="true">
+              {{ form.difficulty }}
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" role="group" aria-label="Pilih tingkat kesulitan 1 sampai 5">
+              {% for opt in difficulty_options %}
+                <button type="button"
+                        data-difficulty-btn="{{ opt.level }}"
+                        data-difficulty-label="{{ opt.label }}"
+                        data-difficulty-desc="{{ opt.description }}"
+                        data-difficulty-bar="{{ opt.bar_color }}"
+                        aria-pressed="false"
+                        class="difficulty-pill flex flex-col items-start gap-1.5 p-2.5 border-2 border-carbon bg-vellum hover:bg-cadmium/30 text-left transition-colors">
+                  <div class="flex items-center gap-1.5 w-full">
+                    <span class="w-5 h-5 border border-carbon font-mono text-[11px] font-bold flex items-center justify-center bg-cotton text-carbon" data-diff-badge>{{ opt.level }}</span>
+                    <span class="w-2.5 h-2.5 border border-carbon {{ opt.bar_color }} ml-auto"></span>
+                  </div>
+                  <span class="font-mono text-[11px] uppercase font-bold text-carbon leading-tight">{{ opt.short_label }}</span>
+                </button>
+              {% endfor %}
+            </div>
+            <div id="difficulty-desc-box" aria-live="polite" class="mt-2.5 px-3.5 py-2.5 bg-cotton border-2 border-carbon font-mono text-xs text-graphite">
+              <strong id="difficulty-desc-label" class="text-carbon uppercase">Sedang</strong> — <span id="difficulty-desc-text">Butuh 1–2 sesi fokus dan pemahaman konsep yang rapi.</span>
+            </div>
+            {% for error in form.difficulty.errors %}
+              <p class="font-mono text-xs font-bold text-vermilion mt-1">{{ error }}</p>
+            {% endfor %}
           </div>
-          {{ form.component }}
-          <p id="auto-brp-hint" class="text-xs text-slate-600">
-            {{ form.component.help_text }}
-          </p>
-          {% for error in form.component.errors %}
-            <p class="text-xs text-rose-600 mt-1">{{ error }}</p>
-          {% endfor %}
-        </div>
-      </section>
 
-      <!-- Bagian 3: Detail Tambahan -->
-      <section class="pt-6 border-t border-slate-100 space-y-4">
-        <div class="flex items-center gap-2.5">
-          <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">3</span>
-          <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Detail Tambahan</h2>
-        </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <label for="{{ form.estimated_minutes.id_for_label }}" class="block font-mono text-xs uppercase font-bold text-carbon">
+                  {{ form.estimated_minutes.label }}
+                </label>
+                <span id="duration-preview-hint" class="font-mono text-xs font-bold text-blueprint tabular-nums"></span>
+              </div>
+              {{ form.estimated_minutes }}
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" data-duration-chip="30" aria-pressed="false" class="px-2.5 py-1 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] uppercase font-bold text-carbon transition-colors">30 mnt</button>
+                <button type="button" data-duration-chip="60" aria-pressed="false" class="px-2.5 py-1 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] uppercase font-bold text-carbon transition-colors">1 jam</button>
+                <button type="button" data-duration-chip="120" aria-pressed="false" class="px-2.5 py-1 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] uppercase font-bold text-carbon transition-colors">2 jam</button>
+                <button type="button" data-duration-chip="240" aria-pressed="false" class="px-2.5 py-1 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] uppercase font-bold text-carbon transition-colors">4 jam</button>
+                <button type="button" data-duration-chip="360" aria-pressed="false" class="px-2.5 py-1 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] uppercase font-bold text-carbon transition-colors">6 jam</button>
+              </div>
+              {% if form.estimated_minutes.help_text %}
+                <p class="font-mono text-[11px] text-graphite mt-1.5">{{ form.estimated_minutes.help_text }}</p>
+              {% endif %}
+              {% for error in form.estimated_minutes.errors %}
+                <p class="font-mono text-xs font-bold text-vermilion mt-1">{{ error }}</p>
+              {% endfor %}
+            </div>
 
-        <div>
-          <label for="{{ form.description.id_for_label }}" class="block text-sm font-semibold text-slate-700 mb-1">
-            {{ form.description.label }}
-          </label>
-          {{ form.description }}
-          {% for error in form.description.errors %}
-            <p class="text-xs text-rose-600 mt-1">{{ error }}</p>
-          {% endfor %}
-        </div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <label for="{{ form.weight_percentage.id_for_label }}" class="block font-mono text-xs uppercase font-bold text-carbon">
+                  {{ form.weight_percentage.label }}
+                </label>
+                <button type="button"
+                        id="auto-brp-reset-btn"
+                        class="hidden font-mono text-[11px] uppercase font-bold text-blueprint hover:text-vermilion hover:underline transition-colors">
+                  Gunakan Auto-BRP
+                </button>
+              </div>
+              {{ form.weight_percentage }}
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" data-weight-chip="0" aria-pressed="false" class="px-2.5 py-1 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] uppercase font-bold text-carbon transition-colors">0% Belum tahu</button>
+                <button type="button" data-weight-chip="5" aria-pressed="false" class="px-2.5 py-1 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] uppercase font-bold text-carbon transition-colors">5%</button>
+                <button type="button" data-weight-chip="10" aria-pressed="false" class="px-2.5 py-1 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] uppercase font-bold text-carbon transition-colors">10%</button>
+                <button type="button" data-weight-chip="15" aria-pressed="false" class="px-2.5 py-1 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] uppercase font-bold text-carbon transition-colors">15%</button>
+                <button type="button" data-weight-chip="20" aria-pressed="false" class="px-2.5 py-1 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] uppercase font-bold text-carbon transition-colors">20%</button>
+                <button type="button" data-weight-chip="30" aria-pressed="false" class="px-2.5 py-1 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] uppercase font-bold text-carbon transition-colors">30%</button>
+              </div>
+              {% if form.weight_percentage.help_text %}
+                <p class="font-mono text-[11px] text-graphite mt-1.5">{{ form.weight_percentage.help_text }}</p>
+              {% endif %}
+              {% for error in form.weight_percentage.errors %}
+                <p class="font-mono text-xs font-bold text-vermilion mt-1">{{ error }}</p>
+              {% endfor %}
+            </div>
+          </div>
 
-        <label for="{{ form.is_group_project.id_for_label }}"
-               class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 cursor-pointer transition">
-          <span class="mt-0.5">{{ form.is_group_project }}</span>
-          <span class="text-sm">
-            <span class="block font-semibold text-slate-800">{{ form.is_group_project.label }}</span>
-            <span class="block text-xs text-slate-500 mt-0.5">Menandai tugas dengan lencana Proyek Kelompok agar mudah dikoordinasikan.</span>
-          </span>
-        </label>
-
-        {% if not is_edit %}
-          <label for="{{ form.auto_generate_checkpoints.id_for_label }}"
-                 class="flex items-start gap-3 p-4 rounded-xl border border-indigo-200 bg-indigo-50/60 hover:bg-indigo-50 cursor-pointer transition">
-            <span class="mt-0.5">{{ form.auto_generate_checkpoints }}</span>
-            <span class="text-sm">
-              <span class="block font-semibold text-indigo-950">{{ form.auto_generate_checkpoints.label }}</span>
-              <span class="block text-xs text-indigo-700/90 mt-0.5">
-                Otomatis membuat 3–4 milestone bertahap sebelum deadline (riset, pengerjaan inti, review, dan finalisasi) agar tugas langsung siap dicicil.
+          <!-- Auto-BRP Component Selector -->
+          <div id="auto-brp-box"
+               data-match-url="{% url 'tasks:brp_match_api' %}"
+               data-brp-dashboard-url="{% url 'brp:dashboard' %}"
+               data-is-edit="{% if is_edit %}true{% else %}false{% endif %}"
+               class="p-4 border-2 border-carbon border-l-8 border-l-blueprint bg-cotton space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="{{ form.component.id_for_label }}" class="block font-mono text-xs uppercase font-bold text-carbon">
+                {{ form.component.label }}
+              </label>
+              <span id="auto-brp-badge"
+                    aria-live="polite"
+                    class="inline-flex items-center gap-1 px-2.5 py-0.5 font-mono text-[11px] uppercase font-bold bg-vellum text-graphite border border-carbon">
+                Pilih mata kuliah untuk Auto-BRP
               </span>
-            </span>
-          </label>
-        {% else %}
-          <div>
-            <label for="{{ form.status.id_for_label }}" class="block text-sm font-semibold text-slate-700 mb-1">
-              {{ form.status.label }}
-            </label>
-            {{ form.status }}
-            {% for error in form.status.errors %}
-              <p class="text-xs text-rose-600 mt-1">{{ error }}</p>
+            </div>
+            {{ form.component }}
+            <p id="auto-brp-hint" class="font-mono text-[11px] text-graphite">
+              {{ form.component.help_text }}
+            </p>
+            {% for error in form.component.errors %}
+              <p class="font-mono text-xs font-bold text-vermilion mt-1">{{ error }}</p>
             {% endfor %}
           </div>
-        {% endif %}
-      </section>
+        </section>
 
-      <div class="flex items-center justify-end gap-3 pt-5 border-t border-slate-100">
-        <a href="{% if is_edit and task %}{% url 'tasks:task_detail' task.pk %}{% else %}{% url 'tasks:task_list' %}{% endif %}"
-           class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 text-sm font-semibold transition">
-          Batal
-        </a>
-        <button type="submit"
-                class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
-          {% if is_edit %}Simpan Perubahan{% else %}Buat Tugas{% endif %}
-        </button>
-      </div>
-    </form>
+        <!-- Bagian 3: Detail Tambahan -->
+        <section class="pt-6 border-t-4 border-carbon space-y-4">
+          <div class="flex items-center gap-3 pb-2.5 border-b-2 border-carbon">
+            <span class="w-7 h-7 bg-carbon text-cadmium font-mono text-xs font-bold flex items-center justify-center shrink-0">03</span>
+            <h2 class="font-display text-sm font-extrabold text-carbon uppercase tracking-wider">Detail Tambahan</h2>
+          </div>
+
+          <div>
+            <label for="{{ form.description.id_for_label }}" class="block font-mono text-xs uppercase font-bold text-carbon mb-1.5">
+              {{ form.description.label }}
+            </label>
+            {{ form.description }}
+            {% for error in form.description.errors %}
+              <p class="font-mono text-xs font-bold text-vermilion mt-1">{{ error }}</p>
+            {% endfor %}
+          </div>
+
+          <label for="{{ form.is_group_project.id_for_label }}"
+                 class="flex items-start gap-3 p-3.5 border-2 border-carbon bg-cotton hover:bg-cadmium/20 cursor-pointer transition-colors">
+            <span class="mt-0.5">{{ form.is_group_project }}</span>
+            <span class="text-sm">
+              <span class="block font-mono text-xs uppercase font-bold text-carbon">{{ form.is_group_project.label }}</span>
+              <span class="block text-xs text-graphite mt-0.5">Menandai tugas dengan lencana Proyek Kelompok agar mudah dikoordinasikan.</span>
+            </span>
+          </label>
+
+          {% if not is_edit %}
+            <label for="{{ form.auto_generate_checkpoints.id_for_label }}"
+                   class="flex items-start gap-3 p-4 border-2 border-carbon border-l-8 border-l-vermilion bg-cotton hover:bg-cadmium/20 cursor-pointer transition-colors">
+              <span class="mt-0.5">{{ form.auto_generate_checkpoints }}</span>
+              <span class="text-sm">
+                <span class="block font-mono text-xs uppercase font-bold text-carbon">{{ form.auto_generate_checkpoints.label }}</span>
+                <span class="block text-xs text-graphite mt-0.5">
+                  Otomatis membuat 3–4 milestone bertahap sebelum deadline (riset, pengerjaan inti, review, dan finalisasi) agar tugas langsung siap dicicil.
+                </span>
+              </span>
+            </label>
+          {% else %}
+            <div>
+              <label for="{{ form.status.id_for_label }}" class="block font-mono text-xs uppercase font-bold text-carbon mb-1.5">
+                {{ form.status.label }}
+              </label>
+              {{ form.status }}
+              {% for error in form.status.errors %}
+                <p class="font-mono text-xs font-bold text-vermilion mt-1">{{ error }}</p>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </section>
+
+        <div class="flex items-center justify-end gap-3 pt-5 border-t-4 border-carbon font-display uppercase font-bold text-xs sm:text-sm">
+          <a href="{% if is_edit and task %}{% url 'tasks:task_detail' task.pk %}{% else %}{% url 'tasks:task_list' %}{% endif %}"
+             class="px-5 py-2.5 border-2 border-carbon bg-cotton text-carbon hover:bg-cadmium transition-colors">
+            Batal
+          </a>
+          <button type="submit"
+                  class="px-6 py-2.5 border-2 border-carbon bg-vermilion hover:bg-carbon text-white hard-offset-sm transition-colors">
+            {% if is_edit %}Simpan Perubahan{% else %}Buat Tugas{% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
 {% endblock %}
@@ -375,19 +389,16 @@
         var btnLevel = parseInt(btn.getAttribute('data-difficulty-btn'), 10);
         var active = btnLevel === clamped;
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        btn.classList.toggle('border-indigo-600', active);
-        btn.classList.toggle('bg-indigo-50/70', active);
-        btn.classList.toggle('ring-2', active);
-        btn.classList.toggle('ring-indigo-500/20', active);
-        btn.classList.toggle('border-slate-200', !active);
-        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('bg-cadmium', active);
+        btn.classList.toggle('hard-offset-sm', active);
+        btn.classList.toggle('bg-vellum', !active);
 
         var badge = btn.querySelector('[data-diff-badge]');
         if (badge) {
-          badge.classList.toggle('bg-indigo-600', active);
-          badge.classList.toggle('text-white', active);
-          badge.classList.toggle('bg-slate-100', !active);
-          badge.classList.toggle('text-slate-700', !active);
+          badge.classList.toggle('bg-carbon', active);
+          badge.classList.toggle('text-cadmium', active);
+          badge.classList.toggle('bg-cotton', !active);
+          badge.classList.toggle('text-carbon', !active);
         }
 
         if (active) {
@@ -408,16 +419,13 @@
 
     function setChipActiveState(chip, active) {
       chip.setAttribute('aria-pressed', active ? 'true' : 'false');
-      chip.classList.toggle('bg-indigo-600', active);
-      chip.classList.toggle('border-indigo-600', active);
-      chip.classList.toggle('text-white', active);
-      chip.classList.toggle('hover:bg-indigo-700', active);
-      chip.classList.toggle('bg-slate-50', !active);
-      chip.classList.toggle('border-slate-200', !active);
-      chip.classList.toggle('text-slate-700', !active);
-      chip.classList.toggle('hover:bg-indigo-50', !active);
-      chip.classList.toggle('hover:border-indigo-200', !active);
-      chip.classList.toggle('hover:text-indigo-700', !active);
+      chip.classList.toggle('bg-carbon', active);
+      chip.classList.toggle('text-cadmium', active);
+      chip.classList.toggle('hover:bg-vermilion', active);
+      chip.classList.toggle('hover:text-white', active);
+      chip.classList.toggle('bg-cotton', !active);
+      chip.classList.toggle('text-carbon', !active);
+      chip.classList.toggle('hover:bg-cadmium', !active);
     }
 
     // 2. Duration chips + live human duration readout
@@ -524,7 +532,7 @@
         return;
       }
       var diffSec = Math.round((target.getTime() - Date.now()) / 1000);
-      deadlineHint.classList.remove('text-rose-600', 'text-amber-700', 'text-indigo-600');
+      deadlineHint.classList.remove('text-vermilion', 'text-amber-800', 'text-blueprint');
       if (diffSec < 0) {
         var absSec = Math.abs(diffSec);
         var msg;
@@ -532,16 +540,16 @@
         else if (absSec < 86400) msg = 'Sudah lewat ' + Math.max(1, Math.floor(absSec / 3600)) + ' jam lalu';
         else msg = 'Sudah lewat ' + Math.max(1, Math.floor(absSec / 86400)) + ' hari lalu';
         deadlineHint.textContent = msg;
-        deadlineHint.classList.add('text-rose-600');
+        deadlineHint.classList.add('text-vermilion');
       } else if (diffSec < 60) {
         deadlineHint.textContent = '< 1 mnt dari sekarang';
-        deadlineHint.classList.add('text-rose-600');
+        deadlineHint.classList.add('text-vermilion');
       } else if (diffSec < 3600) {
         deadlineHint.textContent = Math.max(1, Math.floor(diffSec / 60)) + ' mnt dari sekarang';
-        deadlineHint.classList.add('text-rose-600');
+        deadlineHint.classList.add('text-vermilion');
       } else if (diffSec < 86400) {
         deadlineHint.textContent = Math.max(1, Math.round(diffSec / 3600)) + ' jam dari sekarang';
-        deadlineHint.classList.add('text-amber-700');
+        deadlineHint.classList.add('text-amber-800');
       } else {
         var days = Math.floor(diffSec / 86400);
         var remHours = Math.round((diffSec % 86400) / 3600);
@@ -552,7 +560,7 @@
         deadlineHint.textContent = remHours > 0 && days < 7
           ? days + ' hari ' + remHours + ' jam lagi'
           : days + ' hari lagi';
-        deadlineHint.classList.add(days <= 2 ? 'text-amber-700' : 'text-indigo-600');
+        deadlineHint.classList.add(days <= 2 ? 'text-amber-800' : 'text-blueprint');
       }
     }
 
@@ -766,15 +774,15 @@
       function setAutoBadge(text, tone) {
         if (!autoBrpBadge) return;
         autoBrpBadge.textContent = text;
-        autoBrpBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ';
+        autoBrpBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 font-mono text-[11px] uppercase font-bold border border-carbon ';
         if (tone === 'matched') {
-          autoBrpBadge.className += 'bg-emerald-50 text-emerald-700 border-emerald-200';
+          autoBrpBadge.className += 'bg-emerald-700 text-white';
         } else if (tone === 'manual') {
-          autoBrpBadge.className += 'bg-indigo-50 text-indigo-700 border-indigo-200';
+          autoBrpBadge.className += 'bg-blueprint text-white';
         } else if (tone === 'empty') {
-          autoBrpBadge.className += 'bg-amber-50 text-amber-800 border-amber-200';
+          autoBrpBadge.className += 'bg-cadmium text-carbon';
         } else {
-          autoBrpBadge.className += 'bg-slate-100 text-slate-600 border-slate-200';
+          autoBrpBadge.className += 'bg-vellum text-graphite';
         }
       }
 
@@ -822,7 +830,7 @@
           autoBrpHint.appendChild(document.createTextNode('Mata kuliah ini belum memiliki komponen BRP. '));
           var link = document.createElement('a');
           link.href = brpDashboardUrl;
-          link.className = 'font-semibold text-indigo-600 hover:underline';
+          link.className = 'font-bold text-blueprint hover:text-vermilion hover:underline';
           link.textContent = 'Atur BRP sekarang →';
           autoBrpHint.appendChild(link);
           setAutoBadge('BRP belum diatur', 'empty');

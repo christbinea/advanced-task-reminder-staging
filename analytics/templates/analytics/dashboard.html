@@ -2,186 +2,412 @@
 {% block title %}Fokus Hari Ini — ATR{% endblock %}
 
 {% block content %}
-<div class="space-y-6">
-  <div class="flex flex-wrap items-center justify-between gap-4">
-    <div>
-      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Fokus Hari Ini</h1>
-      <p class="text-sm text-slate-600 mt-0.5">Ringkasan prioritas tugas, peringatan minggu padat, rekomendasi jadwal belajar, dan beban kerja 14 hari.</p>
-    </div>
-    <div class="flex flex-wrap items-center gap-2">
-      <a href="{% url 'brp:dashboard' %}"
-         class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold shadow-sm transition">
-        Atur BRP &amp; Sync
-      </a>
-      <a href="{% url 'tasks:task_create' %}"
-         class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-        + Buat Tugas Baru
-      </a>
-    </div>
-  </div>
+<div class="flex flex-col gap-6">
 
-  <!-- KPI Strip -->
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-    <div class="rounded-2xl border border-indigo-200/80 bg-indigo-50/40 p-4 shadow-sm">
-      <p class="text-xs font-semibold uppercase tracking-wider text-indigo-700">Total Estimasi</p>
-      <p class="text-2xl sm:text-3xl font-extrabold text-indigo-950 mt-1 tabular-nums">{{ total_hours }} jam</p>
-    </div>
-    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <p class="text-xs font-semibold uppercase tracking-wider text-slate-600">Tugas Aktif</p>
-      <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 tabular-nums">{{ rows|length }}</p>
-    </div>
-    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <p class="text-xs font-semibold uppercase tracking-wider text-slate-600">Sync Terakhir</p>
-      <p class="text-base sm:text-lg font-bold text-slate-900 mt-2">
-        {% if last_synced_at %}
-          {{ last_synced_at|date:"d M Y, H:i" }}
-        {% else %}
-          <span class="text-slate-600 font-semibold">Belum tersambung</span>
-        {% endif %}
-      </p>
-    </div>
-  </div>
+  <!-- ROW 1: RED WEDGE HERO POSTER CARD (8 cols) + VERTICAL LOAD TOWER (4 cols) -->
+  <section aria-labelledby="hero-task" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-  {% if crunch %}
-    <div class="space-y-2">
-      {% for c in crunch %}
-        <div role="alert" class="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 font-medium shadow-sm">
-          ⚠️ <strong>Minggu padat:</strong> minggu ke-{{ c.week }} {{ c.year }} (<span class="tabular-nums font-bold">{{ c.hours }} jam</span> deadline). Pertimbangkan untuk mencicil lebih awal.
+    <!-- HERO POSTER CARD -->
+    <div class="lg:col-span-8 bg-vellum border-4 border-carbon poster-shadow p-6 sm:p-8 flex flex-col justify-between gap-6 relative overflow-hidden rounded-none">
+      <!-- Geometric Vermilion Red Wedge Accent -->
+      <div aria-hidden="true" class="hidden sm:block absolute top-0 right-0 w-36 h-36 bg-vermilion pointer-events-none" style="clip-path: polygon(0 0, 100% 0, 100% 100%);"></div>
+
+      {% if top_row %}
+        <div class="flex flex-col gap-4 relative z-10 pr-0 sm:pr-24">
+          <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs uppercase tracking-wider">
+            <span class="px-3 py-1 bg-vermilion text-white font-bold tabular-nums">
+              PRIORITY SCORE {{ top_row.score }}
+            </span>
+            {% if top_row.task.course %}
+              <span class="px-3 py-1 bg-carbon text-cotton font-bold">
+                {% if top_row.task.course.code %}{{ top_row.task.course.code }} · {% endif %}{{ top_row.task.course.name }}
+              </span>
+            {% endif %}
+            <span class="px-3 py-1 bg-cadmium text-carbon font-bold tabular-nums">
+              {{ top_row.task.weight|floatformat:"-1" }}% BRP
+            </span>
+            <span class="font-bold tabular-nums {% if top_row.task.is_overdue %}text-vermilion{% else %}text-graphite{% endif %}">
+              {% if top_row.task.is_overdue %}LEWAT TENGGAT · {% else %}DUE {% endif %}{{ top_row.task.deadline|date:"D, d M · H:i" }}
+            </span>
+          </div>
+
+          <h1 id="hero-task" class="font-display font-extrabold uppercase text-3xl sm:text-5xl text-carbon tracking-tight leading-tight max-w-2xl">
+            <a href="{% url 'analytics:task_detail' top_row.task.pk %}" class="hover:text-vermilion transition-colors">
+              {{ top_row.task.title }}
+            </a>
+          </h1>
+
+          <p class="text-sm sm:text-base text-graphite max-w-2xl leading-relaxed">
+            {% if top_next_checkpoint %}
+              Checkpoint berikutnya: <strong class="text-carbon font-semibold">{{ top_next_checkpoint.title }}</strong>
+              <span class="font-mono text-xs uppercase text-graphite">({{ top_next_checkpoint.estimated_minutes }}m)</span>.
+            {% else %}
+              {{ top_row.task.get_category_display }} —
+              <strong class="text-carbon font-semibold">{{ top_row.reasons|join:", " }}</strong>.
+            {% endif %}
+            Estimasi total <span class="bg-cadmium text-carbon font-mono font-bold px-1.5 py-0.5 tabular-nums">{{ top_row.hours }}h</span>
+            {% if top_row.reasons and top_next_checkpoint %}
+              · <span class="text-carbon font-medium">{{ top_row.reasons|join:", " }}</span>
+            {% endif %}
+          </p>
+
+          <!-- Progressive Disclosure: MENGAPA #1? -->
+          <div id="why-panel" class="hidden bg-cotton border-2 border-carbon border-l-8 border-l-vermilion p-4 font-mono text-xs text-carbon leading-relaxed">
+            <span class="text-vermilion uppercase font-bold block mb-1.5 tracking-wider">
+              PRIORITY SCORE BREAKDOWN // SKOR {{ top_row.score }}
+            </span>
+            <div class="flex flex-wrap gap-2 mb-2">
+              {% for reason in top_row.reasons %}
+                <span class="px-2 py-0.5 bg-vellum border border-carbon font-bold">{{ reason }}</span>
+              {% endfor %}
+            </div>
+            <p class="text-graphite">
+              Bobot nilai <strong class="text-carbon">{{ top_row.task.weight|floatformat:"-1" }}%</strong> (×0.4) ·
+              Estimasi usaha <strong class="text-carbon">{{ top_row.hours }} jam</strong> (×0.4) ·
+              Urgensi tenggat <strong class="text-carbon">{{ top_row.task.deadline|date:"d M Y H:i" }}</strong>.
+            </p>
+          </div>
         </div>
-      {% endfor %}
-    </div>
-  {% endif %}
 
-  <!-- Prioritas Tugas -->
-  <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-    <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-base font-bold text-slate-900">Prioritas Tugas</h2>
-      <a href="{% url 'tasks:task_list' %}" class="text-xs font-semibold text-indigo-600 hover:underline">Lihat semua di Daftar Tugas &rarr;</a>
+        <div class="flex flex-wrap items-center gap-3 pt-4 border-t-2 border-carbon relative z-10">
+          <a href="{% url 'tasks:focus_mode' top_row.task.pk %}"
+             class="inline-flex items-center gap-3 px-6 py-3.5 bg-carbon text-cotton font-display font-bold uppercase text-sm hover:bg-vermilion transition-colors">
+            <span>Mulai Fokus</span>
+            <span aria-hidden="true">→</span>
+          </a>
+
+          <button id="toggle-why-btn"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls="why-panel"
+                  class="px-4 py-3.5 bg-cotton border-2 border-carbon font-mono text-xs uppercase font-bold text-carbon hover:bg-cadmium transition-colors">
+            MENGAPA #1?
+          </button>
+
+          <a href="{% url 'tasks:task_detail' top_row.task.pk %}"
+             class="px-4 py-3.5 bg-vellum border-2 border-carbon font-mono text-xs uppercase font-bold text-carbon hover:bg-carbon hover:text-cotton transition-colors">
+            Kelola Tugas
+          </a>
+
+          <a href="{% url 'brp:dashboard' %}"
+             class="px-4 py-3.5 bg-vellum border-2 border-carbon font-mono text-xs uppercase font-bold text-blueprint hover:bg-blueprint hover:text-white transition-colors">
+            BRP &amp; Sync
+          </a>
+        </div>
+      {% else %}
+        <!-- EMPTY HERO STATE -->
+        <div class="flex flex-col gap-4 relative z-10 pr-0 sm:pr-24">
+          <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs uppercase tracking-wider">
+            <span class="px-3 py-1 bg-carbon text-cadmium font-bold">QUEUE // 0 AKTIF</span>
+            <span class="px-3 py-1 bg-cotton border-2 border-carbon text-carbon font-bold">FOKUS HARI INI</span>
+          </div>
+
+          <h1 id="hero-task" class="font-display font-extrabold uppercase text-3xl sm:text-5xl text-carbon tracking-tight leading-tight max-w-2xl">
+            Belum ada tugas aktif
+          </h1>
+
+          <p class="text-sm sm:text-base text-graphite max-w-xl leading-relaxed">
+            Antrean prioritasmu bersih. Tambahkan tugas baru, impor jadwal dari <strong class="text-carbon">BRP &amp; Sync</strong>, atau jalankan
+            <code class="px-1.5 py-0.5 bg-cotton border border-carbon font-mono text-xs text-carbon">python manage.py seed_demo</code>.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-4 border-t-2 border-carbon relative z-10">
+          <a href="{% url 'tasks:task_create' %}"
+             class="inline-flex items-center gap-2 px-6 py-3.5 bg-vermilion text-white font-display font-bold uppercase text-sm hover:bg-carbon transition-colors">
+            + Buat Tugas Baru
+          </a>
+          <a href="{% url 'brp:dashboard' %}"
+             class="px-4 py-3.5 bg-cotton border-2 border-carbon font-mono text-xs uppercase font-bold text-carbon hover:bg-cadmium transition-colors">
+            BRP &amp; Sync
+          </a>
+        </div>
+      {% endif %}
     </div>
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm text-left">
-        <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] font-bold tracking-wider border-b border-slate-100">
-          <tr>
-            <th class="px-4 py-3 w-10"></th>
-            <th class="px-4 py-3">Tugas</th>
-            <th class="px-4 py-3">Matkul</th>
-            <th class="px-4 py-3">Tenggat</th>
-            <th class="px-4 py-3">Est.</th>
-            <th class="px-4 py-3">Alasan &amp; Skor</th>
-            <th class="px-4 py-3 text-right">Aksi</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100">
-          {% for r in rows %}
-            <tr class="hover:bg-slate-50/70 transition">
-              <td class="px-4 py-3 text-base">{{ r.icon }}</td>
-              <td class="px-4 py-3 font-semibold text-slate-900">
-                <a href="{% url 'analytics:task_detail' r.task.pk %}" class="hover:text-indigo-600 transition">
-                  {{ r.task.title }}
-                </a>
-              </td>
-              <td class="px-4 py-3 text-xs text-slate-600">
-                {% if r.task.course %}
-                  <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70 font-semibold">{{ r.task.course.name }}</span>
-                {% else %}
-                  <span class="text-slate-500">—</span>
-                {% endif %}
-              </td>
-              <td class="px-4 py-3 text-xs font-medium text-slate-700 whitespace-nowrap tabular-nums">{{ r.task.deadline|date:"d M H:i" }}</td>
-              <td class="px-4 py-3 text-xs font-semibold text-slate-800 whitespace-nowrap tabular-nums">{{ r.hours }} j</td>
-              <td class="px-4 py-3 text-xs text-slate-600">
-                {{ r.reasons|join:", " }} <span class="font-semibold text-slate-800">(skor {{ r.score }})</span>
-              </td>
-              <td class="px-4 py-3 text-right whitespace-nowrap">
-                <a href="{% url 'tasks:task_detail' r.task.pk %}" class="text-xs font-semibold text-slate-700 hover:text-indigo-600 mr-2">Kelola</a>
-                <a href="{% url 'tasks:focus_mode' r.task.pk %}" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">Fokus</a>
-              </td>
-            </tr>
-          {% empty %}
-            <tr>
-              <td colspan="7" class="px-6 py-10 text-center text-slate-600">
-                <p class="font-semibold text-slate-800">Belum ada tugas aktif.</p>
-                <p class="text-xs text-slate-600 mt-1">
-                  Tambahkan tugas lewat tombol <strong>+ Buat Tugas Baru</strong>, sinkronkan dari <strong>BRP &amp; Sync</strong>, atau jalankan <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">python manage.py seed_demo</code>.
-                </p>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+
+    <!-- VERTICAL CONSTRUCTIVIST LOAD TOWER -->
+    <div class="lg:col-span-4 flex flex-col gap-6">
+      <!-- Top Block: Blueprint Load Metric -->
+      <div class="flex-1 bg-blueprint text-white border-4 border-carbon poster-shadow p-6 flex flex-col justify-between gap-3 rounded-none">
+        <span class="font-mono text-xs uppercase tracking-wider font-bold text-white/90">
+          TODAY'S LOAD // QUEUED
+        </span>
+        <div class="font-display font-extrabold text-5xl tabular-nums leading-none">
+          {{ total_hours }}h
+        </div>
+        <div class="flex flex-col gap-2">
+          <span class="font-mono text-xs uppercase font-bold tracking-wider">
+            {{ rows|length }} TUGAS AKTIF
+          </span>
+          <div class="border-t-2 border-white/25 pt-2.5 flex items-center justify-between gap-2 font-mono text-[11px] uppercase">
+            <span class="text-white/75">SYNC TERAKHIR</span>
+            <span class="font-bold tabular-nums text-right">
+              {% if last_synced_at %}
+                {{ last_synced_at|date:"d M Y, H:i" }}
+              {% else %}
+                Belum tersambung
+              {% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Block: Crunch Overload Warning OR Controlled Status -->
+      {% if crunch %}
+        <div role="alert" class="flex-1 bg-vermilion text-white border-4 border-carbon poster-shadow p-6 flex flex-col justify-between gap-3 relative overflow-hidden rounded-none">
+          <div aria-hidden="true" class="h-3.5 constructivist-stripes bg-cadmium border-y-2 border-carbon -mx-6"></div>
+          <span class="font-mono text-xs uppercase tracking-wider font-bold">
+            CRUNCH PEAK · MINGGU {{ crunch_peak.week }} / {{ crunch_peak.year }}
+          </span>
+          <div class="flex items-baseline gap-2">
+            <span class="font-display font-extrabold text-4xl tabular-nums leading-none">{{ crunch_peak.hours }}h</span>
+            <span class="font-mono text-xs uppercase text-white/90">/ 25h CAP</span>
+          </div>
+          {% if crunch|length > 1 %}
+            <p class="font-mono text-[11px] uppercase text-white/90 leading-snug">
+              {% for c in crunch %}
+                W{{ c.week }} ({{ c.hours }}h){% if not forloop.last %} · {% endif %}
+              {% endfor %}
+            </p>
+          {% endif %}
+          <span class="font-mono text-xs uppercase bg-carbon text-cadmium px-2.5 py-1 self-start font-bold">
+            OVERLOAD WARNING
+          </span>
+        </div>
+      {% else %}
+        <div class="flex-1 bg-carbon text-cotton border-4 border-carbon poster-shadow p-6 flex flex-col justify-between gap-3 rounded-none">
+          <span class="font-mono text-xs uppercase tracking-wider font-bold text-cadmium">
+            WORKLOAD STATUS // TERKENDALI
+          </span>
+          <div>
+            <div class="font-display font-extrabold uppercase text-2xl leading-tight">
+              BEBAN MINGGUAN AMAN
+            </div>
+            <p class="font-mono text-[11px] uppercase text-cotton/75 mt-1.5">
+              Tidak ada minggu melampaui ambang 25 jam.
+            </p>
+          </div>
+          <a href="{% url 'brp:dashboard' %}"
+             class="inline-flex items-center gap-2 self-start px-3 py-1.5 bg-cadmium text-carbon font-mono text-xs uppercase font-bold hover:bg-cotton transition-colors">
+            <span>Atur BRP &amp; Sync</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      {% endif %}
     </div>
   </section>
 
-  <!-- Rekomendasi Jadwal & Checkpoint Hari Ini -->
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="text-base font-bold text-slate-900">
-          {% if suggestion %}
-            Saran Jadwal: {{ suggestion.task.title }}
-          {% else %}
-            Saran Jadwal Belajar
-          {% endif %}
-        </h2>
-        {% if suggestion %}
-          <a href="{% url 'analytics:task_detail' suggestion.task.pk %}" class="text-xs font-semibold text-indigo-600 hover:underline">Detail &rarr;</a>
-        {% endif %}
-      </div>
-      {% if suggestion %}
-        <ul class="space-y-2 text-sm">
-          {% for s in suggestion.sessions %}
-            <li class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-100 text-slate-800 font-medium tabular-nums">
-              <span>{{ s.start|date:"D, d M" }}</span>
-              <span class="font-bold text-indigo-700">{{ s.start|date:"H:i" }} – {{ s.end|date:"H:i" }}</span>
-            </li>
-          {% empty %}
-            <li class="text-xs text-slate-600 py-3">Tidak ada slot kosong sebelum deadline.</li>
-          {% endfor %}
-        </ul>
-        {% if suggestion.unscheduled_hours %}
-          <div role="alert" class="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 font-medium">
-            ⚠️ {{ suggestion.unscheduled_hours }} jam belum punya slot. Waktu luang tidak cukup sebelum deadline.
-          </div>
-        {% endif %}
-      {% else %}
-        <p class="text-xs text-slate-600 py-4">Buat atau aktifkan tugas untuk melihat rekomendasi slot waktu belajar otomatis.</p>
-      {% endif %}
-    </section>
+  <!-- ROW 2: UP NEXT QUEUE (5 cols) + 14-DAY HORIZON & TABBED SWITCHER (7 cols) -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="text-base font-bold text-slate-900">Checkpoint Hari Ini</h2>
-        <a href="{% url 'tasks:task_list' %}" class="text-xs font-semibold text-indigo-600 hover:underline">Daftar Tugas &rarr;</a>
+    <!-- LEFT: UP NEXT // QUEUE -->
+    <div class="lg:col-span-5 bg-vellum border-4 border-carbon poster-shadow flex flex-col rounded-none">
+      <div class="px-5 py-3.5 bg-carbon text-cotton flex items-center justify-between gap-2">
+        <h2 class="font-display font-bold uppercase tracking-wider text-sm">UP NEXT // QUEUE</h2>
+        <span class="font-mono text-xs uppercase text-cadmium font-bold tabular-nums">
+          {{ up_next_rows|length }} ANTREAN
+        </span>
       </div>
-      <ul class="space-y-2 text-sm">
-        {% for c in checkpoints %}
-          <li class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-100">
-            <div class="min-w-0">
-              <p class="font-semibold text-slate-900 truncate">{{ c.title }}</p>
-              <p class="text-xs text-slate-600 truncate">{{ c.task.title }}</p>
+
+      <div id="up-next-list" class="divide-y-2 divide-carbon">
+        {% for r in up_next_rows %}
+          <article class="p-4 sm:p-5 flex flex-col gap-3 hover:bg-cotton/60 transition-colors">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3.5 min-w-0">
+                <span class="w-12 h-12 border-2 border-carbon flex items-center justify-center font-display font-extrabold text-lg tabular-nums shrink-0 {% if r.code == 'high' %}bg-vermilion text-white{% elif r.code == 'medium' %}bg-cadmium text-carbon{% else %}bg-cotton text-carbon{% endif %}"
+                      title="Skor prioritas {{ r.score }}">
+                  {{ r.score|floatformat:0 }}
+                </span>
+                <div class="min-w-0">
+                  <h3 class="font-display font-bold text-base text-carbon leading-snug">
+                    <a href="{% url 'analytics:task_detail' r.task.pk %}" class="hover:text-vermilion transition-colors">
+                      {{ r.task.title }}
+                    </a>
+                  </h3>
+                  <p class="font-mono text-[11px] uppercase text-graphite mt-1 tabular-nums leading-relaxed">
+                    {% if r.task.course %}{{ r.task.course.name }} · {% endif %}{{ r.task.weight|floatformat:"-1" }}% BRP · Due {{ r.task.deadline|date:"d M H:i" }} · {{ r.hours }}h est
+                  </p>
+                  <p class="text-xs text-graphite mt-1">
+                    {{ r.reasons|join:", " }}
+                  </p>
+                </div>
+              </div>
             </div>
-            <a href="{% url 'tasks:focus_mode' c.task_id %}?checkpoint={{ c.pk }}"
-               class="shrink-0 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
-              Fokus
-            </a>
-          </li>
-        {% empty %}
-          <li class="text-xs text-slate-600 py-4 text-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70">
-            Tidak ada checkpoint hari ini.
-          </li>
-        {% endfor %}
-      </ul>
-    </section>
-  </div>
 
-  <!-- Grafik Workload 14 Hari -->
-  <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-    <div class="flex items-center justify-between gap-2">
-      <h2 class="text-base font-bold text-slate-900">Beban Kerja 14 Hari ke Depan</h2>
-      <span class="text-xs text-slate-600">Estimasi jam per tanggal deadline</span>
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <a href="{% url 'analytics:task_detail' r.task.pk %}"
+                 class="px-3 py-1.5 bg-vellum border-2 border-carbon font-mono text-xs uppercase font-bold text-carbon hover:bg-cadmium transition-colors">
+                Detail
+              </a>
+              <a href="{% url 'tasks:focus_mode' r.task.pk %}"
+                 class="px-3 py-1.5 bg-carbon text-cotton border-2 border-carbon font-mono text-xs uppercase font-bold hover:bg-vermilion hover:border-vermilion transition-colors">
+                Fokus →
+              </a>
+            </div>
+          </article>
+        {% empty %}
+          <div class="p-6 text-center flex flex-col items-center gap-2">
+            {% if top_row %}
+              <span class="font-mono text-xs uppercase bg-cadmium text-carbon px-2.5 py-1 font-bold">SINGLE FOCUS</span>
+              <p class="text-sm font-semibold text-carbon mt-1">Hanya 1 tugas aktif — fokus penuh pada prioritas #1 di atas.</p>
+            {% else %}
+              <p class="font-mono text-xs uppercase text-graphite">Tidak ada tugas di antrean.</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="px-5 py-3 bg-cotton border-t-2 border-carbon flex items-center justify-between gap-2 font-mono text-xs uppercase font-bold">
+        <a href="{% url 'tasks:task_list' %}" class="text-carbon hover:text-vermilion transition-colors">
+          Semua Tugas ({{ rows|length }}) →
+        </a>
+        <a href="{% url 'tasks:task_create' %}" class="text-blueprint hover:underline">
+          + Tugas Baru
+        </a>
+      </div>
     </div>
-    <div class="w-full">
-      <canvas id="workload" height="90"></canvas>
+
+    <!-- RIGHT: 14-DAY WORKLOAD HORIZON + CHECKPOINTS/SLOTS TABBED CARD -->
+    <div class="lg:col-span-7 flex flex-col gap-6">
+
+      <!-- 14-Day Workload Horizon -->
+      <section aria-labelledby="horizon-heading" class="bg-vellum border-4 border-carbon poster-shadow p-5 flex flex-col gap-4 blueprint-grid rounded-none">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-carbon pb-3">
+          <div>
+            <h2 id="horizon-heading" class="font-display font-bold uppercase text-sm text-carbon tracking-wide">
+              14-DAY WORKLOAD HORIZON
+            </h2>
+            <p class="font-mono text-[11px] uppercase text-graphite mt-0.5">
+              Estimasi jam kerja berdasarkan tanggal tenggat
+            </p>
+          </div>
+          {% if peak_day_label %}
+            <span id="horizon-readout" class="font-mono text-xs uppercase bg-vermilion text-white px-2.5 py-1 font-bold tabular-nums border-2 border-carbon">
+              PEAK: {{ peak_day_label }} ({{ peak_day_hours }}H)
+            </span>
+          {% else %}
+            <span id="horizon-readout" class="font-mono text-xs uppercase bg-carbon text-cotton px-2.5 py-1 font-bold tabular-nums">
+              0.0H TERJADWAL
+            </span>
+          {% endif %}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 font-mono text-[11px] uppercase text-carbon">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 bg-vermilion border border-carbon inline-block" aria-hidden="true"></span>
+            <span>≥ 4h Tinggi</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 bg-cadmium border border-carbon inline-block" aria-hidden="true"></span>
+            <span>2–3.9h Sedang</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 bg-blueprint border border-carbon inline-block" aria-hidden="true"></span>
+            <span>&lt; 2h Ringan</span>
+          </span>
+        </div>
+
+        <div class="w-full bg-vellum border-2 border-carbon p-3">
+          <canvas id="workload" height="110" aria-label="Grafik beban kerja 14 hari ke depan" role="img"></canvas>
+        </div>
+      </section>
+
+      <!-- Tabbed Switcher Card: Checkpoint Hari Ini / Rekomendasi Slot -->
+      <section aria-label="Alur hari ini" class="bg-vellum border-4 border-carbon poster-shadow flex flex-col rounded-none">
+        <div class="px-5 py-3 bg-cotton border-b-2 border-carbon flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-6 font-mono text-xs uppercase" role="tablist" aria-label="Pilihan tampilan hari ini">
+            <button id="tab-checkpoints"
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    aria-controls="panel-checkpoints"
+                    class="text-carbon font-bold border-b-4 border-vermilion pb-1 transition-colors">
+              Checkpoint Hari Ini ({{ checkpoints|length }})
+            </button>
+            <button id="tab-slots"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="panel-slots"
+                    class="text-graphite hover:text-carbon pb-1 border-b-4 border-transparent transition-colors">
+              Rekomendasi Slot ({% if suggestion %}{{ suggestion.sessions|length }}{% else %}0{% endif %})
+            </button>
+          </div>
+
+          {% if suggestion %}
+            <a href="{% url 'analytics:task_detail' suggestion.task.pk %}" class="font-mono text-[11px] uppercase font-bold text-blueprint hover:underline">
+              Detail Analitik →
+            </a>
+          {% endif %}
+        </div>
+
+        <!-- Tab Panel 1: Checkpoints Today (always in DOM) -->
+        <div id="panel-checkpoints" role="tabpanel" aria-labelledby="tab-checkpoints" class="divide-y-2 divide-carbon">
+          {% for c in checkpoints %}
+            <div class="p-4 flex items-center justify-between gap-4 hover:bg-cotton/50 transition-colors">
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-bold text-carbon truncate">{{ c.title }}</p>
+                <p class="font-mono text-[11px] uppercase text-graphite mt-0.5 truncate tabular-nums">
+                  {% if c.task.course %}{{ c.task.course.name }} · {% endif %}{{ c.task.title }} · {{ c.target_deadline|date:"H:i" }} · {{ c.estimated_minutes }}m
+                </p>
+              </div>
+              <a href="{% url 'tasks:focus_mode' c.task_id %}?checkpoint={{ c.pk }}"
+                 class="px-3.5 py-1.5 bg-vermilion text-white border-2 border-carbon font-mono text-xs uppercase font-bold hover:bg-carbon transition-colors shrink-0">
+                Fokus →
+              </a>
+            </div>
+          {% empty %}
+            <div class="p-6 text-center">
+              <p class="font-mono text-xs uppercase text-graphite font-bold">Tidak ada checkpoint hari ini.</p>
+              <a href="{% url 'tasks:task_list' %}" class="inline-block mt-2 font-mono text-xs uppercase font-bold text-blueprint hover:underline">
+                Kelola Checkpoint di Daftar Tugas →
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+
+        <!-- Tab Panel 2: Recommended Study Slots (always in DOM, toggled with hidden) -->
+        <div id="panel-slots" role="tabpanel" aria-labelledby="tab-slots" class="hidden divide-y-2 divide-carbon">
+          {% if suggestion %}
+            <div class="px-4 py-2.5 bg-carbon text-cotton flex items-center justify-between gap-2 font-mono text-[11px] uppercase">
+              <span class="truncate">SLOT UNTUK: <strong class="text-cadmium">{{ suggestion.task.title }}</strong></span>
+              <span class="shrink-0 tabular-nums">{{ suggestion.sessions|length }} SESI</span>
+            </div>
+
+            {% for s in suggestion.sessions %}
+              <div class="p-4 flex items-center justify-between gap-4 hover:bg-cotton/50 transition-colors">
+                <div>
+                  <span class="font-mono text-xs uppercase text-vermilion font-bold tabular-nums">
+                    {{ s.start|date:"D, d M" }}
+                  </span>
+                  <p class="font-mono text-sm font-bold text-carbon tabular-nums mt-0.5">
+                    {{ s.start|date:"H:i" }} – {{ s.end|date:"H:i" }}
+                  </p>
+                </div>
+                <a href="{% url 'tasks:focus_mode' suggestion.task.pk %}"
+                   class="px-3 py-1.5 bg-cotton border-2 border-carbon font-mono text-xs uppercase font-bold text-carbon hover:bg-cadmium transition-colors shrink-0">
+                  Mulai →
+                </a>
+              </div>
+            {% empty %}
+              <div class="p-6 text-center font-mono text-xs uppercase text-graphite">
+                Tidak ada slot kosong sebelum deadline.
+              </div>
+            {% endfor %}
+
+            {% if suggestion.unscheduled_hours %}
+              <div role="alert" class="p-4 bg-cadmium text-carbon font-mono text-xs font-bold leading-relaxed">
+                ⚠ {{ suggestion.unscheduled_hours }} JAM BELUM PUNYA SLOT — Waktu luang tidak cukup sebelum deadline.
+              </div>
+            {% endif %}
+          {% else %}
+            <div class="p-6 text-center font-mono text-xs uppercase text-graphite">
+              Buat atau aktifkan tugas untuk melihat rekomendasi slot waktu belajar otomatis.
+            </div>
+          {% endif %}
+        </div>
+      </section>
+
     </div>
   </section>
 </div>
@@ -193,23 +419,111 @@
 {{ hours|json_script:"wl-hours" }}
 <script>
   (function () {
+    // Progressive disclosure: MENGAPA #1?
+    const whyBtn = document.getElementById("toggle-why-btn");
+    const whyPanel = document.getElementById("why-panel");
+    if (whyBtn && whyPanel) {
+      whyBtn.addEventListener("click", function () {
+        const isHidden = whyPanel.classList.toggle("hidden");
+        whyBtn.setAttribute("aria-expanded", String(!isHidden));
+      });
+    }
+
+    // Tabbed Switcher: Checkpoint Hari Ini vs Rekomendasi Slot
+    const tabCp = document.getElementById("tab-checkpoints");
+    const tabSlots = document.getElementById("tab-slots");
+    const panelCp = document.getElementById("panel-checkpoints");
+    const panelSlots = document.getElementById("panel-slots");
+
+    function activateTab(activeTab, inactiveTab, activePanel, inactivePanel) {
+      if (!activeTab || !inactiveTab || !activePanel || !inactivePanel) return;
+      activeTab.setAttribute("aria-selected", "true");
+      activeTab.classList.add("text-carbon", "font-bold", "border-vermilion");
+      activeTab.classList.remove("text-graphite", "border-transparent");
+
+      inactiveTab.setAttribute("aria-selected", "false");
+      inactiveTab.classList.remove("text-carbon", "font-bold", "border-vermilion");
+      inactiveTab.classList.add("text-graphite", "border-transparent");
+
+      activePanel.classList.remove("hidden");
+      inactivePanel.classList.add("hidden");
+    }
+
+    if (tabCp && tabSlots) {
+      tabCp.addEventListener("click", function () {
+        activateTab(tabCp, tabSlots, panelCp, panelSlots);
+      });
+      tabSlots.addEventListener("click", function () {
+        activateTab(tabSlots, tabCp, panelSlots, panelCp);
+      });
+    }
+
+    // 14-Day Constructivist Workload Bar Chart
     const canvas = document.getElementById("workload");
     if (!canvas || typeof Chart === "undefined") return;
+
+    const labels = JSON.parse(document.getElementById("wl-labels").textContent);
+    const data = JSON.parse(document.getElementById("wl-hours").textContent);
+    const barColors = data.map(function (h) {
+      if (h >= 4) return "#C42B14";
+      if (h >= 2) return "#F2B705";
+      return "#0F4C81";
+    });
+
     new Chart(canvas, {
       type: "bar",
       data: {
-        labels: JSON.parse(document.getElementById("wl-labels").textContent),
+        labels: labels,
         datasets: [{
           label: "Jam kerja",
-          data: JSON.parse(document.getElementById("wl-hours").textContent),
-          backgroundColor: "rgba(79, 70, 229, 0.78)",
-          borderRadius: 6
+          data: data,
+          backgroundColor: barColors,
+          borderColor: "#121316",
+          borderWidth: 2,
+          borderRadius: 0,
+          borderSkipped: false
         }]
       },
       options: {
         responsive: true,
-        plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true, title: { display: true, text: "Jam" } } }
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#121316",
+            titleColor: "#F2B705",
+            bodyColor: "#F5F1E8",
+            borderColor: "#121316",
+            borderWidth: 2,
+            cornerRadius: 0,
+            titleFont: { family: "'Space Mono', monospace", size: 11, weight: "bold" },
+            bodyFont: { family: "'Space Mono', monospace", size: 11 }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            border: { color: "#121316", width: 2 },
+            ticks: {
+              color: "#121316",
+              font: { family: "'Space Mono', monospace", size: 10, weight: "bold" }
+            }
+          },
+          y: {
+            beginAtZero: true,
+            border: { color: "#121316", width: 2 },
+            grid: { color: "rgba(18, 19, 22, 0.12)" },
+            title: {
+              display: true,
+              text: "JAM",
+              color: "#474A52",
+              font: { family: "'Space Mono', monospace", size: 10, weight: "bold" }
+            },
+            ticks: {
+              color: "#474A52",
+              font: { family: "'Space Mono', monospace", size: 10 }
+            }
+          }
+        }
       }
     });
   })();

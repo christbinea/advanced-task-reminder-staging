@@ -1,20 +1,20 @@
 {% load task_ux %}
 {% with cp_stat=task|checkpoint_progress %}
-<div id="task-progress-bar" {% if oob %}hx-swap-oob="true"{% endif %} class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-  <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+<div id="task-progress-bar" {% if oob %}hx-swap-oob="true"{% endif %} class="bg-vellum border-4 border-carbon hard-offset p-5">
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
     <div class="flex flex-wrap items-center gap-2">
-      <span class="text-sm font-bold text-slate-900">Progres Tugas</span>
-      <span class="px-2.5 py-0.5 rounded-full border text-xs font-semibold {{ task.status|status_badge_class }}">
+      <span class="font-display font-bold uppercase text-sm text-carbon tracking-wide">Progres Tugas</span>
+      <span class="px-2.5 py-0.5 border-2 border-carbon font-mono text-[11px] uppercase font-bold {% if task.status == 'DONE' %}bg-emerald-700 text-white{% elif task.status == 'IN_PROGRESS' %}bg-blueprint text-white{% elif task.status == 'ARCHIVED' %}bg-cotton text-graphite{% else %}bg-cadmium text-carbon{% endif %}">
         {{ task.get_status_display }}
       </span>
       {% if cp_stat.total > 0 %}
-        <span class="text-xs font-medium text-slate-500 tabular-nums">{{ cp_stat.done }}/{{ cp_stat.total }} langkah</span>
+        <span class="font-mono text-xs font-bold text-graphite tabular-nums uppercase">{{ cp_stat.done }}/{{ cp_stat.total }} langkah</span>
       {% endif %}
     </div>
-    <span class="text-sm font-extrabold {% if cp_stat.percent == 100 %}text-emerald-700{% else %}text-indigo-600{% endif %} tabular-nums">{{ cp_stat.percent }}%</span>
+    <span class="font-mono text-base font-bold {% if cp_stat.percent == 100 %}text-emerald-700{% else %}text-blueprint{% endif %} tabular-nums">{{ cp_stat.percent }}%</span>
   </div>
-  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden" role="progressbar" aria-valuenow="{{ cp_stat.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres penyelesaian tugas">
-    <div class="h-full rounded-full transition-all duration-300 {% if cp_stat.percent == 100 %}bg-emerald-500{% else %}bg-indigo-600{% endif %}" style="width: {{ cp_stat.percent }}%"></div>
+  <div class="w-full h-4 bg-cotton border-2 border-carbon overflow-hidden" role="progressbar" aria-valuenow="{{ cp_stat.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres penyelesaian tugas">
+    <div class="h-full transition-all duration-300 {% if cp_stat.percent == 100 %}bg-emerald-700{% else %}bg-blueprint{% endif %}" style="width: {{ cp_stat.percent }}%"></div>
   </div>
 </div>
 {% endwith %}

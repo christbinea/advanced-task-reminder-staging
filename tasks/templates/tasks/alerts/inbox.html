@@ -3,87 +3,121 @@
 
 {% block content %}
 <div class="space-y-6">
-  <div class="flex flex-wrap items-center justify-between gap-4">
-    <div>
-      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Kotak Pengingat</h1>
-      <p class="text-sm text-slate-600 mt-1">
-        Kelola pengingat checkpoint bertingkat, penundaan terukur, dan gaya coaching adaptif.
-      </p>
-    </div>
+  <!-- ARCHITECTURAL HERO STRIP -->
+  <section aria-labelledby="inbox-heading" class="bg-vellum border-4 border-carbon hard-offset grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+    <div class="lg:col-span-8 p-6 sm:p-7 border-b-4 lg:border-b-0 lg:border-r-4 border-carbon blueprint-grid flex flex-col justify-between gap-4 relative overflow-hidden">
+      <div aria-hidden="true" class="hidden sm:block absolute top-0 right-0 w-24 h-24 bg-vermilion" style="clip-path: polygon(0 0, 100% 0, 100% 100%);"></div>
 
-    <form method="post" action="{% url 'alerts:process_now' %}">
-      {% csrf_token %}
-      <button type="submit"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
-          <path d="M21 3v5h-5"></path>
-        </svg>
-        <span>Periksa Pengingat Sekarang</span>
-      </button>
-    </form>
-  </div>
+      <div class="flex flex-wrap items-center gap-2 relative z-10 pr-16">
+        <span class="font-mono text-xs uppercase font-bold text-blueprint tracking-widest">DISPATCH // KANAL PENGINGAT</span>
+        <span class="font-mono text-[11px] uppercase font-bold px-2 py-0.5 bg-carbon text-cadmium">ESKALASI L1–L3</span>
+      </div>
 
-  <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h2 class="text-sm font-bold text-slate-900">Pratinjau Gaya Coaching Adaptif</h2>
-        <p class="text-xs text-slate-500 mt-0.5">
-          Lihat contoh gaya bahasa pengingat Ramah, Tegas, atau Ringkas sesuai preferensi belajarmu.
+      <div class="relative z-10 space-y-2">
+        <h1 id="inbox-heading" class="font-display font-extrabold uppercase text-3xl sm:text-5xl text-carbon tracking-tight leading-none">
+          Kotak Pengingat
+        </h1>
+        <p class="text-sm text-graphite max-w-xl leading-relaxed">
+          Kelola pengingat checkpoint bertingkat, penundaan terukur, dan gaya coaching adaptif.
         </p>
       </div>
-
-      <div id="coaching-tone-group" class="flex flex-wrap items-center gap-2 text-xs font-semibold" role="group" aria-label="Pilih gaya coaching">
-        <span id="coaching-spinner" class="htmx-indicator items-center gap-1.5 text-xs text-indigo-600 font-medium mr-1">
-          <svg class="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-          </svg>
-          <span>Memuat...</span>
-        </span>
-        <button type="button"
-                data-tone-btn="friendly"
-                aria-pressed="false"
-                hx-get="{% url 'alerts:coaching_preview' %}?tone=friendly"
-                hx-target="#coaching-preview-box"
-                hx-swap="innerHTML"
-                hx-sync="#coaching-tone-group:replace"
-                hx-disabled-elt="this"
-                hx-indicator="#coaching-spinner"
-                class="tone-preview-btn px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-50 text-emerald-800 transition">
-          Ramah
-        </button>
-        <button type="button"
-                data-tone-btn="strict"
-                aria-pressed="false"
-                hx-get="{% url 'alerts:coaching_preview' %}?tone=strict"
-                hx-target="#coaching-preview-box"
-                hx-swap="innerHTML"
-                hx-sync="#coaching-tone-group:replace"
-                hx-disabled-elt="this"
-                hx-indicator="#coaching-spinner"
-                class="tone-preview-btn px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 disabled:opacity-50 text-rose-800 transition">
-          Tegas
-        </button>
-        <button type="button"
-                data-tone-btn="minimal"
-                aria-pressed="false"
-                hx-get="{% url 'alerts:coaching_preview' %}?tone=minimal"
-                hx-target="#coaching-preview-box"
-                hx-swap="innerHTML"
-                hx-sync="#coaching-tone-group:replace"
-                hx-disabled-elt="this"
-                hx-indicator="#coaching-spinner"
-                class="tone-preview-btn px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-50 text-slate-700 transition">
-          Ringkas
-        </button>
-      </div>
     </div>
 
-    <div id="coaching-preview-box" class="mt-3.5">
-      <p class="text-xs text-slate-600 bg-slate-50/80 border border-dashed border-slate-200 rounded-xl px-4 py-3">
-        Pilih salah satu gaya coaching di atas untuk melihat pratinjau pesan pengingat adaptif.
-      </p>
+    <div class="lg:col-span-4 p-6 bg-cotton flex flex-col justify-between gap-5">
+      <div class="grid grid-cols-3 gap-3 border-b-2 border-carbon pb-4">
+        <div class="flex flex-col">
+          <span class="font-mono text-[11px] uppercase font-bold text-vermilion">Aktif</span>
+          <span class="font-display font-extrabold text-3xl text-vermilion atr-tabular">{{ active_reminders|length }}</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-mono text-[11px] uppercase font-bold text-blueprint">Ditunda</span>
+          <span class="font-display font-extrabold text-3xl text-blueprint atr-tabular">{{ snoozed_reminders|length }}</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-mono text-[11px] uppercase font-bold text-graphite">Riwayat</span>
+          <span class="font-display font-extrabold text-3xl text-carbon atr-tabular">{{ closed_reminders|length }}</span>
+        </div>
+      </div>
+
+      <form method="post" action="{% url 'alerts:process_now' %}">
+        {% csrf_token %}
+        <button type="submit"
+                class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-vermilion hover:bg-carbon text-white font-display font-bold uppercase text-xs tracking-wider border-2 border-carbon hard-offset-sm transition-colors">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+            <path d="M21 3v5h-5"></path>
+          </svg>
+          <span>Periksa Pengingat Sekarang</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ADAPTIVE COACHING PREVIEW PANEL -->
+  <section class="bg-vellum border-4 border-carbon hard-offset">
+    <div class="px-5 py-3 bg-carbon text-cotton border-b-2 border-carbon flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-display font-bold uppercase tracking-wider text-sm">Pratinjau Gaya Coaching Adaptif</h2>
+      <span class="font-mono text-xs uppercase text-cadmium font-bold">COACHING // PREVIEW</span>
+    </div>
+
+    <div class="p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <p class="text-xs sm:text-sm text-graphite max-w-xl leading-relaxed">
+          Lihat contoh gaya bahasa pengingat Ramah, Tegas, atau Ringkas sesuai preferensi belajarmu.
+        </p>
+
+        <div id="coaching-tone-group" class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase font-bold" role="group" aria-label="Pilih gaya coaching">
+          <span id="coaching-spinner" class="htmx-indicator items-center gap-1.5 text-xs text-blueprint font-bold mr-1">
+            <svg class="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+            <span>Memuat...</span>
+          </span>
+          <button type="button"
+                  data-tone-btn="friendly"
+                  aria-pressed="false"
+                  hx-get="{% url 'alerts:coaching_preview' %}?tone=friendly"
+                  hx-target="#coaching-preview-box"
+                  hx-swap="innerHTML"
+                  hx-sync="#coaching-tone-group:replace"
+                  hx-disabled-elt="this"
+                  hx-indicator="#coaching-spinner"
+                  class="tone-preview-btn px-3.5 py-2 border-2 border-carbon bg-cotton hover:bg-emerald-100 disabled:opacity-50 text-carbon transition-colors">
+            Ramah
+          </button>
+          <button type="button"
+                  data-tone-btn="strict"
+                  aria-pressed="false"
+                  hx-get="{% url 'alerts:coaching_preview' %}?tone=strict"
+                  hx-target="#coaching-preview-box"
+                  hx-swap="innerHTML"
+                  hx-sync="#coaching-tone-group:replace"
+                  hx-disabled-elt="this"
+                  hx-indicator="#coaching-spinner"
+                  class="tone-preview-btn px-3.5 py-2 border-2 border-carbon bg-cotton hover:bg-vermilion hover:text-white disabled:opacity-50 text-vermilion transition-colors">
+            Tegas
+          </button>
+          <button type="button"
+                  data-tone-btn="minimal"
+                  aria-pressed="false"
+                  hx-get="{% url 'alerts:coaching_preview' %}?tone=minimal"
+                  hx-target="#coaching-preview-box"
+                  hx-swap="innerHTML"
+                  hx-sync="#coaching-tone-group:replace"
+                  hx-disabled-elt="this"
+                  hx-indicator="#coaching-spinner"
+                  class="tone-preview-btn px-3.5 py-2 border-2 border-carbon bg-cotton hover:bg-cadmium disabled:opacity-50 text-carbon transition-colors">
+            Ringkas
+          </button>
+        </div>
+      </div>
+
+      <div id="coaching-preview-box" class="mt-4">
+        <p class="font-mono text-xs text-graphite bg-cotton border-2 border-dashed border-carbon px-4 py-3">
+          Pilih salah satu gaya coaching di atas untuk melihat pratinjau pesan pengingat adaptif.
+        </p>
+      </div>
     </div>
   </section>
 
@@ -97,12 +131,12 @@
     const group = document.getElementById('coaching-tone-group');
     if (!group) return;
     const btns = [...group.querySelectorAll('.tone-preview-btn')];
-    const activeRings = {
-      friendly: ['ring-2', 'ring-emerald-400', 'border-emerald-500', 'shadow-sm'],
-      strict: ['ring-2', 'ring-rose-400', 'border-rose-500', 'shadow-sm'],
-      minimal: ['ring-2', 'ring-slate-400', 'border-slate-500', 'shadow-sm'],
+    const activeStyles = {
+      friendly: ['bg-emerald-700', 'text-white', 'hard-offset-sm'],
+      strict: ['bg-vermilion', 'text-white', 'hard-offset-sm'],
+      minimal: ['bg-carbon', 'text-cadmium', 'hard-offset-sm'],
     };
-    const allRingClasses = [...new Set(Object.values(activeRings).flat())];
+    const allActiveClasses = [...new Set(Object.values(activeStyles).flat())];
 
     btns.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -110,9 +144,19 @@
         btns.forEach((b) => {
           const on = b === btn;
           b.setAttribute('aria-pressed', String(on));
-          b.classList.remove(...allRingClasses);
-          if (on && activeRings[chosen]) {
-            b.classList.add(...activeRings[chosen]);
+          b.classList.remove(...allActiveClasses);
+          if (on) {
+            b.classList.remove('bg-cotton', 'text-carbon', 'text-vermilion');
+            if (activeStyles[chosen]) {
+              b.classList.add(...activeStyles[chosen]);
+            }
+          } else {
+            b.classList.add('bg-cotton');
+            if (b.dataset.toneBtn === 'strict') {
+              b.classList.add('text-vermilion');
+            } else {
+              b.classList.add('text-carbon');
+            }
           }
         });
       });

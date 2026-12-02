@@ -15,11 +15,11 @@ DATETIME_INPUT_FORMATS = [
 ]
 
 INPUT_CLASS = (
-    "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm "
-    "text-slate-900 focus:border-indigo-500 focus:outline-none "
-    "focus:ring-2 focus:ring-indigo-500/20"
+    "w-full rounded-none border-2 border-carbon bg-cotton px-3 py-2 text-sm "
+    "text-carbon placeholder:text-graphite focus:border-vermilion focus:outline-none "
+    "focus:ring-2 focus:ring-vermilion/20"
 )
-CHECKBOX_CLASS = "h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+CHECKBOX_CLASS = "h-4 w-4 rounded-none border-2 border-carbon text-vermilion accent-vermilion focus:ring-vermilion"
 
 
 class TaskForm(forms.ModelForm):

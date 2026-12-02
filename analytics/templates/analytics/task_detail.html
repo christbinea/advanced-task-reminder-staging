@@ -2,90 +2,195 @@
 {% block title %}{{ task.title }} — Analitik ATR{% endblock %}
 
 {% block content %}
-<div class="space-y-6">
+<div class="flex flex-col gap-6">
+
+  <!-- TOP ACTION BAR -->
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <a href="{% url 'analytics:dashboard' %}" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-indigo-600 transition">
-      <span aria-hidden="true">&larr;</span>
+    <a href="{% url 'analytics:dashboard' %}"
+       class="inline-flex items-center gap-2 px-3.5 py-2 bg-vellum border-2 border-carbon hard-offset-sm font-mono text-xs uppercase font-bold text-carbon hover:bg-cadmium transition-colors">
+      <span aria-hidden="true">←</span>
       <span>Kembali ke Dashboard</span>
     </a>
-    <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-      <a href="{% url 'tasks:task_detail' task.pk %}" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a href="{% url 'tasks:task_detail' task.pk %}"
+         class="px-4 py-2 bg-vellum border-2 border-carbon hard-offset-sm font-mono text-xs uppercase font-bold text-carbon hover:bg-carbon hover:text-cotton transition-colors">
         Kelola Checkpoint &amp; Detail
       </a>
       {% if task.status != 'ARCHIVED' %}
-        <a href="{% url 'tasks:focus_mode' task.pk %}" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
-          Mulai Mode Fokus
+        <a href="{% url 'tasks:focus_mode' task.pk %}"
+           class="inline-flex items-center gap-2 px-5 py-2 bg-vermilion text-white border-2 border-carbon hard-offset-sm font-display font-bold uppercase text-xs hover:bg-carbon transition-colors">
+          <span>Mulai Mode Fokus</span>
+          <span aria-hidden="true">→</span>
         </a>
       {% endif %}
     </div>
   </div>
 
-  <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-      <div class="space-y-1.5">
-        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">{{ icon }} {{ task.title }}</h1>
-        <p class="text-sm text-slate-600">
-          {% if task.course %}{{ task.course.name }} · {% endif %}{{ task.get_category_display }} · bobot {{ task.weight }}% · deadline {{ task.deadline|date:"d M Y H:i" }}
+  <!-- CONSTRUCTIVIST TASK DOSSIER HERO -->
+  <section class="bg-vellum border-4 border-carbon poster-shadow p-6 sm:p-8 flex flex-col gap-6 relative overflow-hidden rounded-none">
+    <!-- Geometric Vermilion Wedge -->
+    <div aria-hidden="true" class="hidden sm:block absolute top-0 right-0 w-32 h-32 bg-vermilion pointer-events-none" style="clip-path: polygon(0 0, 100% 0, 100% 100%);"></div>
+
+    <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6 relative z-10 pr-0 sm:pr-20">
+      <div class="flex flex-col gap-3 min-w-0">
+        <div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider">
+          <span class="px-2.5 py-1 bg-carbon text-cadmium font-bold">TASK DOSSIER // ANALITIK</span>
+          {% if task.course %}
+            <span class="px-2.5 py-1 bg-blueprint text-white font-bold">
+              {% if task.course.code %}{{ task.course.code }} · {% endif %}{{ task.course.name }}
+            </span>
+          {% endif %}
+          <span class="px-2.5 py-1 bg-cotton border-2 border-carbon text-carbon font-bold">
+            {{ task.get_category_display }}
+          </span>
+          <span class="px-2.5 py-1 bg-cadmium text-carbon font-bold tabular-nums">
+            {{ task.weight|floatformat:"-1" }}% BRP
+          </span>
+        </div>
+
+        <h1 class="font-display font-extrabold uppercase text-3xl sm:text-4xl text-carbon tracking-tight leading-tight">
+          {{ task.title }}
+        </h1>
+
+        <p class="font-mono text-xs uppercase text-graphite font-bold tabular-nums">
+          TENGGAT: <span class="{% if task.is_overdue %}text-vermilion{% else %}text-carbon{% endif %}">{{ task.deadline|date:"d M Y · H:i" }}</span>
+          · STATUS: <span class="text-carbon">{{ task.get_status_display }}</span>
         </p>
       </div>
-      <div class="flex items-center gap-3 text-right">
-        <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200">
-          <p class="text-[11px] font-semibold uppercase text-slate-600">Estimasi</p>
-          <p class="text-lg font-extrabold text-slate-900 tabular-nums">{{ hours }} jam</p>
+
+      <!-- Stamp Metric Boxes -->
+      <div class="flex items-stretch gap-3 shrink-0">
+        <div class="px-4 py-3 bg-blueprint text-white border-2 border-carbon hard-offset-sm flex flex-col justify-between min-w-[7rem]">
+          <span class="font-mono text-[10px] uppercase tracking-wider text-white/85 font-bold">ESTIMASI</span>
+          <span class="font-display font-extrabold text-2xl tabular-nums mt-1">{{ hours }} jam</span>
         </div>
-        <div class="px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200">
-          <p class="text-[11px] font-semibold uppercase text-indigo-700">Skor Prioritas</p>
-          <p class="text-lg font-extrabold text-indigo-900 tabular-nums">{{ score }}</p>
+
+        <div class="px-4 py-3 border-2 border-carbon hard-offset-sm flex flex-col justify-between min-w-[7rem] {% if priority_code == 'high' %}bg-vermilion text-white{% elif priority_code == 'medium' %}bg-cadmium text-carbon{% else %}bg-carbon text-cotton{% endif %}">
+          <span class="font-mono text-[10px] uppercase tracking-wider font-bold opacity-90">SKOR PRIORITAS</span>
+          <span class="font-display font-extrabold text-2xl tabular-nums mt-1">{{ score }}</span>
         </div>
       </div>
     </div>
 
-    <div class="rounded-xl bg-slate-50 border border-slate-100 p-3.5 text-sm text-slate-700">
-      <span class="font-semibold text-slate-900">Alasan:</span> {{ reasons|join:", " }}
+    <!-- Priority Score Breakdown Panel -->
+    <div class="bg-cotton border-2 border-carbon border-l-8 border-l-vermilion p-4 relative z-10">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span class="font-mono text-xs uppercase font-bold text-vermilion tracking-wider">
+          ALASAN &amp; BREAKDOWN SKOR PRIORITAS
+        </span>
+        <span class="font-mono text-[11px] uppercase text-graphite tabular-nums">
+          BOBOT {{ task.weight|floatformat:"-1" }}% · EST {{ hours }}H
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        {% for reason in reasons %}
+          <span class="px-2.5 py-1 bg-vellum border-2 border-carbon font-mono text-xs font-bold text-carbon">
+            {{ reason }}
+          </span>
+        {% endfor %}
+      </div>
     </div>
   </section>
 
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-3">
-      <h2 class="text-base font-bold text-slate-900">Rekomendasi waktu pengerjaan</h2>
-      <ul class="space-y-2 text-sm">
+  <!-- 2-COLUMN DOSSIER GRID: RECOMMENDED SLOTS + PROGRESS & CHECKPOINTS -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+
+    <!-- Recommended Study Sessions -->
+    <section class="bg-vellum border-4 border-carbon poster-shadow flex flex-col rounded-none">
+      <div class="px-5 py-3.5 bg-carbon text-cotton flex items-center justify-between gap-2">
+        <h2 class="font-display font-bold uppercase tracking-wider text-sm">Rekomendasi waktu pengerjaan</h2>
+        <span class="font-mono text-xs uppercase text-cadmium font-bold tabular-nums">
+          {{ plan.sessions|length }} SESI
+        </span>
+      </div>
+
+      <ul class="divide-y-2 divide-carbon">
         {% for s in plan.sessions %}
-          <li class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-100 font-medium tabular-nums">
-            <span class="text-slate-700">{{ s.start|date:"D, d M" }}</span>
-            <span class="font-bold text-indigo-700">{{ s.start|date:"H:i" }} – {{ s.end|date:"H:i" }}</span>
+          <li class="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-cotton/50 transition-colors">
+            <span class="font-mono text-xs uppercase font-bold text-carbon tabular-nums">
+              {{ s.start|date:"D, d M" }}
+            </span>
+            <span class="px-3 py-1 bg-blueprint text-white border-2 border-carbon font-mono text-xs font-bold tabular-nums">
+              {{ s.start|date:"H:i" }} – {{ s.end|date:"H:i" }}
+            </span>
           </li>
         {% empty %}
-          <li class="text-xs text-slate-600 py-3">Tidak ada slot kosong sebelum deadline.</li>
+          <li class="p-6 text-center font-mono text-xs uppercase text-graphite">
+            Tidak ada slot kosong sebelum deadline.
+          </li>
         {% endfor %}
       </ul>
+
       {% if plan.unscheduled_hours %}
-        <div role="alert" class="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 font-medium">
-          ⚠️ {{ plan.unscheduled_hours }} jam belum punya slot sebelum deadline.
+        <div role="alert" class="p-4 bg-cadmium border-t-2 border-carbon text-carbon font-mono text-xs font-bold leading-relaxed">
+          <div aria-hidden="true" class="h-2 constructivist-stripes bg-vermilion border-y border-carbon -mx-4 -mt-4 mb-3"></div>
+          ⚠ {{ plan.unscheduled_hours }} jam belum punya slot sebelum deadline.
         </div>
       {% endif %}
     </section>
 
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-slate-900">Progres ({{ progress }}%)</h2>
-        <a href="{% url 'tasks:task_detail' task.pk %}" class="text-xs font-semibold text-indigo-600 hover:underline">Edit Checkpoint &rarr;</a>
+    <!-- Progress & Checkpoints -->
+    <section class="bg-vellum border-4 border-carbon poster-shadow flex flex-col rounded-none">
+      <div class="px-5 py-3.5 bg-carbon text-cotton flex items-center justify-between gap-2">
+        <h2 class="font-display font-bold uppercase tracking-wider text-sm">
+          Progres ({{ progress }}%)
+        </h2>
+        <a href="{% url 'tasks:task_detail' task.pk %}" class="font-mono text-xs uppercase font-bold text-cadmium hover:underline">
+          Edit Checkpoint →
+        </a>
       </div>
-      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden" role="progressbar" aria-label="Progres checkpoint" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100">
-        <div class="h-full rounded-full bg-emerald-600 transition-all duration-300" style="width: {{ progress }}%"></div>
+
+      <div class="p-5 bg-cotton border-b-2 border-carbon flex flex-col gap-2">
+        <div class="w-full h-5 bg-vellum border-2 border-carbon overflow-hidden"
+             role="progressbar"
+             aria-label="Progres checkpoint"
+             aria-valuenow="{{ progress }}"
+             aria-valuemin="0"
+             aria-valuemax="100">
+          <div class="h-full transition-all duration-300 {% if progress == 100 %}bg-emerald-700{% else %}bg-blueprint{% endif %}"
+               style="width: {{ progress }}%"></div>
+        </div>
+        <div class="flex items-center justify-between font-mono text-[11px] uppercase font-bold text-graphite tabular-nums">
+          <span>{{ done_count }} / {{ total_count }} CHECKPOINT SELESAI</span>
+          <span class="text-carbon">{{ progress }}%</span>
+        </div>
       </div>
-      <ul class="space-y-2 text-sm">
+
+      <ul class="divide-y-2 divide-carbon">
         {% for c in checkpoints %}
-          <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
-            <span class="{% if c.done %}line-through text-slate-500{% else %}text-slate-800 font-medium{% endif %}">
-              {% if c.done %}✅{% else %}⬜{% endif %} {{ c.title }}
-            </span>
-            <small class="text-xs text-slate-600 shrink-0 tabular-nums">{{ c.due_date|date:"d M" }}</small>
+          <li class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-cotton/50 transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-6 h-6 border-2 border-carbon flex items-center justify-center font-mono text-xs font-bold shrink-0 {% if c.done %}bg-carbon text-cadmium{% else %}bg-vellum text-graphite{% endif %}"
+                    aria-hidden="true">
+                {% if c.done %}✓{% else %}—{% endif %}
+              </span>
+              <span class="text-sm truncate {% if c.done %}line-through text-graphite{% else %}text-carbon font-semibold{% endif %}">
+                {{ c.title }}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+              <small class="font-mono text-xs uppercase text-graphite tabular-nums">{{ c.due_date|date:"d M" }}</small>
+              {% if not c.done and task.status != 'ARCHIVED' %}
+                <a href="{% url 'tasks:focus_mode' task.pk %}?checkpoint={{ c.pk }}"
+                   class="px-2.5 py-1 bg-vermilion text-white border-2 border-carbon font-mono text-[11px] uppercase font-bold hover:bg-carbon transition-colors">
+                  Fokus
+                </a>
+              {% endif %}
+            </div>
           </li>
         {% empty %}
-          <li class="text-xs text-slate-600 py-3">Belum ada checkpoint.</li>
+          <li class="p-6 text-center">
+            <p class="font-mono text-xs uppercase text-graphite font-bold">Belum ada checkpoint.</p>
+            <a href="{% url 'tasks:task_detail' task.pk %}" class="inline-block mt-2 font-mono text-xs uppercase font-bold text-blueprint hover:underline">
+              + Tambah Checkpoint di Detail Tugas →
+            </a>
+          </li>
         {% endfor %}
       </ul>
     </section>
+
   </div>
 </div>
 {% endblock %}

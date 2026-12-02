@@ -5,14 +5,14 @@
   const pollUrl = box?.dataset.pollUrl || '/alerts/poll/';
   const SEEN_KEY = 'atr_seen_notifications';
   const TONES = {
-    3: 'bg-rose-50 border-rose-300 text-rose-900',
-    2: 'bg-amber-50 border-amber-300 text-amber-900',
-    1: 'bg-indigo-50 border-indigo-200 text-slate-900',
+    3: 'bg-vellum border-carbon border-l-8 border-l-vermilion text-carbon',
+    2: 'bg-vellum border-carbon border-l-8 border-l-cadmium text-carbon',
+    1: 'bg-vellum border-carbon border-l-8 border-l-blueprint text-carbon',
   };
   const BADGES = {
-    3: 'bg-rose-600 text-white',
-    2: 'bg-amber-700 text-white',
-    1: 'bg-indigo-600 text-white',
+    3: 'bg-vermilion text-white',
+    2: 'bg-cadmium text-carbon',
+    1: 'bg-blueprint text-white',
   };
 
   const getInitialAlertCount = () => {
@@ -198,7 +198,7 @@
     const b = Object.assign(document.createElement('button'), {
       type: 'button',
       textContent: text,
-      className: extraClass || 'px-2 py-1 rounded-lg bg-white/90 hover:bg-white border border-slate-300 text-xs font-medium text-slate-700 disabled:opacity-50',
+      className: extraClass || 'px-2 py-1 bg-cotton hover:bg-cadmium border-2 border-carbon font-mono text-[11px] uppercase font-bold text-carbon disabled:opacity-50',
     });
     b.addEventListener('click', fn);
     return b;
@@ -207,7 +207,7 @@
   const renderToast = (item, signature) => {
     const level = item.escalation_level || 1;
     const card = Object.assign(document.createElement('div'), {
-      className: `atr-toast-enter rounded-xl border shadow-lg p-3 text-xs space-y-1.5 ${TONES[level] || TONES[1]}`,
+      className: `atr-toast-enter border-2 hard-offset-sm p-3 text-xs space-y-1.5 ${TONES[level] || TONES[1]}`,
     });
     card.dataset.reminderId = String(item.id);
     card.dataset.signature = signature;
@@ -216,7 +216,7 @@
       className: 'flex items-center justify-between gap-2',
     });
     const badge = Object.assign(document.createElement('span'), {
-      className: `inline-block px-1.5 py-0.5 rounded font-bold text-[10px] uppercase ${BADGES[level] || BADGES[1]}`,
+      className: `inline-block px-1.5 py-0.5 font-mono font-bold text-[10px] uppercase ${BADGES[level] || BADGES[1]}`,
       textContent: `L${level}`,
     });
     header.appendChild(badge);
@@ -224,13 +224,13 @@
       const openLink = Object.assign(document.createElement('a'), {
         href: item.task_url,
         textContent: 'Buka →',
-        className: 'text-indigo-700 hover:underline font-semibold shrink-0',
+        className: 'font-mono uppercase text-[11px] text-blueprint hover:text-vermilion font-bold shrink-0',
       });
       header.appendChild(openLink);
     }
 
     const title = Object.assign(document.createElement('p'), {
-      className: 'font-semibold',
+      className: 'font-bold text-carbon',
       textContent: item.title || item.task_title || 'Pengingat Tugas',
     });
 
@@ -238,19 +238,22 @@
 
     if (item.task_title && item.task_title !== item.title) {
       const subtitle = Object.assign(document.createElement('p'), {
-        className: 'text-[11px] opacity-80 font-medium',
+        className: 'font-mono text-[11px] text-graphite font-bold uppercase',
         textContent: item.task_title,
       });
       card.appendChild(subtitle);
     }
 
     if (item.message) {
-      const msg = Object.assign(document.createElement('p'), { textContent: item.message });
+      const msg = Object.assign(document.createElement('p'), {
+        className: 'text-graphite',
+        textContent: item.message,
+      });
       card.appendChild(msg);
     }
 
     const row = Object.assign(document.createElement('div'), {
-      className: 'flex flex-wrap items-center gap-1.5 pt-1',
+      className: 'flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-carbon/20',
     });
     const snooze = item.snooze_url || `/alerts/${item.id}/snooze/`;
     const dismiss = item.dismiss_url || `/alerts/${item.id}/dismiss/`;
@@ -259,7 +262,7 @@
     if ((item.snooze_count || 0) >= 3) {
       const limitPill = Object.assign(document.createElement('span'), {
         textContent: 'Batas tunda 3/3',
-        className: 'inline-flex items-center px-2 py-1 rounded-lg bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-semibold',
+        className: 'inline-flex items-center px-2 py-1 bg-vermilion text-white font-mono text-[10px] uppercase font-bold',
       });
       row.append(limitPill);
     } else {
@@ -273,7 +276,7 @@
       mkBtn(
         'Selesai',
         () => act(done, '', card, 'Ditandai selesai!', 'success'),
-        'px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white border border-emerald-700 text-xs font-semibold disabled:opacity-50',
+        'px-2 py-1 bg-carbon hover:bg-vermilion text-cotton border-2 border-carbon font-mono text-[11px] uppercase font-bold disabled:opacity-50',
       ),
       mkBtn('Tutup', () => act(dismiss, '', card, 'Pengingat ditutup', 'info')),
     );

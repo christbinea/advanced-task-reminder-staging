@@ -1,21 +1,21 @@
 {% load task_ux %}
 {% phase_choices as checkpoint_phases %}
-<div id="ai-preview-panel" class="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 sm:p-5 space-y-3.5">
-  <div class="flex flex-wrap items-center justify-between gap-2">
+<div id="ai-preview-panel" class="border-4 border-carbon hard-offset-sm bg-cotton">
+  <div class="px-4 py-2.5 bg-blueprint text-white flex flex-wrap items-center justify-between gap-2 border-b-2 border-carbon">
     <div class="flex flex-wrap items-center gap-2">
-      <h3 class="text-sm font-bold text-slate-900">Saran Sub-tugas</h3>
+      <h3 class="font-display font-bold uppercase text-xs tracking-wider">Saran Sub-tugas</h3>
       {% if source == "ai" %}
-        <span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-semibold">Saran AI</span>
+        <span class="px-2 py-0.5 bg-cadmium text-carbon border border-carbon font-mono text-[10px] uppercase font-bold">Saran AI</span>
       {% else %}
-        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-semibold">
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-vellum text-carbon border border-carbon font-mono text-[10px] uppercase font-bold">
           <span>Template Cerdas</span>
-          <span class="text-amber-800 font-medium">· Luring</span>
+          <span class="text-graphite">· Luring</span>
         </span>
       {% endif %}
     </div>
     <button type="button"
             onclick="document.getElementById('ai-checkpoint-preview-box').innerHTML = ''"
-            class="px-2 py-1 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-700 hover:bg-white/70 transition">
+            class="px-2 py-0.5 border border-white/50 font-mono text-[11px] uppercase font-bold text-white hover:bg-carbon hover:text-cadmium transition-colors">
       Tutup
     </button>
   </div>
@@ -26,46 +26,46 @@
         hx-swap="outerHTML"
         hx-disabled-elt="find button[type='submit']"
         hx-on::after-request="if(event.detail.successful) document.getElementById('ai-checkpoint-preview-box').innerHTML = ''"
-        class="space-y-2.5">
+        class="p-4 space-y-2.5">
     {% csrf_token %}
     <input type="hidden" name="source" value="{{ source|default:'template' }}">
 
     {% if suggestions %}
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs pb-1">
         <button type="button"
                 id="ai-toggle-all-btn"
-                class="px-2.5 py-1 rounded-lg border border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50 font-semibold transition">
+                class="px-2.5 py-1 border-2 border-carbon bg-vellum text-carbon hover:bg-cadmium font-mono text-[11px] uppercase font-bold transition-colors">
           Batal Pilih Semua
         </button>
-        <span id="ai-selection-summary" class="font-medium text-slate-600 tabular-nums">
+        <span id="ai-selection-summary" class="font-mono text-xs font-bold text-blueprint tabular-nums uppercase">
           {{ suggestions|length }}/{{ suggestions|length }} dipilih
         </span>
       </div>
     {% endif %}
 
     {% for item in suggestions %}
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-white p-2.5 rounded-xl border border-indigo-100 shadow-sm" data-ai-row>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-vellum p-2.5 border-2 border-carbon" data-ai-row>
         <input type="checkbox"
                name="selected"
                value="{{ forloop.counter0 }}"
                checked
                data-ai-checkbox
                aria-label="Pilih saran {{ item.title }}"
-               class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0">
+               class="h-4 w-4 rounded-none border-2 border-carbon text-vermilion accent-vermilion focus:ring-vermilion cursor-pointer shrink-0">
         <input type="text"
                name="title_{{ forloop.counter0 }}"
                value="{{ item.title }}"
                data-ai-title
                aria-label="Judul saran sub-tugas"
-               class="flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+               class="flex-1 rounded-none border-2 border-carbon bg-cotton px-2.5 py-1.5 text-sm text-carbon focus:border-vermilion focus:outline-none focus:ring-2 focus:ring-vermilion/20">
         <select name="phase_{{ forloop.counter0 }}"
                 aria-label="Tahap sub-tugas"
-                class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs bg-white text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                class="rounded-none border-2 border-carbon px-2.5 py-1.5 text-xs bg-cotton text-carbon focus:border-vermilion focus:outline-none focus:ring-2 focus:ring-vermilion/20">
           {% for val, label in checkpoint_phases %}
             <option value="{{ val }}" {% if item.phase == val %}selected{% elif not item.phase and val == 'CUSTOM' %}selected{% endif %}>{{ label }}</option>
           {% endfor %}
         </select>
-        <div class="flex items-center gap-1 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0">
           <input type="number"
                  name="estimated_minutes_{{ forloop.counter0 }}"
                  value="{{ item.estimated_minutes|default:30 }}"
@@ -73,26 +73,26 @@
                  max="600"
                  data-ai-minutes
                  aria-label="Estimasi menit"
-                 class="w-16 rounded-lg border border-slate-200 px-2 py-1.5 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
-          <span class="text-xs text-slate-500">mnt</span>
+                 class="w-16 rounded-none border-2 border-carbon bg-cotton px-2 py-1.5 font-mono text-xs text-carbon focus:border-vermilion focus:outline-none focus:ring-2 focus:ring-vermilion/20">
+          <span class="font-mono text-[11px] uppercase text-graphite font-bold">mnt</span>
         </div>
       </div>
     {% empty %}
-      <p class="text-xs text-slate-600 bg-white rounded-xl border border-slate-200 p-3">
+      <p class="font-mono text-xs text-graphite bg-vellum border-2 border-carbon p-3">
         Belum ada saran yang dihasilkan. Coba tambahkan sedikit konteks tugas lalu ulangi.
       </p>
     {% endfor %}
 
     {% if suggestions %}
-      <div class="flex items-center justify-end gap-2 pt-2">
+      <div class="flex items-center justify-end gap-2 pt-2 font-mono text-xs uppercase font-bold">
         <button type="button"
                 onclick="document.getElementById('ai-checkpoint-preview-box').innerHTML = ''"
-                class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
+                class="px-3.5 py-1.5 border-2 border-carbon bg-vellum text-carbon hover:bg-cadmium transition-colors">
           Batal
         </button>
         <button type="submit"
                 id="ai-apply-btn"
-                class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold transition">
+                class="px-4 py-1.5 border-2 border-carbon bg-vermilion hover:bg-carbon disabled:opacity-50 disabled:cursor-not-allowed text-white transition-colors">
           Terapkan Checkpoint
         </button>
       </div>
