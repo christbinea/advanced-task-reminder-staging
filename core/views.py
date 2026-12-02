@@ -1,14 +1,18 @@
-from django.conf import settings
+import os
+
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from googleapiclient.errors import HttpError
 
 from core.services.gcal_sync import (
     build_google_oauth_flow,
+    connect_demo_gcal,
     get_user_preference,
+    is_gcal_oauth_configured,
     sync_two_way_gcal,
 )
 
@@ -84,31 +88,57 @@ def register_view(request):
     return render(request, "registration/register.html", {"form": form})
 
 
+def _resolve_gcal_redirect_uri(request) -> str:
+    """Memakai GOOGLE_REDIRECT_URI jika diatur eksplisit di .env, selain itu mengikuti host request."""
+    explicit_env = os.environ.get("GOOGLE_REDIRECT_URI", "").strip()
+    if explicit_env:
+        return explicit_env
+    return request.build_absolute_uri(reverse("core:gcal_callback"))
+
+
 @login_required
 def gcal_connect(request):
-    if not settings.GOOGLE_CLIENT_ID or not settings.GOOGLE_CLIENT_SECRET:
-        messages.error(
-            request,
-            "GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET belum diatur di file .env.",
-        )
+    force_demo = request.GET.get("mode") == "demo"
+    if force_demo or not is_gcal_oauth_configured():
+        connect_demo_gcal(request.user)
+        if not is_gcal_oauth_configured():
+            messages.success(
+                request,
+                "Google Calendar terhubung dalam Mode Demo (GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET belum diisi di .env). "
+                "Klik 'Sync GCal Sekarang' untuk simulasi dua arah, atau atur OAuth asli lewat panduan di bawah.",
+            )
+        else:
+            messages.success(
+                request,
+                "Google Calendar terhubung dalam Mode Demo. Klik 'Sync GCal Sekarang' untuk mencoba simulasi sinkronisasi.",
+            )
         return redirect("brp:dashboard")
 
-    flow = build_google_oauth_flow()
+    redirect_uri = _resolve_gcal_redirect_uri(request)
+    flow = build_google_oauth_flow(redirect_uri=redirect_uri)
     auth_url, state = flow.authorization_url(
         access_type="offline",
         include_granted_scopes="true",
         prompt="consent",
     )
     request.session["gcal_oauth_state"] = state
+    request.session["gcal_oauth_redirect_uri"] = redirect_uri
+    code_verifier = getattr(flow, "code_verifier", None)
+    if code_verifier:
+        request.session["gcal_oauth_code_verifier"] = code_verifier
     return redirect(auth_url)
 
 
 @login_required
 def gcal_callback(request):
-    saved_state = request.session.get("gcal_oauth_state")
+    if request.GET.get("error"):
+        messages.error(request, "Otorisasi Google Calendar dibatalkan oleh pengguna.")
+        return redirect("brp:dashboard")
+
+    saved_state = request.session.pop("gcal_oauth_state", None)
     incoming_state = request.GET.get("state")
     if not saved_state or saved_state != incoming_state:
-        messages.error(request, "State OAuth Google Calendar tidak valid.")
+        messages.error(request, "State OAuth Google Calendar tidak valid. Silakan coba hubungkan ulang.")
         return redirect("brp:dashboard")
 
     code = request.GET.get("code")
@@ -116,11 +146,24 @@ def gcal_callback(request):
         messages.error(request, "Otorisasi Google Calendar dibatalkan.")
         return redirect("brp:dashboard")
 
-    flow = build_google_oauth_flow(state=saved_state)
-    flow.fetch_token(code=code)
+    redirect_uri = request.session.pop("gcal_oauth_redirect_uri", None) or _resolve_gcal_redirect_uri(request)
+    code_verifier = request.session.pop("gcal_oauth_code_verifier", None)
+
+    try:
+        flow = build_google_oauth_flow(
+            state=saved_state,
+            redirect_uri=redirect_uri,
+            code_verifier=code_verifier,
+        )
+        flow.fetch_token(code=code)
+    except Exception as exc:
+        messages.error(request, f"Gagal menyelesaikan otorisasi Google Calendar: {exc}")
+        return redirect("brp:dashboard")
+
     pref = get_user_preference(request.user)
     pref.gcal_credentials_json = flow.credentials.to_json()
-    pref.save(update_fields=["gcal_credentials_json"])
+    pref.gcal_sync_token = ""
+    pref.save(update_fields=["gcal_credentials_json", "gcal_sync_token"])
 
     messages.success(request, "Google Calendar berhasil terhubung!")
     return redirect("brp:dashboard")
@@ -131,9 +174,11 @@ def gcal_sync_now(request):
     if request.method == "POST":
         try:
             res = sync_two_way_gcal(request.user)
+            mode_label = " [Mode Demo]" if res.get("mode") == "demo" else ""
             messages.success(
                 request,
-                f"Sinkronisasi Google Calendar selesai ({res['pushed']} tugas dikirim, {res['pulled']} event ditarik).",
+                f"Sinkronisasi Google Calendar{mode_label} selesai "
+                f"({res['pushed']} tugas dikirim, {res['pulled']} event ditarik & dipetakan ke BRP).",
             )
         except (ValueError, HttpError) as exc:
             messages.error(request, f"Gagal sinkronisasi Google Calendar: {exc}")

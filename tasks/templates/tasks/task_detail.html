@@ -126,10 +126,22 @@
           <p class="text-xs font-medium text-slate-500 mb-1">Bobot BRP</p>
           {% if task.weight_percentage > 0 %}
             <p class="font-bold text-slate-900">{{ task.weight_percentage|format_weight }}</p>
-            <p class="text-[11px] text-slate-500">dari nilai akhir</p>
+            <p class="text-[11px] text-slate-500">
+              {% if task.component %}
+                {{ task.component.name }}
+              {% else %}
+                dari nilai akhir
+              {% endif %}
+            </p>
           {% else %}
             <p class="font-semibold text-slate-600">{{ task.weight_percentage|format_weight }}</p>
-            <p class="text-[11px] text-slate-500">Bobot belum diisi</p>
+            <p class="text-[11px] text-slate-500">
+              {% if task.component %}
+                {{ task.component.name }}
+              {% else %}
+                Bobot belum diisi
+              {% endif %}
+            </p>
           {% endif %}
         </div>
         <div>

@@ -34,6 +34,127 @@
         </div>
     </div>
 
+    {% if brp_preview %}
+    <!-- Panel Pratinjau & Konfirmasi Auto-Extract BRP -->
+    <section id="brp-preview-panel"
+             data-existing-weight="{{ brp_preview.existing_total_weight }}"
+             data-max-weight="{{ max_total_weight }}"
+             class="bg-white p-6 rounded-2xl shadow-md border-2 border-indigo-300 ring-4 ring-indigo-50 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-indigo-100 pb-3">
+            <div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-700">
+                    ✨ Pratinjau Hasil Auto-Extract BRP
+                </span>
+                <h2 class="text-lg font-extrabold text-slate-900 mt-1">
+                    {{ brp_preview.course.code }} — {{ brp_preview.course.name }}
+                </h2>
+                <p class="text-xs text-slate-600 mt-0.5">
+                    Sumber: <span class="font-semibold text-slate-800">{{ brp_preview.source_name }}</span>.
+                    Periksa, sunting, atau hapus baris yang tidak diperlukan sebelum menyimpan ke BRP.
+                </p>
+            </div>
+            <div id="preview-total-badge" class="px-3 py-1.5 rounded-xl text-xs font-bold border tabular-nums">
+                Total Terpilih: {{ brp_preview.total_weight|floatformat:1 }}%
+            </div>
+        </div>
+
+        <form action="{% url 'brp:confirm_parse' brp_preview.course.id %}" method="POST" id="brp-preview-form" class="space-y-4">
+            {% csrf_token %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
+                        <tr>
+                            <th class="px-3 py-2 w-10 text-center">Pilih</th>
+                            <th class="px-3 py-2">Nama Komponen</th>
+                            <th class="px-3 py-2">Kategori</th>
+                            <th class="px-3 py-2 w-28">Bobot (%)</th>
+                            <th class="px-3 py-2 w-24">Jumlah Item</th>
+                            <th class="px-3 py-2 w-28">Bobot / Item</th>
+                            <th class="px-3 py-2 w-16 text-right">Hapus</th>
+                        </tr>
+                    </thead>
+                    <tbody id="preview-rows-body" class="divide-y divide-slate-100">
+                        {% for item in brp_preview.items %}
+                        <tr class="preview-row hover:bg-slate-50/70" data-row-idx="{{ forloop.counter0 }}">
+                            <td class="px-3 py-2 text-center">
+                                <input type="hidden" name="row_index" value="{{ forloop.counter0 }}">
+                                <input type="checkbox" name="selected" value="{{ forloop.counter0 }}" checked
+                                       aria-label="Pilih komponen {{ item.name }}"
+                                       class="preview-select h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                            </td>
+                            <td class="px-3 py-2">
+                                <input type="text" name="name_{{ forloop.counter0 }}" value="{{ item.name }}" required
+                                       class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm bg-white">
+                            </td>
+                            <td class="px-3 py-2">
+                                <select name="category_{{ forloop.counter0 }}"
+                                        class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs sm:text-sm bg-white">
+                                    {% for val, label in categories %}
+                                        <option value="{{ val }}" {% if item.category == val %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td class="px-3 py-2">
+                                <input type="number" step="0.1" min="0.1" max="100" name="weight_{{ forloop.counter0 }}" value="{{ item.weight_percentage }}" required
+                                       class="preview-weight w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm bg-white tabular-nums">
+                            </td>
+                            <td class="px-3 py-2">
+                                <input type="number" min="1" max="50" name="item_count_{{ forloop.counter0 }}" value="{{ item.item_count }}" required
+                                       class="preview-count w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm bg-white tabular-nums">
+                            </td>
+                            <td class="px-3 py-2 font-semibold text-indigo-700 text-xs sm:text-sm tabular-nums preview-per-item">-</td>
+                            <td class="px-3 py-2 text-right">
+                                <button type="button" onclick="removePreviewRow(this)"
+                                        class="text-rose-600 hover:underline text-xs font-semibold">
+                                    Hapus
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                <button type="button" id="add-preview-row-btn"
+                        class="px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+                    + Tambah Baris
+                </button>
+
+                <div class="flex flex-wrap items-center gap-4 text-xs text-slate-700 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200">
+                    <span class="font-bold text-slate-800">Mode Simpan:</span>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input type="radio" name="save_mode" value="replace"
+                               {% if brp_preview.default_save_mode == 'replace' %}checked{% endif %}
+                               class="preview-save-mode text-indigo-600 focus:ring-indigo-500">
+                        <span>Timpa komponen lama{% if brp_preview.has_existing_components %} (saat ini {{ brp_preview.existing_total_weight|floatformat:1 }}%){% endif %}</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input type="radio" name="save_mode" value="append"
+                               {% if brp_preview.default_save_mode == 'append' %}checked{% endif %}
+                               class="preview-save-mode text-indigo-600 focus:ring-indigo-500">
+                        <span>Tambahkan ke komponen yang ada</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+                <button type="submit" form="cancel-brp-preview-form"
+                        class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-semibold transition">
+                    Batalkan Pratinjau
+                </button>
+                <button type="submit" id="confirm-brp-save-btn"
+                        class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                    Simpan ke BRP
+                </button>
+            </div>
+        </form>
+        <form id="cancel-brp-preview-form" action="{% url 'brp:cancel_parse' %}" method="POST" class="hidden">
+            {% csrf_token %}
+        </form>
+    </section>
+    {% endif %}
+
     <!-- Form Tambah Mata Kuliah -->
     <section class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
         <h2 class="text-base font-bold text-slate-900 mb-3">Tambah Mata Kuliah Baru</h2>
@@ -56,7 +177,7 @@
                 <p class="text-xs text-slate-600">Tempel URL export kalender SCELE atau unggah file .ics untuk menarik deadline &amp; memetakan bobot BRP secara otomatis.</p>
             </div>
             <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                {{ tasks|length }} Tugas Tersinkronisasi
+                {{ tasks|length }} Tugas Terdaftar
             </span>
         </div>
 
@@ -105,8 +226,8 @@
                                     {% endif %}
                                 </td>
                                 <td class="px-4 py-2 text-xs text-slate-600">
-                                    {% if task.grading_component %}
-                                        {{ task.grading_component.name }}
+                                    {% if task.component %}
+                                        {{ task.component.name }}
                                     {% else %}
                                         -
                                     {% endif %}
@@ -130,36 +251,93 @@
     </section>
 
     <!-- Integrasi Google Calendar Two-Way Sync (F1.4) -->
-    <section class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-4">
-        <div>
-            <h2 class="text-base font-bold text-slate-900">Google Calendar Two-Way Sync</h2>
-            <p class="text-xs text-slate-600">
-                Kirim deadline tugas ke Google Calendar dan tarik pembaruan jadwal secara dua arah.
+    <section class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-4">
+            <div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="text-base font-bold text-slate-900">Google Calendar Two-Way Sync</h2>
+                    {% if gcal_connected %}
+                        {% if gcal_demo_mode %}
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                                ● Terhubung (Mode Demo)
+                            </span>
+                        {% else %}
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                ● Terhubung (OAuth Google)
+                            </span>
+                        {% endif %}
+                    {% elif not gcal_oauth_configured %}
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                            Mode Demo Tersedia
+                        </span>
+                    {% endif %}
+                </div>
+                <p class="text-xs text-slate-600 mt-0.5">
+                    Kirim deadline tugas ke Google Calendar dan tarik pembaruan jadwal secara dua arah (otomatis dipetakan ke BRP).
+                    {% if gcal_last_synced_at %}
+                        <span class="font-semibold text-slate-700">Terakhir sinkron: {{ gcal_last_synced_at|date:"d M Y, H:i" }} WIB.</span>
+                    {% endif %}
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                {% if gcal_connected %}
+                    <form action="{% url 'core:gcal_sync' %}" method="POST">
+                        {% csrf_token %}
+                        <button type="submit" class="bg-indigo-600 text-white font-semibold rounded-xl px-4 py-2 text-xs hover:bg-indigo-700 transition shadow-sm">
+                            Sync GCal Sekarang
+                        </button>
+                    </form>
+                    <form action="{% url 'core:gcal_disconnect' %}" method="POST">
+                        {% csrf_token %}
+                        <button type="submit" class="bg-rose-50 text-rose-700 border border-rose-200 font-semibold rounded-xl px-3 py-2 text-xs hover:bg-rose-100 transition">
+                            Putuskan
+                        </button>
+                    </form>
+                {% elif gcal_oauth_configured %}
+                    <a href="{% url 'core:gcal_connect' %}" class="bg-slate-900 text-white font-semibold rounded-xl px-4 py-2 text-xs hover:bg-slate-800 transition shadow-sm">
+                        Hubungkan Google Calendar
+                    </a>
+                    <a href="{% url 'core:gcal_connect' %}?mode=demo" class="bg-slate-100 text-slate-700 border border-slate-200 font-semibold rounded-xl px-3 py-2 text-xs hover:bg-slate-200 transition">
+                        Coba Mode Demo
+                    </a>
+                {% else %}
+                    <a href="{% url 'core:gcal_connect' %}" class="bg-indigo-600 text-white font-semibold rounded-xl px-4 py-2 text-xs hover:bg-indigo-700 transition shadow-sm">
+                        Hubungkan Google Calendar (Mode Demo)
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if not gcal_oauth_configured %}
+        <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900 space-y-2">
+            <p class="leading-relaxed">
+                <strong>Catatan konfigurasi OAuth asli:</strong> Variabel
+                <code class="px-1.5 py-0.5 rounded bg-white border border-amber-200 font-mono">GOOGLE_CLIENT_ID</code> dan
+                <code class="px-1.5 py-0.5 rounded bg-white border border-amber-200 font-mono">GOOGLE_CLIENT_SECRET</code>
+                belum diisi di file <code class="px-1.5 py-0.5 rounded bg-white border border-amber-200 font-mono">.env</code>.
+                Kamu tetap bisa langsung mencoba fitur ini dengan <strong>Mode Demo</strong> tanpa error, atau mengaktifkan akun Google Calendar asli lewat panduan di bawah.
             </p>
+            <details class="group">
+                <summary class="cursor-pointer font-bold text-indigo-800 hover:underline select-none">
+                    Lihat panduan konfigurasi Google OAuth 2.0 asli (.env)
+                </summary>
+                <div class="mt-2.5 p-3 rounded-xl bg-white border border-amber-200/80 text-slate-700 space-y-2">
+                    <ol class="list-decimal list-inside space-y-1">
+                        <li>Buka <strong>Google Cloud Console</strong> &rarr; <em>APIs &amp; Services</em> &rarr; aktifkan <strong>Google Calendar API</strong>.</li>
+                        <li>Buat kredensial <strong>OAuth 2.0 Client ID (Web application)</strong> dan daftarkan <em>Authorized redirect URI</em> berikut:
+                            <code class="block mt-1 px-2 py-1 rounded bg-slate-100 font-mono text-[11px] text-slate-900 select-all">{{ gcal_redirect_uri }}</code>
+                        </li>
+                        <li>Salin <code class="font-mono">.env.example</code> ke <code class="font-mono">.env</code> lalu isi kredensialnya:
+                            <pre class="mt-1 p-2 rounded-lg bg-slate-900 text-slate-100 font-mono text-[11px] overflow-x-auto">GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your-client-secret
+GOOGLE_REDIRECT_URI={{ gcal_redirect_uri }}</pre>
+                        </li>
+                        <li>Restart server Django (<code class="font-mono">python manage.py runserver</code>), lalu klik <strong>Hubungkan Google Calendar</strong>.</li>
+                    </ol>
+                </div>
+            </details>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-            {% if gcal_connected %}
-                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    ● Terhubung
-                </span>
-                <form action="{% url 'core:gcal_sync' %}" method="POST">
-                    {% csrf_token %}
-                    <button type="submit" class="bg-indigo-600 text-white font-semibold rounded-xl px-4 py-2 text-xs hover:bg-indigo-700 transition">
-                        Sync GCal Sekarang
-                    </button>
-                </form>
-                <form action="{% url 'core:gcal_disconnect' %}" method="POST">
-                    {% csrf_token %}
-                    <button type="submit" class="bg-rose-50 text-rose-700 border border-rose-200 font-semibold rounded-xl px-3 py-2 text-xs hover:bg-rose-100 transition">
-                        Putuskan
-                    </button>
-                </form>
-            {% else %}
-                <a href="{% url 'core:gcal_connect' %}" class="bg-slate-900 text-white font-semibold rounded-xl px-4 py-2 text-xs hover:bg-slate-800 transition">
-                    Hubungkan Google Calendar
-                </a>
-            {% endif %}
-        </div>
+        {% endif %}
     </section>
 
     <!-- Daftar Mata Kuliah & Komponen BRP -->
@@ -171,10 +349,21 @@
                         <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">{{ course.code }} • {{ course.sks }} SKS</span>
                         <h3 class="text-xl font-bold text-slate-900">{{ course.name }}</h3>
                     </div>
-                    <div class="flex items-center gap-3">
-                        <span class="px-3 py-1 rounded-full text-sm font-bold {% if course.is_weight_valid %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">
-                            Total Bobot: {{ course.total_weight|floatformat:1 }}% / 100%
-                        </span>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        {% if course.is_weight_valid %}
+                            <span class="px-3 py-1 rounded-full text-sm font-bold bg-emerald-100 text-emerald-800 tabular-nums">
+                                Total Bobot: {{ course.total_weight|floatformat:1 }}% / 100%
+                            </span>
+                        {% elif course.has_bonus_weight %}
+                            <span class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-sky-100 text-sky-900 border border-sky-200 tabular-nums"
+                                  title="Total melebihi 100% karena ada komponen bonus; nilai akhir dipotong maksimal 100 di SATU UI.">
+                                Total Bobot: {{ course.total_weight|floatformat:1 }}% (Bonus &gt;100%, maks 100 di SATU)
+                            </span>
+                        {% else %}
+                            <span class="px-3 py-1 rounded-full text-sm font-bold bg-amber-100 text-amber-800 tabular-nums">
+                                Total Bobot: {{ course.total_weight|floatformat:1 }}% / 100%
+                            </span>
+                        {% endif %}
                         <form action="{% url 'brp:delete_course' course.id %}" method="POST" onsubmit="return confirm('Hapus mata kuliah {{ course.name }} beserta semua komponennya?');">
                             {% csrf_token %}
                             <button type="submit" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
@@ -253,15 +442,15 @@
                         {% csrf_token %}
                         <p class="text-xs font-bold uppercase text-indigo-700">Auto-Extract dari PDF / Teks BRP</p>
                         <input type="file" name="pdf_file" accept=".pdf" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white">
-                        <textarea name="raw_text" rows="2" placeholder="Atau tempel teks bobot BRP di sini (mis. Tugas Pemrograman: 24%, UTS: 30%)" class="w-full border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs bg-white"></textarea>
-                        <button type="submit" class="w-full bg-indigo-600 text-white rounded-lg px-3 py-1.5 text-sm font-medium hover:bg-indigo-700 transition">Ekstrak Bobot Otomatis</button>
+                        <textarea name="raw_text" rows="2" placeholder="Atau tempel teks bobot BRP di sini (mis. Tugas Pemrograman (TP 1-4): 24%, UTS: 30%)" class="w-full border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs bg-white"></textarea>
+                        <button type="submit" class="w-full bg-indigo-600 text-white rounded-lg px-3 py-1.5 text-sm font-medium hover:bg-indigo-700 transition">Ekstrak &amp; Pratinjau Otomatis</button>
                     </form>
                 </div>
             </div>
         {% empty %}
             <div class="bg-white p-10 rounded-2xl text-center border border-dashed border-slate-300 space-y-2">
                 <p class="text-slate-700 font-semibold">Belum ada mata kuliah terdaftar.</p>
-                <p class="text-sm text-slate-600">Tambahkan mata kuliah di atas atau klik tombol <strong>⚡ Muat Demo Fasilkom</strong> di pojok kanan atas.</p>
+                <p class="text-sm text-slate-600">Tambahkan mata kuliah di atas atau klik tombol <strong>⚡ Muat Demo Fasilkom</strong> atau <strong>Preset Sem 1 Fasilkom</strong> di pojok kanan atas.</p>
             </div>
         {% endfor %}
     </section>
@@ -305,6 +494,45 @@
         </form>
     </div>
 </div>
+
+{% if brp_preview %}
+<template id="preview-row-template">
+    <tr class="preview-row hover:bg-slate-50/70" data-row-idx="__IDX__">
+        <td class="px-3 py-2 text-center">
+            <input type="hidden" name="row_index" value="__IDX__">
+            <input type="checkbox" name="selected" value="__IDX__" checked
+                   aria-label="Pilih komponen baru"
+                   class="preview-select h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+        </td>
+        <td class="px-3 py-2">
+            <input type="text" name="name___IDX__" value="" placeholder="Nama komponen" required
+                   class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm bg-white">
+        </td>
+        <td class="px-3 py-2">
+            <select name="category___IDX__" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs sm:text-sm bg-white">
+                {% for val, label in categories %}
+                    <option value="{{ val }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+        </td>
+        <td class="px-3 py-2">
+            <input type="number" step="0.1" min="0.1" max="100" name="weight___IDX__" value="10" required
+                   class="preview-weight w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm bg-white tabular-nums">
+        </td>
+        <td class="px-3 py-2">
+            <input type="number" min="1" max="50" name="item_count___IDX__" value="1" required
+                   class="preview-count w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm bg-white tabular-nums">
+        </td>
+        <td class="px-3 py-2 font-semibold text-indigo-700 text-xs sm:text-sm tabular-nums preview-per-item">10%</td>
+        <td class="px-3 py-2 text-right">
+            <button type="button" onclick="removePreviewRow(this)"
+                    class="text-rose-600 hover:underline text-xs font-semibold">
+                Hapus
+            </button>
+        </td>
+    </tr>
+</template>
+{% endif %}
 {% endblock %}
 
 {% block extra_js %}
@@ -326,5 +554,97 @@
         modal.classList.add('hidden');
         modal.classList.remove('flex');
     }
+
+    // Live calculation for BRP Auto-Extract Preview Table
+    (function () {
+        const panel = document.getElementById('brp-preview-panel');
+        if (!panel) return;
+
+        const tbody = document.getElementById('preview-rows-body');
+        const badge = document.getElementById('preview-total-badge');
+        const saveBtn = document.getElementById('confirm-brp-save-btn');
+        const addBtn = document.getElementById('add-preview-row-btn');
+        const rowTemplate = document.getElementById('preview-row-template');
+        const existingWeight = parseFloat(panel.dataset.existingWeight || '0') || 0;
+        const maxWeight = parseFloat(panel.dataset.maxWeight || '115') || 115;
+        let nextRowIdx = tbody ? tbody.querySelectorAll('.preview-row').length : 0;
+
+        function getSaveMode() {
+            const checked = panel.querySelector('.preview-save-mode:checked');
+            return checked ? checked.value : 'replace';
+        }
+
+        function recalcPreview() {
+            if (!tbody || !badge) return;
+            let selectedTotal = 0;
+            let selectedCount = 0;
+
+            tbody.querySelectorAll('.preview-row').forEach(function (row) {
+                const cb = row.querySelector('.preview-select');
+                const wInput = row.querySelector('.preview-weight');
+                const cInput = row.querySelector('.preview-count');
+                const perItemEl = row.querySelector('.preview-per-item');
+
+                const w = parseFloat(wInput ? wInput.value : '0') || 0;
+                const c = Math.max(1, parseInt(cInput ? cInput.value : '1', 10) || 1);
+                if (perItemEl) {
+                    perItemEl.textContent = (w / c).toFixed(2).replace(/\.00$/, '') + '%';
+                }
+                const isSelected = cb && cb.checked;
+                row.classList.toggle('opacity-50', !isSelected);
+                if (isSelected) {
+                    selectedTotal += w;
+                    selectedCount += 1;
+                }
+            });
+
+            const mode = getSaveMode();
+            const projected = mode === 'append' ? existingWeight + selectedTotal : selectedTotal;
+            const rounded = Math.round(projected * 10) / 10;
+
+            badge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border tabular-nums ';
+            if (selectedCount === 0) {
+                badge.className += 'bg-amber-50 text-amber-800 border-amber-200';
+                badge.textContent = 'Belum ada komponen dipilih';
+            } else if (rounded > maxWeight + 0.01) {
+                badge.className += 'bg-rose-50 text-rose-800 border-rose-200';
+                badge.textContent = 'Total: ' + rounded.toFixed(1) + '% (Melebihi batas ' + maxWeight + '%)';
+            } else if (Math.abs(rounded - 100) < 0.05) {
+                badge.className += 'bg-emerald-50 text-emerald-800 border-emerald-200';
+                badge.textContent = 'Total: ' + rounded.toFixed(1) + '% / 100% (Pas)';
+            } else if (rounded > 100) {
+                badge.className += 'bg-sky-50 text-sky-900 border-sky-200';
+                badge.textContent = 'Total: ' + rounded.toFixed(1) + '% (Bonus >100%, maks 100 di SATU)';
+            } else {
+                badge.className += 'bg-amber-50 text-amber-800 border-amber-200';
+                badge.textContent = 'Total: ' + rounded.toFixed(1) + '% / 100%';
+            }
+
+            if (saveBtn) {
+                saveBtn.disabled = selectedCount === 0 || rounded > maxWeight + 0.01;
+                saveBtn.classList.toggle('opacity-50', saveBtn.disabled);
+                saveBtn.classList.toggle('cursor-not-allowed', saveBtn.disabled);
+            }
+        }
+
+        window.removePreviewRow = function (btn) {
+            const row = btn.closest('.preview-row');
+            if (row) row.remove();
+            recalcPreview();
+        };
+
+        if (addBtn && rowTemplate && tbody) {
+            addBtn.addEventListener('click', function () {
+                const idx = nextRowIdx++;
+                const html = rowTemplate.innerHTML.replaceAll('__IDX__', String(idx));
+                tbody.insertAdjacentHTML('beforeend', html);
+                recalcPreview();
+            });
+        }
+
+        panel.addEventListener('input', recalcPreview);
+        panel.addEventListener('change', recalcPreview);
+        recalcPreview();
+    })();
 </script>
 {% endblock %}

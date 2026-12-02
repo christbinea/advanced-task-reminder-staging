@@ -125,8 +125,16 @@ def fetch_ics_from_url(ics_url: str, timeout: int = 15) -> str:
         raise ValueError(f"Gagal mengunduh kalender dari URL SCELE: {exc.reason}") from exc
 
 
-def sync_ics_content_for_user(user, ics_content: str) -> dict:
+def sync_ics_content_for_user(user, ics_content: str, source_url: str = "") -> dict:
     """Menyinkronkan event .ics ke model Task milik user tanpa duplikat."""
+    from decimal import Decimal
+    from brp.services.matcher import (
+        detect_category_from_title,
+        map_brp_category_to_task_category,
+    )
+    from core.models import UserPreference
+    from tasks.services.priority import recalculate_task_priority
+
     events = parse_ics_events(ics_content)
     created_count = 0
     updated_count = 0
@@ -144,8 +152,8 @@ def sync_ics_content_for_user(user, ics_content: str) -> dict:
         if matched_course:
             matched_comp, est_weight = match_task_to_brp(matched_course, summary)
 
-        from decimal import Decimal
-        from tasks.services.priority import recalculate_task_priority
+        brp_cat = matched_comp.category if matched_comp else detect_category_from_title(summary)
+        task_category = map_brp_category_to_task_category(brp_cat)
 
         task_obj, created = Task.objects.update_or_create(
             user=user,
@@ -153,6 +161,7 @@ def sync_ics_content_for_user(user, ics_content: str) -> dict:
             defaults={
                 "title": summary[:200],
                 "description": description,
+                "category": task_category,
                 "deadline": deadline,
                 "course": matched_course,
                 "component": matched_comp,
@@ -168,6 +177,14 @@ def sync_ics_content_for_user(user, ics_content: str) -> dict:
             created_count += 1
         else:
             updated_count += 1
+
+    pref, _ = UserPreference.objects.get_or_create(user=user)
+    pref.ics_last_synced_at = timezone.now()
+    update_fields = ["ics_last_synced_at"]
+    if source_url:
+        pref.ics_feed_url = source_url[:200]
+        update_fields.append("ics_feed_url")
+    pref.save(update_fields=update_fields)
 
     return {
         "total_events": len(events),

@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from django import forms
 
-from brp.models import Course
+from brp.models import Course, GradingComponent
 from tasks.models import Checkpoint, Task
 
 DATETIME_FORMAT = "%Y-%m-%dT%H:%M"
@@ -52,6 +52,7 @@ class TaskForm(forms.ModelForm):
         fields = [
             "title",
             "course",
+            "component",
             "category",
             "deadline",
             "estimated_minutes",
@@ -64,6 +65,7 @@ class TaskForm(forms.ModelForm):
         labels = {
             "title": "Judul Tugas",
             "course": "Mata Kuliah",
+            "component": "Komponen BRP",
             "category": "Kategori Tugas",
             "deadline": "Tenggat Waktu (Deadline)",
             "estimated_minutes": "Estimasi Durasi (menit)",
@@ -80,9 +82,10 @@ class TaskForm(forms.ModelForm):
         }
         help_texts = {
             "course": "Opsional. Pilih mata kuliah atau klik '+ Tambah Mata Kuliah' di kanan atas.",
+            "component": "Dicocokkan otomatis dari BRP sesuai mata kuliah & judul. Bisa diganti manual kapan saja.",
             "deadline": "Gunakan tombol cepat di bawah atau pilih tanggal & jam secara manual.",
             "estimated_minutes": "Perkiraan total waktu pengerjaan. Klik chip durasi cepat agar lebih praktis.",
-            "weight_percentage": "Lihat persentase nilai di BRP. Biarkan 0% jika belum tahu.",
+            "weight_percentage": "Terisi otomatis dari BRP jika cocok, atau ubah manual (biarkan 0% jika belum tahu).",
             "difficulty": "Pilih skala 1–5 sesuai perkiraan kerumitan tugas.",
         }
         widgets = {
@@ -93,6 +96,7 @@ class TaskForm(forms.ModelForm):
                 }
             ),
             "course": forms.Select(attrs={"class": INPUT_CLASS}),
+            "component": forms.Select(attrs={"class": INPUT_CLASS}),
             "category": forms.Select(attrs={"class": INPUT_CLASS}),
             "estimated_minutes": forms.NumberInput(
                 attrs={"class": INPUT_CLASS, "min": "0", "step": "5"}
@@ -118,10 +122,16 @@ class TaskForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if user is not None:
             self.fields["course"].queryset = Course.objects.filter(user=user)
+            self.fields["component"].queryset = GradingComponent.objects.filter(
+                course__user=user
+            ).select_related("course")
         else:
             self.fields["course"].queryset = Course.objects.none()
+            self.fields["component"].queryset = GradingComponent.objects.none()
         self.fields["course"].required = False
         self.fields["course"].empty_label = "— Tanpa Mata Kuliah —"
+        self.fields["component"].required = False
+        self.fields["component"].empty_label = "— Otomatis dari BRP / Tanpa Komponen —"
         self.fields["category"].required = False
         self.fields["estimated_minutes"].required = False
         self.fields["weight_percentage"].required = False
@@ -130,6 +140,18 @@ class TaskForm(forms.ModelForm):
         if self.instance and self.instance.pk:
             # Auto-generation applies to creation only; editing uses the dedicated regenerate button.
             self.fields.pop("auto_generate_checkpoints", None)
+
+    def clean(self):
+        cleaned = super().clean()
+        course = cleaned.get("course")
+        component = cleaned.get("component")
+        if component is not None:
+            if course is None or component.course_id != course.id:
+                self.add_error(
+                    "component",
+                    "Komponen BRP yang dipilih tidak sesuai dengan mata kuliah tugas.",
+                )
+        return cleaned
 
     def clean_deadline(self):
         deadline = self.cleaned_data.get("deadline")

@@ -4,6 +4,7 @@ import json
 import os
 import secrets
 from datetime import timedelta
+from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -34,6 +35,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from brp.models import Course
+from brp.services.matcher import get_task_weight_info, match_task_to_brp
 from tasks.forms import CheckpointForm, TaskForm
 from tasks.models import (
     Checkpoint,
@@ -305,15 +307,118 @@ def task_list(request):
     )
 
 
+def _build_course_components_map(user) -> dict:
+    """Returns a JSON-serializable map of {course_id: [component dicts]} for the task form."""
+    courses = Course.objects.filter(user=user).prefetch_related("components")
+    data: dict[str, list[dict]] = {}
+    for course in courses:
+        data[str(course.id)] = [
+            {
+                "id": comp.id,
+                "name": comp.name,
+                "category": comp.category,
+                "weight_percentage": comp.weight_percentage,
+                "item_count": comp.item_count,
+                "weight_per_item": comp.weight_per_item,
+            }
+            for comp in course.components.all()
+        ]
+    return data
+
+
+def _apply_auto_brp_to_task(task: Task) -> bool:
+    """Links a task to a matching BRP component and auto-fills weight_percentage when still 0%."""
+    if not task.course_id:
+        task.component = None
+        return False
+
+    weight_is_zero = (task.weight_percentage or Decimal("0.00")) <= Decimal("0.00")
+
+    if task.component_id:
+        if task.component.course_id != task.course_id:
+            task.component = None
+        else:
+            if weight_is_zero and task.component.weight_per_item > 0:
+                task.weight_percentage = Decimal(str(round(task.component.weight_per_item, 2)))
+                return True
+            return False
+
+    matched_comp, est_weight = match_task_to_brp(
+        task.course, task.title, task_category=task.category
+    )
+    if matched_comp is not None:
+        task.component = matched_comp
+        if weight_is_zero and est_weight > 0:
+            task.weight_percentage = Decimal(str(round(est_weight, 2)))
+        return True
+    return False
+
+
+@login_required
+@require_GET
+def task_brp_match_api(request):
+    """Lightweight JSON endpoint for live Auto-BRP matching on the task create/edit form."""
+    course_id = _parse_positive_int(request.GET.get("course_id"))
+    title = (request.GET.get("title") or "").strip()
+    category = (request.GET.get("category") or "").strip().upper()
+
+    if course_id is None:
+        return JsonResponse(
+            {
+                "ok": True,
+                "course_id": None,
+                "components": [],
+                "match": {
+                    "matched": False,
+                    "component_id": None,
+                    "component_name": "Tidak Terkategori",
+                    "category": "LAINNYA",
+                    "weight_per_item": 0.0,
+                    "total_component_weight": 0.0,
+                },
+            }
+        )
+
+    course = (
+        Course.objects.filter(pk=course_id, user=request.user)
+        .prefetch_related("components")
+        .first()
+    )
+    if course is None:
+        return JsonResponse({"ok": False, "error": "Mata kuliah tidak ditemukan."}, status=404)
+
+    components_payload = [
+        {
+            "id": comp.id,
+            "name": comp.name,
+            "category": comp.category,
+            "weight_percentage": comp.weight_percentage,
+            "item_count": comp.item_count,
+            "weight_per_item": comp.weight_per_item,
+        }
+        for comp in course.components.all()
+    ]
+    match_info = get_task_weight_info(course, title, task_category=category)
+    return JsonResponse(
+        {
+            "ok": True,
+            "course_id": course.id,
+            "components": components_payload,
+            "match": match_info,
+        }
+    )
+
+
 @login_required
 def task_create(request):
-    """Creates a Task, scores priority, optionally auto-generates checkpoints (F3.2), and syncs reminders (F4.1)."""
+    """Creates a Task, applies Auto-BRP mapping, scores priority, optionally auto-generates checkpoints (F3.2), and syncs reminders (F4.1)."""
     if request.method == "POST":
         form = TaskForm(request.POST, user=request.user)
         if form.is_valid():
             with transaction.atomic():
                 task = form.save(commit=False)
                 task.user = request.user
+                _apply_auto_brp_to_task(task)
                 if task.status == "DONE" and task.completed_at is None:
                     task.completed_at = timezone.now()
                 elif task.status != "DONE":
@@ -334,7 +439,11 @@ def task_create(request):
     return render(
         request,
         "tasks/task_form.html",
-        {"form": form, "is_edit": False},
+        {
+            "form": form,
+            "is_edit": False,
+            "course_components_map": _build_course_components_map(request.user),
+        },
     )
 
 
@@ -366,7 +475,7 @@ def task_detail(request, pk: int):
 
 @login_required
 def task_update(request, pk: int):
-    """Edits an existing task owned by the current user, updates priority, and resyncs reminders."""
+    """Edits an existing task owned by the current user, applies Auto-BRP fallback, updates priority, and resyncs reminders."""
     task = get_object_or_404(
         Task.objects.select_related("component"),
         pk=pk,
@@ -385,6 +494,7 @@ def task_update(request, pk: int):
                     not task.course_id or task.component.course_id != task.course_id
                 ):
                     task.component = None
+                _apply_auto_brp_to_task(task)
                 if task.status == "DONE" and task.completed_at is None:
                     task.completed_at = timezone.now()
                 elif task.status != "DONE":
@@ -400,7 +510,12 @@ def task_update(request, pk: int):
     return render(
         request,
         "tasks/task_form.html",
-        {"form": form, "task": task, "is_edit": True},
+        {
+            "form": form,
+            "task": task,
+            "is_edit": True,
+            "course_components_map": _build_course_components_map(request.user),
+        },
     )
 
 

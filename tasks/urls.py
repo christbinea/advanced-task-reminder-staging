@@ -9,6 +9,7 @@ urlpatterns = [
     path("new/", views.task_create, name="task_create"),
     path("history/", views.task_history, name="task_history"),
     path("courses/quick-add/", views.quick_add_course, name="quick_add_course"),
+    path("brp-match/", views.task_brp_match_api, name="brp_match_api"),
     path("<int:pk>/", views.task_detail, name="task_detail"),
     path("<int:pk>/edit/", views.task_update, name="task_update"),
     path("<int:pk>/delete/", views.task_delete, name="task_delete"),

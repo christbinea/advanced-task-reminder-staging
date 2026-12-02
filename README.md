@@ -42,6 +42,19 @@ python manage.py seed_demo
 python manage.py runserver
 ```
 
+### Konfigurasi Google Calendar OAuth 2.0 (Opsional)
+
+Jika `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` belum diisi di `.env`, halaman `/brp/` otomatis menyediakan **Mode Demo Google Calendar** agar sinkronisasi dua arah tetap bisa dicoba tanpa error. Untuk memakai akun Google Calendar asli:
+
+1. Aktifkan **Google Calendar API** di Google Cloud Console dan buat kredensial **OAuth 2.0 Client ID (Web application)**.
+2. Tambahkan *Authorized redirect URI*: `http://127.0.0.1:8000/integrations/gcal/callback/`.
+3. Isi variabel berikut di `.env` lalu restart `runserver`:
+   ```env
+   GOOGLE_CLIENT_ID=...
+   GOOGLE_CLIENT_SECRET=...
+   GOOGLE_REDIRECT_URI=http://127.0.0.1:8000/integrations/gcal/callback/
+   ```
+
 ## Pengujian Otomatis
 
 ```bash
