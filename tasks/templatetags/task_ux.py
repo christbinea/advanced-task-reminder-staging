@@ -17,70 +17,70 @@ DIFFICULTY_META: dict[int, dict[str, object]] = {
         "label": "Sangat Mudah",
         "short_label": "Sangat Mudah",
         "description": "Bisa selesai cepat dalam < 30 menit tanpa hambatan.",
-        "badge_class": "bg-emerald-50 text-emerald-700 border-emerald-200",
-        "bar_color": "bg-emerald-500",
+        "badge_class": "bg-cotton text-blueprint border-carbon",
+        "bar_color": "bg-blueprint",
     },
     2: {
         "level": 2,
         "label": "Mudah",
         "short_label": "Mudah",
         "description": "Materi sudah cukup dipahami, butuh 1 sesi fokus.",
-        "badge_class": "bg-teal-50 text-teal-700 border-teal-200",
-        "bar_color": "bg-teal-500",
+        "badge_class": "bg-cotton text-carbon border-carbon",
+        "bar_color": "bg-blueprint",
     },
     3: {
         "level": 3,
         "label": "Sedang",
         "short_label": "Sedang",
         "description": "Butuh 1–2 sesi fokus dan pemahaman konsep yang rapi.",
-        "badge_class": "bg-amber-50 text-amber-800 border-amber-200",
-        "bar_color": "bg-amber-500",
+        "badge_class": "bg-cadmium/40 text-carbon border-carbon",
+        "bar_color": "bg-cadmium",
     },
     4: {
         "level": 4,
         "label": "Sulit",
         "short_label": "Sulit",
         "description": "Kompleks — pecah jadi beberapa checkpoint & mulai lebih awal.",
-        "badge_class": "bg-orange-50 text-orange-800 border-orange-200",
-        "bar_color": "bg-orange-500",
+        "badge_class": "bg-cadmium text-carbon border-carbon",
+        "bar_color": "bg-vermilion",
     },
     5: {
         "level": 5,
         "label": "Sangat Sulit",
         "short_label": "Sangat Sulit",
         "description": "Tantangan tinggi / proyek besar — cicil jauh-jauh hari.",
-        "badge_class": "bg-rose-50 text-rose-800 border-rose-200",
-        "bar_color": "bg-rose-500",
+        "badge_class": "bg-vermilion text-white border-carbon",
+        "bar_color": "bg-vermilion",
     },
 }
 
 STATUS_BADGE_CLASSES: dict[str, str] = {
-    "DONE": "bg-emerald-50 text-emerald-700 border-emerald-200",
-    "IN_PROGRESS": "bg-sky-50 text-sky-700 border-sky-200",
-    "ARCHIVED": "bg-slate-100 text-slate-600 border-slate-200",
-    "TODO": "bg-amber-50 text-amber-800 border-amber-200",
+    "DONE": "bg-carbon text-cadmium border-carbon",
+    "IN_PROGRESS": "bg-blueprint text-white border-carbon",
+    "ARCHIVED": "bg-cotton text-graphite border-carbon",
+    "TODO": "bg-cadmium text-carbon border-carbon",
 }
 
 PRIORITY_META_MAP: dict[str, dict[str, str]] = {
     "CRITICAL": {
         "label": "Kritis",
-        "badge_class": "bg-rose-50 text-rose-700 border-rose-200",
-        "stripe_class": "border-l-rose-500",
+        "badge_class": "bg-vermilion text-white border-carbon",
+        "stripe_class": "border-l-vermilion",
     },
     "HIGH": {
         "label": "Tinggi",
-        "badge_class": "bg-amber-50 text-amber-800 border-amber-200",
-        "stripe_class": "border-l-amber-500",
+        "badge_class": "bg-cadmium text-carbon border-carbon",
+        "stripe_class": "border-l-cadmium",
     },
     "MEDIUM": {
         "label": "Sedang",
-        "badge_class": "bg-indigo-50 text-indigo-700 border-indigo-200",
-        "stripe_class": "border-l-indigo-500",
+        "badge_class": "bg-blueprint text-white border-carbon",
+        "stripe_class": "border-l-blueprint",
     },
     "LOW": {
         "label": "Rendah",
-        "badge_class": "bg-slate-100 text-slate-600 border-slate-200",
-        "stripe_class": "border-l-slate-300",
+        "badge_class": "bg-cotton text-carbon border-carbon",
+        "stripe_class": "border-l-carbon",
     },
 }
 
@@ -119,7 +119,7 @@ def relative_deadline(dt) -> dict[str, object]:
         return {
             "text": "—",
             "tone": "normal",
-            "badge_class": "bg-slate-100 text-slate-600 border-slate-200",
+            "badge_class": "bg-cotton text-carbon border-carbon",
             "is_overdue": False,
         }
 
@@ -145,7 +145,7 @@ def relative_deadline(dt) -> dict[str, object]:
         return {
             "text": text,
             "tone": "overdue",
-            "badge_class": "bg-rose-50 text-rose-700 border-rose-200",
+            "badge_class": "bg-vermilion text-white border-carbon",
             "is_overdue": True,
         }
 
@@ -160,7 +160,7 @@ def relative_deadline(dt) -> dict[str, object]:
         return {
             "text": text,
             "tone": "urgent",
-            "badge_class": "bg-rose-50 text-rose-700 border-rose-200",
+            "badge_class": "bg-vermilion text-white border-carbon",
             "is_overdue": False,
         }
 
@@ -169,7 +169,7 @@ def relative_deadline(dt) -> dict[str, object]:
         return {
             "text": f"{hrs} jam lagi",
             "tone": "urgent",
-            "badge_class": "bg-amber-50 text-amber-800 border-amber-200",
+            "badge_class": "bg-cadmium text-carbon border-carbon",
             "is_overdue": False,
         }
 
@@ -184,7 +184,7 @@ def relative_deadline(dt) -> dict[str, object]:
         return {
             "text": text,
             "tone": "soon",
-            "badge_class": "bg-amber-50 text-amber-800 border-amber-200",
+            "badge_class": "bg-cadmium text-carbon border-carbon",
             "is_overdue": False,
         }
 
@@ -192,7 +192,7 @@ def relative_deadline(dt) -> dict[str, object]:
     return {
         "text": f"{days} hari lagi",
         "tone": "normal",
-        "badge_class": "bg-slate-100 text-slate-600 border-slate-200",
+        "badge_class": "bg-cotton text-carbon border-carbon",
         "is_overdue": False,
     }
 

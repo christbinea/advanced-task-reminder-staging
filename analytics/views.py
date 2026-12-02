@@ -81,6 +81,7 @@ def dashboard(request):
         Task.objects.filter(user=request.user)
         .exclude(status__in=("DONE", "ARCHIVED"))
         .select_related("course")
+        .prefetch_related("checkpoints")
     )
 
     rows = _rank_tasks_canonical(tasks, now)
@@ -132,10 +133,17 @@ def dashboard(request):
     top_row = rows[0] if rows else None
     up_next_rows = rows[1:]
     top_next_checkpoint = None
+    top_cp_stats = {"done": 0, "total": 0, "percent": 0}
     if top_row:
-        top_next_checkpoint = (
-            top_row["task"].checkpoints.filter(is_done=False).first()
-        )
+        top_cps = list(top_row["task"].checkpoints.all())
+        cp_total = len(top_cps)
+        cp_done = sum(1 for cp in top_cps if cp.is_done)
+        top_cp_stats = {
+            "done": cp_done,
+            "total": cp_total,
+            "percent": round((cp_done / cp_total) * 100) if cp_total else 0,
+        }
+        top_next_checkpoint = next((cp for cp in top_cps if not cp.is_done), None)
 
     crunch_peak = max(crunch, key=lambda c: c["hours"]) if crunch else None
 
@@ -153,6 +161,7 @@ def dashboard(request):
         "top_row": top_row,
         "up_next_rows": up_next_rows,
         "top_next_checkpoint": top_next_checkpoint,
+        "top_cp_stats": top_cp_stats,
         "suggestion": suggestion,
         "using_sample_schedule": using_sample_schedule,
         "checkpoints": checkpoints,

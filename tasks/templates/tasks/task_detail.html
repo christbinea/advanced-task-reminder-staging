@@ -134,7 +134,7 @@
           <p class="font-mono text-[10px] uppercase font-bold text-graphite mb-1.5">Tenggat Waktu</p>
           <div class="flex flex-wrap items-center gap-1.5">
             {% if task.status == 'DONE' %}
-              <span class="inline-block px-2 py-0.5 border border-carbon bg-emerald-700 text-white font-mono text-[11px] uppercase font-bold">Selesai</span>
+              <span class="inline-block px-2 py-0.5 border border-carbon bg-carbon text-cadmium font-mono text-[11px] uppercase font-bold">Selesai</span>
             {% elif task.status == 'ARCHIVED' %}
               <span class="inline-block px-2 py-0.5 border border-carbon bg-vellum text-graphite font-mono text-[11px] uppercase font-bold">Diarsipkan</span>
             {% else %}
@@ -197,7 +197,7 @@
                   hx-swap="outerHTML"
                   hx-confirm="Ganti semua checkpoint yang belum selesai dengan milestone otomatis? Checkpoint yang sudah selesai tetap dipertahankan."
                   hx-disabled-elt="this"
-                  class="px-3 py-1.5 border border-cotton/50 bg-carbon text-cotton hover:bg-cotton hover:text-carbon disabled:opacity-50 transition-colors">
+                  class="uppercase px-3 py-1.5 border border-cotton/50 bg-carbon text-cotton hover:bg-cotton hover:text-carbon disabled:opacity-50 transition-colors">
             Buat Checkpoint Otomatis
           </button>
           <button type="button"
@@ -205,7 +205,7 @@
                   aria-expanded="false"
                   aria-controls="ai-context-panel"
                   onclick="var p = document.getElementById('ai-context-panel'); if (!p) return; var hidden = p.classList.toggle('hidden'); this.setAttribute('aria-expanded', hidden ? 'false' : 'true'); if (!hidden) { var inp = document.getElementById('ai-extra-context'); if (inp) inp.focus(); }"
-                  class="px-2.5 py-1.5 border border-cadmium bg-cadmium text-carbon hover:bg-vellum transition-colors"
+                  class="uppercase px-2.5 py-1.5 border border-cadmium bg-cadmium text-carbon hover:bg-vellum transition-colors"
                   title="Tambahkan catatan konteks agar saran AI lebih spesifik">
             + Konteks AI
           </button>
@@ -217,7 +217,7 @@
                   hx-include="#ai-extra-context"
                   hx-disabled-elt="this"
                   hx-indicator="#ai-suggest-spinner"
-                  class="px-3.5 py-1.5 bg-vermilion hover:bg-blueprint disabled:opacity-50 text-white transition-colors">
+                  class="uppercase px-3.5 py-1.5 border border-cotton/40 bg-blueprint hover:bg-cadmium hover:text-carbon disabled:opacity-50 text-white transition-colors">
             Saran Sub-tugas (AI)
           </button>
           <span id="ai-suggest-spinner" class="htmx-indicator font-mono text-xs text-cadmium font-bold">Menyusun saran...</span>
@@ -241,7 +241,7 @@
                  maxlength="500"
                  onkeydown="if (event.key === 'Enter') { event.preventDefault(); var btn = document.getElementById('btn-ai-suggest'); if (btn && !btn.disabled) btn.click(); }"
                  placeholder="Contoh: Pakai Python & pytest, fokus pada struktur data tree dan dokumentasi laporan..."
-                 class="w-full rounded-none border-2 border-carbon bg-vellum px-3 py-2 text-xs text-carbon placeholder:text-graphite focus:border-vermilion focus:outline-none focus:ring-2 focus:ring-vermilion/20">
+                 class="w-full rounded-none border-2 border-carbon bg-vellum px-3 py-2 text-xs text-carbon placeholder:text-graphite focus:border-blueprint focus:outline-none focus:ring-2 focus:ring-blueprint/20">
           <p class="font-mono text-[11px] text-graphite">Tekan <strong class="text-carbon">Enter</strong> atau klik <strong class="text-carbon">Saran Sub-tugas (AI)</strong> untuk menyertakan catatan ini.</p>
         </div>
 
@@ -269,14 +269,14 @@
                      required
                      aria-label="Judul checkpoint"
                      placeholder="Contoh: Buat skema UML atau tulis unit test"
-                     class="w-full rounded-none border-2 border-carbon bg-cotton px-3 py-2 text-sm text-carbon placeholder:text-graphite focus:border-vermilion focus:outline-none focus:ring-2 focus:ring-vermilion/20">
+                     class="w-full rounded-none border-2 border-carbon bg-cotton px-3 py-2 text-sm text-carbon placeholder:text-graphite focus:border-blueprint focus:bg-vellum focus:outline-none focus:ring-2 focus:ring-blueprint/20">
             </div>
             <div class="sm:col-span-3">
               <label for="add-cp-phase" class="block font-mono text-[10px] uppercase font-bold text-graphite mb-1">Tahap</label>
               <select id="add-cp-phase"
                       name="phase"
                       aria-label="Tahap checkpoint"
-                      class="w-full rounded-none border-2 border-carbon px-2.5 py-2 text-sm bg-cotton text-carbon focus:border-vermilion focus:outline-none focus:ring-2 focus:ring-vermilion/20">
+                      class="w-full rounded-none border-2 border-carbon px-2.5 py-2 text-sm bg-cotton text-carbon focus:border-blueprint focus:bg-vellum focus:outline-none focus:ring-2 focus:ring-blueprint/20">
                 {% for val, label in checkpoint_phases %}
                   <option value="{{ val }}" {% if val == 'CUSTOM' %}selected{% endif %}>{{ label }}</option>
                 {% endfor %}
@@ -289,7 +289,7 @@
                      name="target_deadline"
                      max="{{ task.deadline|date:'Y-m-d\TH:i' }}"
                      aria-label="Target tenggat checkpoint"
-                     class="w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-2 text-sm text-carbon focus:border-vermilion focus:outline-none focus:ring-2 focus:ring-vermilion/20">
+                     class="w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-2 text-sm text-carbon focus:border-blueprint focus:bg-vellum focus:outline-none focus:ring-2 focus:ring-blueprint/20">
             </div>
             <div class="sm:col-span-2">
               <label for="add-cp-minutes" class="block font-mono text-[10px] uppercase font-bold text-graphite mb-1">Estimasi (mnt)</label>
@@ -301,12 +301,12 @@
                      max="600"
                      aria-label="Estimasi menit"
                      placeholder="30"
-                     class="w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-2 font-mono text-sm text-carbon focus:border-vermilion focus:outline-none focus:ring-2 focus:ring-vermilion/20">
+                     class="w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-2 font-mono text-sm text-carbon focus:border-blueprint focus:bg-vellum focus:outline-none focus:ring-2 focus:ring-blueprint/20">
             </div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <p class="font-mono text-[11px] text-graphite">Opsional — kosongkan target tenggat untuk otomatis 1 jam sebelum deadline tugas.</p>
-            <button type="submit" class="px-4 py-2 border-2 border-carbon bg-carbon text-cadmium hover:bg-vermilion hover:text-white disabled:opacity-50 font-mono text-xs uppercase font-bold transition-colors">
+            <button type="submit" class="uppercase px-4 py-2 border-2 border-carbon bg-carbon text-cadmium hover:bg-blueprint hover:text-white disabled:opacity-50 font-mono text-xs font-bold transition-colors">
               + Tambah Checkpoint
             </button>
           </div>
@@ -370,7 +370,7 @@
                     <td class="py-2 font-bold text-carbon">{{ s.mode|focus_mode_label }}</td>
                     <td class="py-2 font-mono text-carbon tabular-nums">{{ s.actual_minutes }}/{{ s.planned_minutes }} mnt</td>
                     <td class="py-2">
-                      <span class="px-1.5 py-0.5 border border-carbon font-mono text-[10px] uppercase font-bold {% if s.status == 'COMPLETED' %}bg-emerald-700 text-white{% else %}bg-cotton text-graphite{% endif %}">
+                      <span class="px-1.5 py-0.5 border border-carbon font-mono text-[10px] uppercase font-bold {% if s.status == 'COMPLETED' %}bg-carbon text-cadmium{% else %}bg-cotton text-graphite{% endif %}">
                         {{ s.get_status_display }}
                       </span>
                     </td>

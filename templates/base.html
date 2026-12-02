@@ -153,7 +153,7 @@
           <div data-flash-item
                data-flash-auto-dismiss="{% if 'error' in message.tags or 'warning' in message.tags %}false{% else %}true{% endif %}"
                role="{% if 'error' in message.tags or 'warning' in message.tags %}alert{% else %}status{% endif %}"
-               class="flex items-start justify-between gap-3 px-4 py-3 text-sm border-2 border-carbon hard-offset-sm {% if 'error' in message.tags %}bg-vermilion text-white{% elif 'success' in message.tags %}bg-vellum border-l-8 border-l-emerald-700 text-carbon{% elif 'warning' in message.tags %}bg-cadmium text-carbon{% else %}bg-vellum border-l-8 border-l-blueprint text-carbon{% endif %}">
+               class="flex items-start justify-between gap-3 px-4 py-3 text-sm border-2 border-carbon hard-offset-sm {% if 'error' in message.tags %}bg-vermilion text-white{% elif 'success' in message.tags %}bg-vellum border-l-8 border-l-blueprint text-carbon{% elif 'warning' in message.tags %}bg-cadmium text-carbon{% else %}bg-vellum border-l-8 border-l-carbon text-carbon{% endif %}">
             <span class="flex-1 leading-relaxed font-semibold">{{ message }}</span>
             <button type="button" data-dismiss-flash aria-label="Tutup pesan"
                     class="shrink-0 -mr-1 px-2 py-0.5 font-mono text-xs font-bold uppercase border border-current hover:bg-carbon hover:text-cotton">×</button>

@@ -61,12 +61,19 @@ def brp_dashboard(request):
         or request.build_absolute_uri(reverse("core:gcal_callback"))
     )
 
+    requested_tab = request.GET.get("tab", "courses").strip().lower()
+    if requested_tab not in ("courses", "sync", "presets"):
+        requested_tab = "courses"
+    if brp_preview is not None:
+        requested_tab = "courses"
+
     context = {
         "courses": courses,
         "tasks": tasks,
         "categories": GradingComponent.CATEGORY_CHOICES,
         "max_total_weight": int(MAX_TOTAL_WEIGHT),
         "brp_preview": brp_preview,
+        "active_tab": requested_tab,
         "gcal_connected": bool(pref and pref.gcal_credentials_json),
         "gcal_demo_mode": is_gcal_demo_mode(pref),
         "gcal_oauth_configured": is_gcal_oauth_configured(),

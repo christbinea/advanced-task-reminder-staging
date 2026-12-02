@@ -5,25 +5,25 @@
 <div class="flex flex-col gap-6">
 
   <!-- ROW 1: RED WEDGE HERO POSTER CARD (8 cols) + VERTICAL LOAD TOWER (4 cols) -->
-  <section aria-labelledby="hero-task" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+  <section aria-labelledby="hero-task" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
     <!-- HERO POSTER CARD -->
-    <div class="lg:col-span-8 bg-vellum border-4 border-carbon poster-shadow p-6 sm:p-8 flex flex-col justify-between gap-6 relative overflow-hidden rounded-none">
+    <div class="lg:col-span-8 bg-vellum border-4 border-carbon poster-shadow p-5 sm:p-7 flex flex-col justify-between gap-4 relative overflow-hidden rounded-none">
       <!-- Geometric Vermilion Red Wedge Accent -->
-      <div aria-hidden="true" class="hidden sm:block absolute top-0 right-0 w-36 h-36 bg-vermilion pointer-events-none" style="clip-path: polygon(0 0, 100% 0, 100% 100%);"></div>
+      <div aria-hidden="true" class="hidden sm:block absolute top-0 right-0 w-32 h-32 bg-vermilion pointer-events-none" style="clip-path: polygon(0 0, 100% 0, 100% 100%);"></div>
 
       {% if top_row %}
-        <div class="flex flex-col gap-4 relative z-10 pr-0 sm:pr-24">
-          <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs uppercase tracking-wider">
-            <span class="px-3 py-1 border border-carbon font-bold tabular-nums {% if top_row.level == 'CRITICAL' %}bg-vermilion text-white{% elif top_row.level == 'HIGH' %}bg-cadmium text-carbon{% elif top_row.level == 'MEDIUM' %}bg-blueprint text-white{% else %}bg-cotton text-carbon{% endif %}">
+        <div class="flex flex-col gap-3.5 relative z-10 pr-0 sm:pr-24">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider">
+            <span class="px-2.5 py-1 border border-carbon font-bold tabular-nums {% if top_row.level == 'CRITICAL' %}bg-vermilion text-white{% elif top_row.level == 'HIGH' %}bg-cadmium text-carbon{% elif top_row.level == 'MEDIUM' %}bg-blueprint text-white{% else %}bg-cotton text-carbon{% endif %}">
               PRIORITAS #1 · {{ top_row.score|floatformat:1 }}/100 ({{ top_row.level_label }})
             </span>
             {% if top_row.task.course %}
-              <span class="px-3 py-1 bg-carbon text-cotton font-bold">
+              <span class="px-2.5 py-1 bg-carbon text-cotton font-bold">
                 {% if top_row.task.course.code %}{{ top_row.task.course.code }} · {% endif %}{{ top_row.task.course.name }}
               </span>
             {% endif %}
-            <span class="px-3 py-1 bg-cadmium text-carbon font-bold tabular-nums">
+            <span class="px-2.5 py-1 bg-cadmium text-carbon font-bold tabular-nums">
               {{ top_row.task.weight|floatformat:"-1" }}% BRP
             </span>
             <span class="font-bold tabular-nums {% if top_row.task.is_overdue %}text-vermilion{% else %}text-graphite{% endif %}">
@@ -39,7 +39,7 @@
 
           <p class="text-sm sm:text-base text-graphite max-w-2xl leading-relaxed">
             {% if top_next_checkpoint %}
-              Checkpoint berikutnya: <strong class="text-carbon font-semibold">{{ top_next_checkpoint.title }}</strong>
+              Langkah berikutnya: <strong class="text-carbon font-semibold">{{ top_next_checkpoint.title }}</strong>
               <span class="font-mono text-xs text-graphite">({{ top_next_checkpoint.estimated_minutes }} mnt)</span>.
             {% else %}
               {{ top_row.task.get_category_display }} —
@@ -51,6 +51,19 @@
             {% endif %}
           </p>
         </div>
+
+        {% if top_cp_stats.total > 0 %}
+          <!-- Compact Hero Progress Strip (fills dead air with live checkpoint traction) -->
+          <div class="relative z-10 bg-cotton border-2 border-carbon p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase font-bold">
+              <span class="text-carbon">PROGRES TUGAS #1 · {{ top_cp_stats.done }}/{{ top_cp_stats.total }} CHECKPOINT</span>
+              <span class="text-blueprint tabular-nums">{{ top_cp_stats.percent }}%</span>
+            </div>
+            <div class="w-full h-2.5 bg-vellum border border-carbon overflow-hidden" role="progressbar" aria-valuenow="{{ top_cp_stats.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres tugas prioritas pertama">
+              <div class="h-full bg-blueprint transition-all duration-300" style="width: {{ top_cp_stats.percent }}%"></div>
+            </div>
+          </div>
+        {% endif %}
 
         <!-- Progressive Disclosure: MENGAPA #1? (Full-width aligned flush with divider) -->
         <div id="why-panel" class="hidden relative z-10 bg-cotton border-2 border-carbon border-l-8 border-l-vermilion p-4 font-mono text-xs text-carbon leading-relaxed">
@@ -73,7 +86,7 @@
 
         <div class="flex flex-wrap items-center gap-3 pt-4 border-t-2 border-carbon relative z-10">
           <a href="{% url 'tasks:focus_mode' top_row.task.pk %}"
-             class="inline-flex items-center gap-3 px-6 py-3.5 bg-vermilion text-white border-2 border-carbon hard-offset-sm font-display font-bold uppercase text-sm hover:bg-carbon transition-colors">
+             class="inline-flex items-center gap-3 px-6 py-3 bg-vermilion text-white border-2 border-carbon hard-offset-sm font-display font-bold uppercase text-sm hover:bg-carbon transition-colors">
             <span>Mulai Fokus</span>
             <span aria-hidden="true">→</span>
           </a>
@@ -82,19 +95,19 @@
                   type="button"
                   aria-expanded="false"
                   aria-controls="why-panel"
-                  class="px-4 py-3.5 bg-cotton border-2 border-carbon font-mono text-xs uppercase font-bold text-carbon hover:bg-cadmium transition-colors">
+                  class="uppercase px-4 py-3 bg-cotton border-2 border-carbon font-mono text-xs font-bold text-carbon hover:bg-cadmium transition-colors">
             MENGAPA #1?
           </button>
 
           <a href="{% url 'tasks:task_detail' top_row.task.pk %}"
-             class="px-4 py-3.5 bg-vellum border-2 border-carbon font-mono text-xs uppercase font-bold text-carbon hover:bg-carbon hover:text-cotton transition-colors">
+             class="px-4 py-3 bg-vellum border-2 border-carbon font-mono text-xs uppercase font-bold text-carbon hover:bg-carbon hover:text-cotton transition-colors">
             Kelola Tugas
           </a>
         </div>
       {% else %}
         <!-- EMPTY HERO STATE -->
-        <div class="flex flex-col gap-4 relative z-10 pr-0 sm:pr-24">
-          <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs uppercase tracking-wider">
+        <div class="flex flex-col gap-3.5 relative z-10 pr-0 sm:pr-24">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider">
             <span class="px-3 py-1 bg-carbon text-cadmium font-bold">ANTREAN // 0 AKTIF</span>
             <span class="px-3 py-1 bg-cotton border-2 border-carbon text-carbon font-bold">HARI INI</span>
           </div>
@@ -110,11 +123,11 @@
 
         <div class="flex flex-wrap items-center gap-3 pt-4 border-t-2 border-carbon relative z-10">
           <a href="{% url 'tasks:task_create' %}"
-             class="inline-flex items-center gap-2 px-6 py-3.5 bg-vermilion text-white font-display font-bold uppercase text-sm hover:bg-carbon transition-colors">
+             class="inline-flex items-center gap-2 px-6 py-3 bg-vermilion text-white font-display font-bold uppercase text-sm hover:bg-carbon transition-colors">
             + Buat Tugas Baru
           </a>
           <a href="{% url 'brp:dashboard' %}"
-             class="px-4 py-3.5 bg-cotton border-2 border-carbon font-mono text-xs uppercase font-bold text-carbon hover:bg-cadmium transition-colors">
+             class="px-4 py-3 bg-cotton border-2 border-carbon font-mono text-xs uppercase font-bold text-carbon hover:bg-cadmium transition-colors">
             Atur Matkul &amp; BRP
           </a>
         </div>
@@ -122,9 +135,9 @@
     </div>
 
     <!-- VERTICAL CONSTRUCTIVIST LOAD TOWER -->
-    <div class="lg:col-span-4 flex flex-col gap-6">
+    <div class="lg:col-span-4 flex flex-col gap-4">
       <!-- Top Block: Honest Today's Target vs Total Backlog -->
-      <div class="flex-1 bg-blueprint text-white border-4 border-carbon poster-shadow p-6 flex flex-col justify-between gap-3 rounded-none">
+      <div class="flex-1 bg-blueprint text-white border-4 border-carbon poster-shadow p-5 flex flex-col justify-between gap-2.5 rounded-none">
         <span class="font-mono text-xs uppercase tracking-wider font-bold text-white/90">
           TARGET HARI INI
         </span>
@@ -135,7 +148,7 @@
           <span class="font-mono text-xs uppercase font-bold tracking-wider">
             {{ checkpoints|length }} CHECKPOINT HARI INI
           </span>
-          <div class="border-t-2 border-white/25 pt-2.5 space-y-1.5 font-mono text-[11px] uppercase">
+          <div class="border-t-2 border-white/25 pt-2 space-y-1 font-mono text-[11px] uppercase">
             <div class="flex items-center justify-between gap-2">
               <span class="text-white/80">TOTAL AKTIF ({{ rows|length }} TUGAS)</span>
               <span class="font-bold tabular-nums">{{ total_hours }} jam</span>
@@ -146,7 +159,7 @@
                 {% if last_synced_at %}
                   {{ last_synced_at|date:"d M Y, H:i" }}
                 {% else %}
-                  <a href="{% url 'brp:dashboard' %}" class="underline decoration-cadmium underline-offset-2 hover:text-cadmium">Belum tersambung</a>
+                  <a href="{% url 'brp:dashboard' %}?tab=sync" class="underline decoration-cadmium underline-offset-2 hover:text-cadmium">Belum tersambung</a>
                 {% endif %}
               </span>
             </div>
@@ -156,13 +169,13 @@
 
       <!-- Bottom Block: Crunch Overload Warning OR Controlled Status -->
       {% if crunch %}
-        <div role="alert" class="flex-1 bg-vermilion text-white border-4 border-carbon poster-shadow p-6 flex flex-col justify-between gap-3 relative overflow-hidden rounded-none">
-          <div aria-hidden="true" class="h-3.5 constructivist-stripes bg-cadmium border-y-2 border-carbon -mx-6"></div>
+        <div role="alert" class="bg-vermilion text-white border-4 border-carbon poster-shadow p-5 flex flex-col justify-between gap-2.5 relative overflow-hidden rounded-none">
+          <div aria-hidden="true" class="h-3 constructivist-stripes bg-cadmium border-y-2 border-carbon -mx-5"></div>
           <span class="font-mono text-xs uppercase tracking-wider font-bold">
             MINGGU PADAT · MINGGU {{ crunch_peak.week }} / {{ crunch_peak.year }}
           </span>
           <div class="flex items-baseline gap-2">
-            <span class="font-mono font-bold text-4xl tabular-nums leading-none">{{ crunch_peak.hours }} jam</span>
+            <span class="font-mono font-bold text-3xl sm:text-4xl tabular-nums leading-none">{{ crunch_peak.hours }} jam</span>
             <span class="font-mono text-xs uppercase text-white/90">/ BATAS 25 JAM</span>
           </div>
           {% if crunch|length > 1 %}
@@ -172,25 +185,25 @@
               {% endfor %}
             </p>
           {% endif %}
-          <span class="font-mono text-xs uppercase bg-carbon text-cadmium px-2.5 py-1 self-start font-bold">
+          <span class="font-mono text-[11px] uppercase bg-carbon text-cadmium px-2.5 py-1 self-start font-bold">
             PERINGATAN BEBAN TINGGI
           </span>
         </div>
       {% else %}
-        <div class="flex-1 bg-carbon text-cotton border-4 border-carbon poster-shadow p-6 flex flex-col justify-between gap-3 rounded-none">
+        <div class="bg-carbon text-cotton border-4 border-carbon poster-shadow p-5 flex flex-col justify-between gap-2.5 rounded-none">
           <span class="font-mono text-xs uppercase tracking-wider font-bold text-cadmium">
             STATUS BEBAN MINGGUAN
           </span>
           <div>
-            <div class="font-display font-extrabold uppercase text-2xl leading-tight">
+            <div class="font-display font-extrabold uppercase text-xl sm:text-2xl leading-tight">
               BEBAN MINGGUAN AMAN
             </div>
-            <p class="font-mono text-[11px] uppercase text-cotton/75 mt-1.5">
+            <p class="font-mono text-[11px] uppercase text-cotton/75 mt-1">
               Tidak ada minggu melampaui ambang 25 jam.
             </p>
           </div>
-          <a href="{% url 'brp:dashboard' %}"
-             class="inline-flex items-center gap-2 self-start px-3.5 py-2 bg-cadmium text-carbon font-mono text-xs uppercase font-bold hover:bg-cotton transition-colors">
+          <a href="{% url 'brp:dashboard' %}?tab=sync"
+             class="inline-flex items-center gap-2 self-start px-3 py-1.5 bg-cadmium text-carbon font-mono text-xs uppercase font-bold hover:bg-cotton transition-colors">
             <span>Atur Matkul &amp; Sync</span>
             <span aria-hidden="true">→</span>
           </a>

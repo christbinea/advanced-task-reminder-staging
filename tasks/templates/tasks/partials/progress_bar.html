@@ -4,17 +4,17 @@
   <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
     <div class="flex flex-wrap items-center gap-2">
       <span class="font-display font-bold uppercase text-sm text-carbon tracking-wide">Progres Tugas</span>
-      <span class="px-2.5 py-0.5 border-2 border-carbon font-mono text-[11px] uppercase font-bold {% if task.status == 'DONE' %}bg-emerald-700 text-white{% elif task.status == 'IN_PROGRESS' %}bg-blueprint text-white{% elif task.status == 'ARCHIVED' %}bg-cotton text-graphite{% else %}bg-cadmium text-carbon{% endif %}">
+      <span class="px-2.5 py-0.5 border-2 border-carbon font-mono text-[11px] uppercase font-bold {% if task.status == 'DONE' %}bg-carbon text-cadmium{% elif task.status == 'IN_PROGRESS' %}bg-blueprint text-white{% elif task.status == 'ARCHIVED' %}bg-cotton text-graphite{% else %}bg-cadmium text-carbon{% endif %}">
         {{ task.get_status_display }}
       </span>
       {% if cp_stat.total > 0 %}
         <span class="font-mono text-xs font-bold text-graphite tabular-nums uppercase">{{ cp_stat.done }}/{{ cp_stat.total }} langkah</span>
       {% endif %}
     </div>
-    <span class="font-mono text-base font-bold {% if cp_stat.percent == 100 %}text-emerald-700{% else %}text-blueprint{% endif %} tabular-nums">{{ cp_stat.percent }}%</span>
+    <span class="font-mono text-base font-bold text-blueprint tabular-nums">{{ cp_stat.percent }}%</span>
   </div>
   <div class="w-full h-4 bg-cotton border-2 border-carbon overflow-hidden" role="progressbar" aria-valuenow="{{ cp_stat.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres penyelesaian tugas">
-    <div class="h-full transition-all duration-300 {% if cp_stat.percent == 100 %}bg-emerald-700{% else %}bg-blueprint{% endif %}" style="width: {{ cp_stat.percent }}%"></div>
+    <div class="h-full transition-all duration-300 bg-blueprint" style="width: {{ cp_stat.percent }}%"></div>
   </div>
 </div>
 {% endwith %}

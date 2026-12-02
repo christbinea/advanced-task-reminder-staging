@@ -271,6 +271,30 @@ textarea {
 }
 
 /* ==========================================================================
+   Constructivist Coaching Box & Disclosure Helpers
+   ========================================================================== */
+.atr-coaching-box.bg-emerald-50 {
+  background-color: var(--atr-cotton) !important;
+}
+.atr-coaching-box.bg-rose-50 {
+  background-color: var(--atr-primary-soft) !important;
+}
+.atr-coaching-box.bg-slate-50 {
+  background-color: var(--atr-vellum) !important;
+}
+.atr-overdue-active.ring-rose-500 {
+  --tw-ring-color: var(--atr-vermilion) !important;
+}
+
+details > summary .atr-chevron {
+  display: inline-block;
+  transition: transform 140ms ease;
+}
+details[open] > summary .atr-chevron {
+  transform: rotate(180deg);
+}
+
+/* ==========================================================================
    Reduced Motion Preference
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {

@@ -16,10 +16,10 @@ DATETIME_INPUT_FORMATS = [
 
 INPUT_CLASS = (
     "w-full rounded-none border-2 border-carbon bg-cotton px-3 py-2 text-sm "
-    "text-carbon placeholder:text-graphite focus:border-vermilion focus:outline-none "
-    "focus:ring-2 focus:ring-vermilion/20"
+    "text-carbon placeholder:text-graphite focus:border-blueprint focus:bg-vellum focus:outline-none "
+    "focus:ring-2 focus:ring-blueprint/20"
 )
-CHECKBOX_CLASS = "h-4 w-4 rounded-none border-2 border-carbon text-vermilion accent-vermilion focus:ring-vermilion"
+CHECKBOX_CLASS = "h-4 w-4 rounded-none border-2 border-carbon text-blueprint accent-blueprint focus:ring-blueprint"
 
 
 class TaskForm(forms.ModelForm):
@@ -37,7 +37,7 @@ class TaskForm(forms.ModelForm):
             attrs={"type": "datetime-local", "class": INPUT_CLASS},
         ),
         label="Tenggat Waktu (Deadline)",
-        help_text="Gunakan tombol cepat di bawah atau pilih tanggal & jam secara manual.",
+        help_text="Pilih cepat di atas atau atur tanggal & jam secara manual.",
     )
     auto_generate_checkpoints = forms.BooleanField(
         required=False,
@@ -83,7 +83,7 @@ class TaskForm(forms.ModelForm):
         help_texts = {
             "course": "Opsional. Pilih mata kuliah atau klik '+ Tambah Mata Kuliah' di kanan atas.",
             "component": "Dicocokkan otomatis dari BRP sesuai mata kuliah & judul. Bisa diganti manual kapan saja.",
-            "deadline": "Gunakan tombol cepat di bawah atau pilih tanggal & jam secara manual.",
+            "deadline": "Pilih cepat di atas atau atur tanggal & jam secara manual.",
             "estimated_minutes": "Perkiraan total waktu pengerjaan. Klik chip durasi cepat agar lebih praktis.",
             "weight_percentage": "Terisi otomatis dari BRP jika cocok, atau ubah manual (biarkan 0% jika belum tahu).",
             "difficulty": "Pilih skala 1–5 sesuai perkiraan kerumitan tugas.",

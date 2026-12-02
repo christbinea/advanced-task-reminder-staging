@@ -36,6 +36,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from brp.models import Course
 from brp.services.matcher import get_task_weight_info, match_task_to_brp
+from core.models import UserPreference
 from tasks.forms import CheckpointForm, TaskForm
 from tasks.models import (
     Checkpoint,
@@ -208,9 +209,9 @@ def task_list(request):
     urgency_filter = request.GET.get("urgency", "").strip().lower()
     if urgency_filter not in VALID_TASK_URGENCIES:
         urgency_filter = ""
-    sort = request.GET.get("sort", "deadline").strip()
+    sort = request.GET.get("sort", "priority").strip()
     if sort not in VALID_TASK_SORTS:
-        sort = "deadline"
+        sort = "priority"
 
     now = timezone.now()
     soon_cutoff = now + timedelta(hours=48)
@@ -280,6 +281,14 @@ def task_list(request):
         "active": int(raw_stats["active"] or 0),
         "done": int(raw_stats["done"] or 0),
     }
+    scheduled_count = max(0, stats["active"] - stats["overdue"] - stats["due_soon"])
+    capacity_buckets = {
+        "overdue": stats["overdue"],
+        "due_soon": stats["due_soon"],
+        "scheduled": scheduled_count,
+        "done": stats["done"],
+        "total": stats["overdue"] + stats["due_soon"] + scheduled_count + stats["done"],
+    }
 
     has_active_filters = bool(
         q
@@ -303,6 +312,7 @@ def task_list(request):
             "urgency": urgency_filter,
             "has_active_filters": has_active_filters,
             "stats": stats,
+            "capacity_buckets": capacity_buckets,
         },
     )
 
@@ -773,7 +783,7 @@ def _checkpoint_form_error_response(request, task: Task, error_msg: str):
     """Returns inline HTMX error targeting #checkpoint-form-error or flashes message on non-HTMX."""
     if _is_htmx(request):
         resp = HttpResponse(
-            format_html('<p role="alert" class="text-xs text-rose-700 font-medium">{}</p>', error_msg),
+            format_html('<p role="alert" class="font-mono text-xs text-vermilion font-bold">{}</p>', error_msg),
             status=400,
         )
         resp["HX-Retarget"] = "#checkpoint-form-error"
@@ -1301,7 +1311,7 @@ def _reminder_htmx_error_response(pk: int, error_msg: str) -> HttpResponse:
     """Returns inline HTMX error targeting #reminder-error-<pk> while keeping the card intact."""
     resp = HttpResponse(
         format_html(
-            '<div role="alert" class="rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-800 font-semibold">{}</div>',
+            '<div role="alert" class="rounded-none border-2 border-carbon border-l-8 border-l-vermilion bg-[#FDECE8] px-3 py-2 font-mono text-xs text-carbon font-bold">{}</div>',
             error_msg,
         ),
         status=400,
@@ -1309,6 +1319,13 @@ def _reminder_htmx_error_response(pk: int, error_msg: str) -> HttpResponse:
     resp["HX-Retarget"] = f"#reminder-error-{pk}"
     resp["HX-Reswap"] = "innerHTML"
     return resp
+
+
+COACHING_TONE_LABELS = {
+    "friendly": "Ramah",
+    "strict": "Tegas",
+    "minimal": "Ringkas",
+}
 
 
 def _get_inbox_context(user, now=None) -> dict:
@@ -1335,12 +1352,15 @@ def _get_inbox_context(user, now=None) -> dict:
         ).order_by("-scheduled_for")[:20]
     )
     active_alert_count = active_due_reminders_qs(user, now=current_now).count()
+    current_tone = get_user_coaching_tone(user)
     return {
         "active_reminders": active_reminders,
         "snoozed_reminders": snoozed_reminders,
         "closed_reminders": closed_reminders,
         "max_snooze_count": MAX_SNOOZE_COUNT,
         "active_alert_count": active_alert_count,
+        "current_coaching_tone": current_tone,
+        "current_coaching_tone_label": COACHING_TONE_LABELS.get(current_tone, "Ramah"),
     }
 
 
@@ -1672,10 +1692,18 @@ def telegram_webhook_view(request, secret: str):
 @login_required
 @require_http_methods(["GET", "POST"])
 def preview_coaching_tone(request):
-    """HTMX preview of Friendly, Strict, or Minimal adaptive coaching copy (F4.5)."""
+    """HTMX preview (and optional preference save) of Friendly, Strict, or Minimal coaching copy (F4.5)."""
     tone = (request.POST.get("tone") or request.GET.get("tone") or "friendly").strip().lower()
     if tone not in ("friendly", "strict", "minimal"):
         tone = "friendly"
+
+    tone_saved = False
+    if request.method == "POST" and request.POST.get("save") == "1":
+        UserPreference.objects.update_or_create(
+            user=request.user,
+            defaults={"coaching_tone": tone},
+        )
+        tone_saved = True
 
     now = timezone.now()
     sample_reminder = (
@@ -1704,12 +1732,23 @@ def preview_coaching_tone(request):
         )
 
     message_text, source = generate_coaching_message(sample_reminder, user_tone=tone, now=now)
-    return render(
+    current_tone = get_user_coaching_tone(request.user)
+    resp = render(
         request,
         "tasks/alerts/partials/coaching_preview.html",
         {
             "tone": tone,
             "source": source,
             "message": message_text,
+            "tone_saved": tone_saved,
+            "current_coaching_tone": current_tone,
+            "tone_label": COACHING_TONE_LABELS.get(tone, "Ramah"),
         },
     )
+    if tone_saved:
+        _attach_toast(
+            resp,
+            f"Gaya coaching '{COACHING_TONE_LABELS.get(tone, tone)}' berhasil disimpan!",
+            tone="success",
+        )
+    return resp
