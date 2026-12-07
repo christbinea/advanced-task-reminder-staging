@@ -5,7 +5,7 @@
 <div class="space-y-6">
   {% include "tasks/alerts/partials/alert_hub_tabs.html" %}
   <!-- ARCHITECTURAL HERO STRIP (Tier 1 Anchor) -->
-  <section aria-labelledby="inbox-heading" class="bg-vellum border-4 border-carbon hard-offset overflow-hidden">
+  <section aria-labelledby="inbox-heading" data-rb-crosshair data-rb-reveal class="relative bg-vellum border-4 border-carbon hard-offset overflow-hidden">
     <div aria-hidden="true" class="flex h-1.5 w-full border-b-2 border-carbon">
       <span class="w-1/3 bg-vermilion"></span>
       <span class="w-2/3 bg-carbon"></span>
@@ -13,15 +13,15 @@
     <div class="grid grid-cols-1 lg:grid-cols-12">
       <div class="lg:col-span-8 p-5 sm:p-6 border-b-4 lg:border-b-0 lg:border-r-4 border-carbon blueprint-grid flex flex-col justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="font-mono text-xs uppercase font-bold text-blueprint tracking-widest">PUSAT NOTIFIKASI // PENGINGAT</span>
-          <span class="font-mono text-[11px] uppercase font-bold px-2 py-0.5 bg-carbon text-cadmium">3 TAHAP PENGINGAT</span>
+          <span data-rb-decrypt class="font-mono text-xs uppercase font-bold text-blueprint tracking-widest">PUSAT NOTIFIKASI // PENGINGAT</span>
+          <span data-rb-shiny class="font-mono text-[11px] uppercase font-bold px-2 py-0.5 bg-carbon text-cadmium">3 TAHAP PENGINGAT</span>
         </div>
 
         <div class="space-y-1.5">
-          <h1 id="inbox-heading" class="font-display font-extrabold uppercase text-3xl sm:text-4xl text-carbon tracking-tight leading-none">
+          <h1 id="inbox-heading" data-rb-split class="font-display font-extrabold uppercase text-3xl sm:text-4xl text-carbon tracking-tight leading-none">
             Kotak Pengingat
           </h1>
-          <p class="font-sans text-sm text-graphite max-w-xl leading-relaxed">
+          <p data-rb-blur class="font-sans text-sm text-graphite max-w-xl leading-relaxed">
             Kelola pengingat checkpoint bertingkat, penundaan terukur, dan preferensi gaya coaching adaptif.
           </p>
         </div>
@@ -31,21 +31,23 @@
         <div class="grid grid-cols-3 gap-3 border-b-2 border-carbon pb-3">
           <div class="flex flex-col">
             <span class="font-mono text-[11px] uppercase font-bold text-vermilion">Aktif</span>
-            <span class="font-mono font-bold text-3xl text-vermilion tabular-nums leading-tight mt-0.5">{{ active_reminders|length }}</span>
+            <span data-rb-countup class="font-mono font-bold text-3xl text-vermilion tabular-nums leading-tight mt-0.5">{{ active_reminders|length }}</span>
           </div>
           <div class="flex flex-col">
             <span class="font-mono text-[11px] uppercase font-bold text-blueprint">Ditunda</span>
-            <span class="font-mono font-bold text-3xl text-blueprint tabular-nums leading-tight mt-0.5">{{ snoozed_reminders|length }}</span>
+            <span data-rb-countup class="font-mono font-bold text-3xl text-blueprint tabular-nums leading-tight mt-0.5">{{ snoozed_reminders|length }}</span>
           </div>
           <div class="flex flex-col">
             <span class="font-mono text-[11px] uppercase font-bold text-graphite">Riwayat</span>
-            <span class="font-mono font-bold text-3xl text-carbon tabular-nums leading-tight mt-0.5">{{ closed_reminders|length }}</span>
+            <span data-rb-countup class="font-mono font-bold text-3xl text-carbon tabular-nums leading-tight mt-0.5">{{ closed_reminders|length }}</span>
           </div>
         </div>
 
         <form method="post" action="{% url 'alerts:process_now' %}">
           {% csrf_token %}
           <button type="submit"
+                  data-rb-magnet
+                  data-rb-glare
                   class="uppercase w-full min-h-[40px] inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-vellum hover:bg-carbon hover:text-cotton text-carbon font-mono font-bold text-xs tracking-wider border-2 border-carbon hard-offset-sm transition-colors">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
@@ -62,7 +64,7 @@
   {% include "tasks/alerts/partials/inbox_sections.html" with include_oob_nav_badge=False %}
 
   <!-- SECONDARY COLLAPSIBLE ADAPTIVE COACHING PREFERENCE PANEL (Tier 2 shadowless) -->
-  <details id="coaching-settings-drawer" class="bg-vellum border-2 border-carbon">
+  <details id="coaching-settings-drawer" data-rb-reveal class="bg-vellum border-2 border-carbon">
     <summary class="list-none cursor-pointer select-none px-5 py-3.5 bg-carbon text-cotton flex flex-wrap items-center justify-between gap-2 hover:bg-blueprint transition-colors">
       <div class="flex flex-wrap items-center gap-2.5">
         <span class="font-display font-bold uppercase tracking-wider text-sm">Gaya Coaching Adaptif</span>
@@ -134,7 +136,7 @@
       </div>
 
       <div id="coaching-preview-box" class="mt-4">
-        <p class="font-sans text-xs text-graphite bg-cotton border border-dashed border-carbon/45 px-4 py-3">
+        <p data-rb-blur class="font-sans text-xs text-graphite bg-cotton border border-dashed border-carbon/45 px-4 py-3">
           Klik salah satu tombol gaya di atas untuk melihat contoh pesan pengingat dan menyimpannya sebagai preferensi utamamu.
         </p>
       </div>
@@ -169,6 +171,9 @@
           const panel = container.querySelector('#inbox-panel-' + btn.dataset.inboxTab);
           if (panel) {
             panel.classList.toggle('hidden', !isKey);
+            if (isKey) {
+              window.ATRBits?.mount(panel);
+            }
           }
         });
       }

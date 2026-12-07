@@ -1,0 +1,507 @@
+/* ==========================================================================
+   ATR × React Bits — Constructivist Press Motion & Micro-Interaction Layer
+   Palette: Cotton #F5F1E8 | Vellum #FCFBF7 | Carbon #121316 |
+            Graphite #474A52 | Vermilion #C42B14 | Blueprint #0F4C81 | Cadmium #F2B705
+   ========================================================================== */
+
+:root {
+  --rb-cotton: #F5F1E8;
+  --rb-vellum: #FCFBF7;
+  --rb-carbon: #121316;
+  --rb-graphite: #474A52;
+  --rb-vermilion: #C42B14;
+  --rb-blueprint: #0F4C81;
+  --rb-cadmium: #F2B705;
+  --rb-ease-spring: cubic-bezier(0.22, 1.25, 0.36, 1);
+  --rb-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Isolate body stacking context so fixed -z-10 ambient canvas layers render
+   above body background (#F5F1E8) and behind <header> / <main>. */
+body {
+  isolation: isolate;
+}
+
+.rb-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   1. SplitText (data-rb-split) & BlurText (data-rb-blur)
+   -------------------------------------------------------------------------- */
+.rb-split-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.rb-split-piece {
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+.rb-split-piece.rb-split-init {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+}
+
+.rb-split-piece.rb-split-init.rb-split-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 380ms var(--rb-ease-out) var(--rb-split-delay, 0ms),
+    transform 420ms var(--rb-ease-out) var(--rb-split-delay, 0ms);
+}
+
+.rb-split-piece.rb-split-settled {
+  opacity: 1;
+  transform: none;
+}
+
+.rb-blur-piece {
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+.rb-blur-piece.rb-blur-init {
+  opacity: 0;
+  filter: blur(7px);
+  transform: translate3d(0, 6px, 0);
+}
+
+.rb-blur-piece.rb-blur-init.rb-blur-in {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 400ms var(--rb-ease-out) var(--rb-blur-delay, 0ms),
+    filter 440ms var(--rb-ease-out) var(--rb-blur-delay, 0ms),
+    transform 420ms var(--rb-ease-out) var(--rb-blur-delay, 0ms);
+}
+
+.rb-blur-piece.rb-blur-settled {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   2. DecryptedText (data-rb-decrypt) & ShinyText (data-rb-shiny)
+   -------------------------------------------------------------------------- */
+.rb-decrypting {
+  letter-spacing: inherit;
+}
+
+:where(.rb-shiny) {
+  position: relative;
+  overflow: hidden;
+}
+
+.rb-shiny::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -45%;
+  width: 42%;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(252, 251, 247, 0.14) 35%,
+    rgba(252, 251, 247, 0.52) 50%,
+    rgba(252, 251, 247, 0.14) 65%,
+    transparent 100%
+  );
+  transform: translateX(-120%) skewX(-18deg);
+  animation: rbShinySweep 3.8s var(--rb-ease-out) infinite;
+}
+
+@keyframes rbShinySweep {
+  0%, 58% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(420%) skewX(-18deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Reveal & Stagger (data-rb-reveal, data-rb-stagger)
+   -------------------------------------------------------------------------- */
+.rb-reveal-init {
+  opacity: 0;
+  transform: translate3d(var(--rb-rx, 0px), var(--rb-ry, 16px), 0);
+}
+
+.rb-reveal-init.rb-reveal-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 420ms var(--rb-ease-out) var(--rb-rdelay, 0ms),
+    transform 460ms var(--rb-ease-out) var(--rb-rdelay, 0ms);
+}
+
+.rb-reveal-settled {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   4. GlareHover (data-rb-glare)
+   -------------------------------------------------------------------------- */
+:where(.rb-glare) {
+  position: relative;
+  overflow: hidden;
+}
+
+.rb-glare-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.rb-glare-band {
+  position: absolute;
+  top: -35%;
+  bottom: -35%;
+  left: -55%;
+  width: 52%;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(252, 251, 247, 0.12) 28%,
+    rgba(252, 251, 247, 0.45) 50%,
+    rgba(252, 251, 247, 0.12) 72%,
+    transparent 100%
+  );
+  transform: translateX(0%) rotate(-24deg);
+  will-change: transform, opacity;
+}
+
+.rb-glare-layer.is-sweeping-fwd .rb-glare-band {
+  animation: rbGlareSweepFwd 540ms var(--rb-ease-out) forwards;
+}
+
+.rb-glare-layer.is-sweeping-rev .rb-glare-band {
+  animation: rbGlareSweepRev 540ms var(--rb-ease-out) forwards;
+}
+
+@keyframes rbGlareSweepFwd {
+  0% {
+    opacity: 0;
+    transform: translateX(-40%) rotate(-24deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(340%) rotate(-24deg);
+  }
+}
+
+@keyframes rbGlareSweepRev {
+  0% {
+    opacity: 0;
+    transform: translateX(340%) rotate(-24deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-40%) rotate(-24deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. SpotlightCard (data-rb-spotlight)
+   -------------------------------------------------------------------------- */
+:where(.rb-spotlight) {
+  position: relative;
+}
+
+.rb-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: var(--rb-spotlight-opacity, 0);
+  background: radial-gradient(
+    260px circle at var(--rb-mx, 50%) var(--rb-my, 50%),
+    var(--rb-spotlight-color, rgba(242, 183, 5, 0.16)),
+    transparent 72%
+  );
+  transition: opacity 220ms ease;
+}
+
+/* --------------------------------------------------------------------------
+   6. TiltedCard (data-rb-tilt) & Magnet (data-rb-magnet) & Dock (data-rb-dock)
+   -------------------------------------------------------------------------- */
+.rb-tilt {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.rb-magnet {
+  will-change: transform;
+}
+
+.rb-dock > a,
+.rb-dock > button,
+.rb-dock a,
+.rb-dock button {
+  transition:
+    transform 220ms var(--rb-ease-spring),
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+/* --------------------------------------------------------------------------
+   7. Crosshair Drafting Canvas (data-rb-crosshair)
+   -------------------------------------------------------------------------- */
+:where(.rb-crosshair-host) {
+  position: relative;
+}
+
+.rb-crosshair-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* --------------------------------------------------------------------------
+   8. PillNav (data-rb-pill-nav) & RubberSegment (data-rb-rubber-segment)
+   -------------------------------------------------------------------------- */
+:where(.rb-pill-nav) {
+  position: relative;
+}
+
+.rb-pill-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 3px;
+  pointer-events: none;
+  z-index: 3;
+  background-color: var(--rb-pill-color, var(--rb-vermilion));
+  box-shadow: 0 -2px 8px var(--rb-pill-glow, rgba(196, 43, 20, 0.22));
+  opacity: 0;
+  will-change: transform, width, opacity;
+  transition:
+    transform 320ms var(--rb-ease-spring),
+    width 300ms var(--rb-ease-spring),
+    opacity 160ms ease;
+}
+
+.rb-pill-indicator.is-instant {
+  transition: none !important;
+}
+
+:where(.rb-rubber-segment) {
+  position: relative;
+}
+
+.rb-rubber-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 2;
+  border: 2px solid var(--rb-vermilion);
+  background: rgba(242, 183, 5, 0.14);
+  box-sizing: border-box;
+  opacity: 0;
+  will-change: transform, width, height, opacity;
+  transition:
+    transform 300ms var(--rb-ease-spring),
+    width 260ms var(--rb-ease-spring),
+    height 260ms var(--rb-ease-spring),
+    opacity 150ms ease;
+}
+
+.rb-rubber-thumb.is-stretching {
+  transition:
+    transform 120ms var(--rb-ease-out),
+    width 120ms var(--rb-ease-out),
+    height 120ms var(--rb-ease-out),
+    opacity 120ms ease;
+}
+
+.rb-rubber-thumb.is-instant {
+  transition: none !important;
+}
+
+.rb-rubber-segment [data-rb-pressed] {
+  transform: scale(0.96);
+}
+
+/* --------------------------------------------------------------------------
+   9. Micro-Interactions: SloshGauge Bar, SpringCheck, BellBadge, SwipeToast
+   -------------------------------------------------------------------------- */
+:where(.rb-slosh-fill),
+:where(.rb-slosh-segment) {
+  position: relative;
+  overflow: hidden;
+}
+
+.rb-slosh-fill {
+  transition: width 540ms var(--rb-ease-out);
+}
+
+.rb-slosh-fill::after,
+.rb-slosh-segment::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 15%,
+    rgba(252, 251, 247, 0.28) 45%,
+    rgba(242, 183, 5, 0.28) 55%,
+    transparent 85%
+  );
+  transform: translateX(-100%);
+  animation: rbSloshShimmer 2.8s ease-in-out infinite;
+}
+
+@keyframes rbSloshShimmer {
+  0%, 35% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+.rb-spring-check {
+  transform-origin: center;
+  transition: transform 140ms var(--rb-ease-out);
+}
+
+.rb-spring-check:active {
+  transform: scale(0.92);
+}
+
+.rb-spring-check.rb-spring-pop {
+  animation: rbSpringPop 380ms var(--rb-ease-spring);
+}
+
+@keyframes rbSpringPop {
+  0% {
+    transform: scale(0.84);
+  }
+  45% {
+    transform: scale(1.22);
+  }
+  75% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.rb-bell-badge {
+  transform-origin: 50% 10%;
+}
+
+.rb-bell-badge.rb-bell-ring {
+  animation: rbBellRing 720ms var(--rb-ease-out);
+}
+
+@keyframes rbBellRing {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  15% {
+    transform: rotate(-14deg) scale(1.14);
+  }
+  32% {
+    transform: rotate(12deg) scale(1.1);
+  }
+  50% {
+    transform: rotate(-9deg) scale(1.06);
+  }
+  68% {
+    transform: rotate(6deg) scale(1.03);
+  }
+  84% {
+    transform: rotate(-3deg) scale(1.01);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.rb-swipe-toast.rb-swipe-toast-in:not(.atr-toast-exit):not(.atr-flash-exit) {
+  animation: rbSwipeToastIn 360ms var(--rb-ease-spring) both;
+}
+
+@keyframes rbSwipeToastIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(18px, -4px, 0) scale(0.96);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(-2px, 0, 0) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   10. Full Reduced Motion Support
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .rb-split-piece,
+  .rb-split-piece.rb-split-init,
+  .rb-blur-piece,
+  .rb-blur-piece.rb-blur-init,
+  .rb-reveal-init {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+
+  .rb-shiny::after,
+  .rb-glare-layer,
+  .rb-slosh-fill::after,
+  .rb-slosh-segment::after,
+  .rb-crosshair-canvas {
+    display: none !important;
+    animation: none !important;
+  }
+
+  .rb-slosh-fill,
+  .rb-pill-indicator,
+  .rb-rubber-thumb,
+  .rb-dock a,
+  .rb-dock button,
+  .rb-spring-check,
+  .rb-spotlight::before {
+    transition: none !important;
+  }
+
+  .rb-spring-check.rb-spring-pop,
+  .rb-bell-badge.rb-bell-ring,
+  .rb-swipe-toast.rb-swipe-toast-in {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

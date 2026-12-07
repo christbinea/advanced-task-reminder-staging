@@ -1,19 +1,20 @@
 {% extends "base.html" %}
+{% load task_ux %}
 {% block title %}Manajemen BRP &amp; Sync — ATR{% endblock %}
 
 {% block content %}
 <div class="space-y-6">
 
     <!-- 1. SLIM ARCHITECTURAL MASTHEAD (Tier 1 Anchor) -->
-    <section aria-labelledby="brp-heading" class="bg-vellum border-4 border-carbon hard-offset blueprint-grid p-5 sm:p-6">
+    <section aria-labelledby="brp-heading" data-rb-reveal data-rb-crosshair class="relative bg-vellum border-4 border-carbon hard-offset blueprint-grid p-5 sm:p-6">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div class="space-y-2">
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-mono text-xs uppercase font-bold text-blueprint tracking-widest">
+                    <span data-rb-decrypt class="font-mono text-xs uppercase font-bold text-blueprint tracking-widest">
                         MATA KULIAH // BOBOT BRP &amp; SINKRONISASI
                     </span>
                     <span class="font-mono text-[11px] uppercase font-bold px-2.5 py-0.5 bg-carbon text-cadmium tabular-nums">
-                        {{ courses|length }} MATKUL · {{ tasks|length }} TUGAS
+                        <span data-rb-countup>{{ courses|length }}</span> MATKUL · <span data-rb-countup>{{ tasks|length }}</span> TUGAS
                     </span>
                     {% if gcal_connected %}
                         <span class="font-mono text-[11px] uppercase font-bold px-2.5 py-0.5 bg-blueprint text-white">
@@ -22,9 +23,9 @@
                     {% endif %}
                 </div>
                 <h1 id="brp-heading" class="font-display font-extrabold uppercase text-3xl sm:text-4xl text-carbon tracking-tight leading-none">
-                    BRP <span class="text-vermilion">//</span> BOBOT &amp; SINKRON
+                    <span data-rb-split>BRP</span> <span class="text-vermilion">//</span> <span data-rb-split>BOBOT &amp; SINKRON</span>
                 </h1>
-                <p class="font-sans text-sm text-graphite max-w-2xl leading-relaxed">
+                <p data-rb-blur class="font-sans text-sm text-graphite max-w-2xl leading-relaxed">
                     Kelola mata kuliah, ekstrak bobot dari BRP PDF/teks, sinkronkan kalender SCELE (.ics) &amp; Google Calendar, atau impor preset Fasilkom.
                 </p>
             </div>
@@ -32,7 +33,7 @@
     </section>
 
     <!-- 2. 3-TAB WORKSPACE NAVIGATION (Tier 2 shadowless) -->
-    <nav aria-label="Navigasi bagian BRP" role="tablist" class="bg-vellum border-2 border-carbon p-2 flex flex-wrap gap-2 font-mono text-xs uppercase font-bold">
+    <nav aria-label="Navigasi bagian BRP" role="tablist" data-rb-pill-nav class="bg-vellum border-2 border-carbon p-2 flex flex-wrap gap-2 font-mono text-xs uppercase font-bold">
         <button type="button"
                 id="brp-tab-courses"
                 role="tab"
@@ -79,10 +80,12 @@
         {% if brp_preview %}
         <!-- AUTO-EXTRACT PREVIEW PANEL (Tier 1 Focal Alert) -->
         <section id="brp-preview-panel"
+                 data-rb-reveal
+                 data-rb-crosshair
                  data-existing-weight="{{ brp_preview.existing_total_weight }}"
                  data-max-weight="{{ max_total_weight }}"
                  aria-labelledby="preview-dossier-heading"
-                 class="scroll-mt-32 border-4 border-vermilion bg-vellum hard-offset">
+                 class="relative scroll-mt-32 border-4 border-vermilion bg-vellum hard-offset">
             <div class="px-5 py-4 bg-blueprint text-white border-b-4 border-carbon flex flex-wrap items-start justify-between gap-4">
                 <div class="space-y-1.5">
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-cadmium text-carbon border-2 border-carbon font-mono text-[11px] font-bold uppercase tracking-wider">
@@ -206,6 +209,8 @@
                         Batalkan Pratinjau
                     </button>
                     <button type="submit" id="confirm-brp-save-btn"
+                            data-rb-magnet
+                            data-rb-glare
                             class="uppercase min-h-[40px] inline-flex items-center px-6 py-2 bg-vermilion hover:bg-carbon text-white border-2 border-carbon hard-offset-sm font-display font-bold text-xs sm:text-sm tracking-wide transition-colors">
                         Simpan ke BRP
                     </button>
@@ -218,7 +223,7 @@
         {% endif %}
 
         <!-- COLLAPSIBLE ADD COURSE DRAWER (Tier 2 shadowless) -->
-        <details id="add-course-drawer" {% if not courses %}open{% endif %} class="bg-vellum border-2 border-carbon">
+        <details id="add-course-drawer" data-rb-reveal {% if not courses %}open{% endif %} class="bg-vellum border-2 border-carbon">
             <summary class="list-none cursor-pointer select-none px-5 py-3.5 bg-carbon text-cotton flex flex-wrap items-center justify-between gap-2 hover:bg-blueprint transition-colors">
                 <span class="font-display font-bold uppercase tracking-wider text-sm inline-flex items-center gap-2">
                     <span class="px-2 py-0.5 bg-cadmium text-carbon font-mono text-xs font-bold">+</span>
@@ -249,6 +254,8 @@
                     </div>
                     <div class="md:col-span-2">
                         <button type="submit"
+                                data-rb-magnet
+                                data-rb-glare
                                 class="uppercase w-full min-h-[40px] px-4 py-2 bg-vermilion hover:bg-carbon text-white border-2 border-carbon font-display font-bold text-xs tracking-wide transition-colors">
                             + Tambah Matkul
                         </button>
@@ -263,11 +270,15 @@
                 <h2 class="font-display font-extrabold uppercase text-lg sm:text-xl text-carbon tracking-tight">
                     DAFTAR MATA KULIAH <span class="text-vermilion">//</span> KOMPONEN BRP
                 </h2>
-                <div aria-hidden="true" class="hidden sm:block flex-1 h-2 hatch-band border border-carbon/40 bg-vellum max-w-xs"></div>
+                <div aria-hidden="true" class="hidden sm:flex flex-1 h-2 border border-carbon max-w-xs overflow-hidden">
+                    <span class="w-2/3 bg-carbon"></span>
+                    <span class="w-1/3 bg-cadmium"></span>
+                </div>
             </div>
 
+            <div data-rb-stagger data-rb-stagger-step="45" class="space-y-5">
             {% for course in courses %}
-                <article class="bg-vellum border-2 border-carbon">
+                <article data-rb-spotlight class="bg-vellum border-2 border-carbon">
                     <!-- Course Header Bar (Inter Bold title for clean readability) -->
                     <div class="px-5 py-4 bg-carbon text-cotton border-b-2 border-carbon flex flex-wrap justify-between items-center gap-4">
                         <div class="min-w-0">
@@ -378,16 +389,20 @@
                                     {% csrf_token %}
                                     <div class="grid grid-cols-2 gap-2.5">
                                         <input type="text" name="name" placeholder="Nama (mis. TP 1-4)" required
+                                               aria-label="Nama komponen untuk {{ course.code }}"
                                                class="col-span-2 rounded-none border-2 border-carbon bg-vellum px-3 py-2 text-sm text-carbon focus:border-blueprint focus:ring-blueprint">
                                         <select name="category"
+                                                aria-label="Kategori komponen untuk {{ course.code }}"
                                                 class="col-span-2 sm:col-span-1 rounded-none border-2 border-carbon bg-vellum px-2.5 py-2 text-sm text-carbon focus:border-blueprint focus:ring-blueprint">
                                             {% for val, label in categories %}
                                                 <option value="{{ val }}">{{ label }}</option>
                                             {% endfor %}
                                         </select>
                                         <input type="number" step="0.1" name="weight_percentage" placeholder="Bobot (%)" required
+                                               aria-label="Bobot persen komponen untuk {{ course.code }}"
                                                class="rounded-none border-2 border-carbon bg-vellum px-3 py-2 text-sm font-mono tabular-nums text-carbon focus:border-blueprint focus:ring-blueprint">
                                         <input type="number" name="item_count" value="1" min="1" placeholder="Jumlah Item"
+                                               aria-label="Jumlah item komponen untuk {{ course.code }}"
                                                class="rounded-none border-2 border-carbon bg-vellum px-3 py-2 text-sm font-mono tabular-nums text-carbon focus:border-blueprint focus:ring-blueprint">
                                         <button type="submit"
                                                 class="uppercase col-span-2 sm:col-span-1 min-h-[38px] bg-carbon hover:bg-blueprint text-cotton border-2 border-carbon px-3 py-2 font-mono text-xs font-bold tracking-wide transition-colors">
@@ -411,6 +426,7 @@
                                     <input type="file" name="pdf_file" accept=".pdf" aria-label="Unggah PDF BRP {{ course.code }}"
                                            class="block w-full border-2 border-carbon bg-vellum px-2 py-1.5 font-mono text-xs text-graphite file:mr-2.5 file:py-1 file:px-2.5 file:rounded-none file:border-2 file:border-carbon file:bg-blueprint file:text-white file:font-mono file:text-[11px] file:font-bold file:uppercase hover:file:bg-carbon file:cursor-pointer">
                                     <textarea name="raw_text" rows="2"
+                                              aria-label="Tempel teks bobot BRP untuk {{ course.code }}"
                                               placeholder="Atau tempel teks bobot BRP di sini (mis. Tugas Pemrograman (TP 1-4): 24%, UTS: 30%)"
                                               class="w-full rounded-none border-2 border-carbon bg-vellum px-3 py-2 font-mono text-xs text-carbon focus:border-blueprint focus:ring-blueprint"></textarea>
                                     <button type="submit"
@@ -423,18 +439,30 @@
                     </div>
                 </article>
             {% empty %}
-                <div class="bg-vellum border-2 border-carbon p-10 text-center blueprint-grid space-y-3">
+                <div data-rb-spotlight class="bg-vellum border-2 border-carbon p-8 sm:p-10 text-center blueprint-grid space-y-4">
                     <span class="inline-block px-3 py-1 bg-carbon text-cadmium font-mono text-xs font-bold uppercase tracking-widest">
                         BELUM ADA MATA KULIAH
                     </span>
-                    <p class="font-display font-bold uppercase text-xl text-carbon">
+                    <p class="font-sans font-bold text-xl text-carbon">
                         Belum ada mata kuliah terdaftar.
                     </p>
                     <p class="text-sm text-graphite max-w-xl mx-auto leading-relaxed">
-                        Tambahkan mata kuliah di formulir atas, atau buka tab <strong class="text-carbon">Preset &amp; Backup</strong> untuk memuat preset Fasilkom UI dalam satu klik.
+                        Isi formulir di atas secara manual, atau muat daftar mata kuliah &amp; komponen bobot Fasilkom Semester 1 dalam satu klik.
                     </p>
+                    <div class="pt-1 flex flex-wrap items-center justify-center gap-3">
+                        <form action="{% url 'brp:load_preset' %}" method="POST">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    data-rb-magnet
+                                    data-rb-glare
+                                    class="uppercase min-h-[42px] inline-flex items-center px-5 py-2.5 bg-blueprint hover:bg-carbon text-white border-2 border-carbon hard-offset-sm font-mono text-xs font-bold tracking-wide transition-colors">
+                                Muat Preset Sem 1 Fasilkom
+                            </button>
+                        </form>
+                    </div>
                 </div>
             {% endfor %}
+            </div>
         </section>
     </div>
 
@@ -446,8 +474,124 @@
          aria-labelledby="brp-tab-sync"
          class="space-y-6 {% if active_tab != 'sync' %}hidden{% endif %}">
 
+        <!-- JADWAL KULIAH RUTIN MINGGUAN (Digunakan oleh Rekomendasi Waktu Belajar di Beranda) -->
+        <section id="jadwal-kuliah" data-rb-reveal aria-labelledby="jadwal-kuliah-heading" style="scroll-margin-top: 5.5rem;" class="scroll-mt-20 lg:scroll-mt-24 bg-vellum border-2 border-carbon">
+            <div class="px-5 py-3 bg-carbon text-cotton border-b-2 border-carbon flex flex-wrap justify-between items-center gap-2">
+                <h2 id="jadwal-kuliah-heading" class="font-display font-bold uppercase tracking-wider text-sm">
+                    JADWAL KULIAH RUTIN MINGGUAN
+                </h2>
+                {% if class_blocks %}
+                    <span class="px-2.5 py-0.5 bg-blueprint text-white font-mono text-xs font-bold uppercase tabular-nums">
+                        {{ class_blocks|length }} Blok Aktif
+                    </span>
+                {% else %}
+                    <span class="px-2.5 py-0.5 bg-cadmium text-carbon font-mono text-xs font-bold uppercase">
+                        Memakai Contoh Bawaan
+                    </span>
+                {% endif %}
+            </div>
+
+            <div class="p-5 space-y-4">
+                <p class="text-xs sm:text-sm text-graphite leading-relaxed">
+                    Jam kuliah rutin di sini dipakai mesin rekomendasi <strong class="text-carbon">Hari Ini</strong> untuk mencari slot belajar kosong yang tidak bentrok dengan kelasmu.
+                </p>
+
+                {% if class_blocks %}
+                    <div data-rb-stagger data-rb-stagger-step="45" class="divide-y divide-carbon/20 border border-carbon/35 bg-cotton">
+                        {% for block in class_blocks %}
+                            <div data-rb-spotlight class="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+                                    <span class="inline-flex items-center px-2.5 py-1 bg-carbon text-cadmium font-mono text-[11px] font-bold uppercase">
+                                        {{ block.day_label }}
+                                    </span>
+                                    <span class="font-mono text-xs font-bold text-blueprint tabular-nums">
+                                        {{ block.start_time|time:"H:i" }}–{{ block.end_time|time:"H:i" }} WIB
+                                    </span>
+                                    <span class="font-sans font-bold text-sm text-carbon break-words">
+                                        {{ block.course_name }}
+                                    </span>
+                                </div>
+                                <form action="{% url 'core:delete_class_block' block.id %}" method="POST">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            aria-label="Hapus jadwal {{ block.course_name }} ({{ block.day_label }})"
+                                            class="uppercase min-h-[36px] inline-flex items-center px-3 py-1.5 bg-vellum hover:bg-vermilion hover:text-white text-vermilion border border-vermilion font-mono text-[11px] font-bold transition-colors">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div data-rb-spotlight class="p-4 bg-cotton border border-carbon/35 border-l-4 border-l-cadmium flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <p class="font-sans font-bold text-sm text-carbon">Belum ada jadwal kuliah rutin tersimpan</p>
+                            <p class="text-xs text-graphite leading-relaxed">
+                                Sementara ini Beranda memakai jadwal contoh bawaan (Senin–Jumat 08:00–10:00 &amp; 13:00–15:00). Tambahkan jadwal kelasmu di bawah atau muat contoh cepat untuk langsung menyesuaikannya.
+                            </p>
+                        </div>
+                        <form action="{% url 'core:seed_sample_schedule' %}" method="POST" class="shrink-0">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    data-rb-magnet
+                                    data-rb-glare
+                                    class="uppercase min-h-[40px] inline-flex items-center px-4 py-2 bg-cadmium hover:bg-carbon hover:text-cadmium text-carbon border-2 border-carbon font-mono text-xs font-bold tracking-wide transition-colors">
+                                Muat Contoh Jadwal Kuliah
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+
+                <form action="{% url 'core:add_class_block' %}" method="POST"
+                      class="p-4 bg-cotton border border-carbon/35 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                    {% csrf_token %}
+                    <div class="sm:col-span-5">
+                        <label for="schedule-course-name" class="block font-mono text-[11px] uppercase font-bold text-graphite mb-1">
+                            Mata Kuliah / Kegiatan
+                        </label>
+                        <input id="schedule-course-name" type="text" name="course_name" required maxlength="100"
+                               placeholder="mis. Dasar-Dasar Pemrograman 1"
+                               class="w-full rounded-none border-2 border-carbon bg-vellum px-3 py-2 text-sm text-carbon focus:border-blueprint focus:ring-blueprint">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label for="schedule-day" class="block font-mono text-[11px] uppercase font-bold text-graphite mb-1">
+                            Hari
+                        </label>
+                        <select id="schedule-day" name="day_of_week"
+                                class="w-full rounded-none border-2 border-carbon bg-vellum px-2.5 py-2 text-sm text-carbon focus:border-blueprint focus:ring-blueprint">
+                            {% for val, label in weekday_choices %}
+                                <option value="{{ val }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="schedule-start" class="block font-mono text-[11px] uppercase font-bold text-graphite mb-1">
+                            Mulai
+                        </label>
+                        <input id="schedule-start" type="time" name="start_time" value="08:00" required
+                               class="w-full rounded-none border-2 border-carbon bg-vellum px-2.5 py-2 text-sm font-mono tabular-nums text-carbon focus:border-blueprint focus:ring-blueprint">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="schedule-end" class="block font-mono text-[11px] uppercase font-bold text-graphite mb-1">
+                            Selesai
+                        </label>
+                        <input id="schedule-end" type="time" name="end_time" value="09:40" required
+                               class="w-full rounded-none border-2 border-carbon bg-vellum px-2.5 py-2 text-sm font-mono tabular-nums text-carbon focus:border-blueprint focus:ring-blueprint">
+                    </div>
+                    <div class="sm:col-span-12 flex justify-end">
+                        <button type="submit"
+                                data-rb-magnet
+                                data-rb-glare
+                                class="uppercase min-h-[40px] inline-flex items-center px-4 py-2 bg-carbon hover:bg-blueprint text-cotton border-2 border-carbon font-mono text-xs font-bold tracking-wide transition-colors">
+                            + Tambah Jadwal
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
         <!-- SINKRONISASI KALENDER SCELE / EMAS2 (.ICS) (Tier 2 shadowless) -->
-        <section aria-labelledby="scele-sync-heading" class="bg-vellum border-2 border-carbon">
+        <section aria-labelledby="scele-sync-heading" data-rb-reveal data-rb-delay="60" class="bg-vellum border-2 border-carbon">
             <div class="px-5 py-3 bg-carbon text-cotton border-b-2 border-carbon flex flex-wrap justify-between items-center gap-2">
                 <h2 id="scele-sync-heading" class="font-display font-bold uppercase tracking-wider text-sm">
                     SINKRON KALENDER SCELE / EMAS2 (.ICS)
@@ -479,6 +623,8 @@
                         class="rounded-none border-2 border-carbon bg-cotton px-2.5 py-1.5 font-mono text-xs text-graphite md:col-span-4 file:mr-2.5 file:py-1 file:px-2.5 file:rounded-none file:border-2 file:border-carbon file:text-[11px] file:font-mono file:font-bold file:uppercase file:bg-vellum file:text-carbon hover:file:bg-cadmium file:cursor-pointer"
                     >
                     <button type="submit"
+                            data-rb-magnet
+                            data-rb-glare
                             class="uppercase md:col-span-2 min-h-[40px] px-4 py-2 bg-blueprint hover:bg-carbon text-white border-2 border-carbon font-display font-bold text-xs tracking-wide transition-colors">
                         Sync SCELE
                     </button>
@@ -504,7 +650,7 @@
                                         <th class="px-4 py-2.5">Deadline (WIB)</th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-carbon/25 bg-vellum">
+                                <tbody data-rb-stagger data-rb-stagger-step="30" class="divide-y divide-carbon/25 bg-vellum">
                                     {% for task in tasks %}
                                         <tr class="hover:bg-cotton/70">
                                             <td class="px-4 py-2 font-semibold text-carbon border-r border-carbon/15">
@@ -534,7 +680,7 @@
                                                 {% endif %}
                                             </td>
                                             <td class="px-4 py-2 font-mono text-xs font-bold text-carbon tabular-nums">
-                                                {{ task.deadline|date:"d M Y, H:i" }}
+                                                {{ task.deadline|id_date:"d M Y, H:i" }}
                                             </td>
                                         </tr>
                                     {% endfor %}
@@ -552,7 +698,7 @@
         </section>
 
         <!-- INTEGRASI GOOGLE CALENDAR TWO-WAY SYNC (F1.4) (Tier 2 shadowless) -->
-        <section aria-labelledby="gcal-sync-heading" class="bg-vellum border-2 border-carbon">
+        <section aria-labelledby="gcal-sync-heading" data-rb-reveal data-rb-delay="120" class="bg-vellum border-2 border-carbon">
             <div class="px-5 py-3 bg-carbon text-cotton border-b-2 border-carbon flex flex-wrap justify-between items-center gap-3">
                 <h2 id="gcal-sync-heading" class="font-display font-bold uppercase tracking-wider text-sm">
                     GOOGLE CALENDAR // SINKRON DUA ARAH
@@ -588,7 +734,7 @@
                         </p>
                         {% if gcal_last_synced_at %}
                             <p class="font-mono text-xs font-bold uppercase text-blueprint tabular-nums">
-                                Terakhir sinkron: {{ gcal_last_synced_at|date:"d M Y, H:i" }} WIB
+                                Terakhir sinkron: {{ gcal_last_synced_at|id_date:"d M Y, H:i" }} WIB
                             </p>
                         {% endif %}
                     </div>
@@ -598,6 +744,8 @@
                             <form action="{% url 'core:gcal_sync' %}" method="POST">
                                 {% csrf_token %}
                                 <button type="submit"
+                                        data-rb-magnet
+                                        data-rb-glare
                                         class="uppercase min-h-[40px] inline-flex items-center px-4 py-2 bg-blueprint hover:bg-carbon text-white border-2 border-carbon font-mono text-xs font-bold tracking-wide transition-colors">
                                     Sync GCal Sekarang
                                 </button>
@@ -611,6 +759,8 @@
                             </form>
                         {% elif gcal_oauth_configured %}
                             <a href="{% url 'core:gcal_connect' %}"
+                               data-rb-magnet
+                               data-rb-glare
                                class="min-h-[40px] inline-flex items-center px-4 py-2 bg-carbon hover:bg-blueprint text-cotton border-2 border-carbon font-mono text-xs font-bold uppercase tracking-wide transition-colors">
                                 Hubungkan Google Calendar
                             </a>
@@ -620,6 +770,8 @@
                             </a>
                         {% else %}
                             <a href="{% url 'core:gcal_connect' %}"
+                               data-rb-magnet
+                               data-rb-glare
                                class="min-h-[40px] inline-flex items-center px-4 py-2 bg-blueprint hover:bg-carbon text-white border-2 border-carbon font-mono text-xs font-bold uppercase tracking-wide transition-colors">
                                 Hubungkan Google Calendar (Mode Demo)
                             </a>
@@ -646,15 +798,15 @@
          class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start {% if active_tab != 'presets' %}hidden{% endif %}">
 
         <!-- PRESET FASILKOM -->
-        <section aria-labelledby="preset-heading" class="bg-vellum border-2 border-carbon">
+        <section aria-labelledby="preset-heading" data-rb-reveal class="bg-vellum border-2 border-carbon">
             <div class="px-5 py-3 bg-carbon text-cotton border-b-2 border-carbon flex items-center justify-between gap-2">
                 <h2 id="preset-heading" class="font-display font-bold uppercase tracking-wider text-sm">
                     TEMPLATE CEPAT FASILKOM
                 </h2>
                 <span class="font-mono text-[11px] uppercase text-cadmium font-bold">PRESET</span>
             </div>
-            <div class="p-5 space-y-4">
-                <div class="p-4 bg-cotton border border-carbon/30 space-y-3">
+            <div data-rb-stagger data-rb-stagger-step="45" class="p-5 space-y-4">
+                <div data-rb-spotlight class="p-4 bg-cotton border border-carbon/30 space-y-3">
                     <div>
                         <p class="font-sans font-bold text-sm text-carbon">Muat Demo Fasilkom</p>
                         <p class="text-xs text-graphite mt-1 leading-relaxed">
@@ -664,13 +816,15 @@
                     <form action="{% url 'brp:load_demo' %}" method="POST">
                         {% csrf_token %}
                         <button type="submit"
+                                data-rb-magnet
+                                data-rb-glare
                                 class="uppercase min-h-[40px] inline-flex items-center px-4 py-2 bg-cadmium hover:bg-carbon hover:text-cadmium text-carbon border-2 border-carbon font-mono text-xs font-bold tracking-wide transition-colors">
                             Muat Demo Fasilkom
                         </button>
                     </form>
                 </div>
 
-                <div class="p-4 bg-cotton border border-carbon/30 space-y-3">
+                <div data-rb-spotlight class="p-4 bg-cotton border border-carbon/30 space-y-3">
                     <div>
                         <p class="font-sans font-bold text-sm text-carbon">Preset Semester 1 Fasilkom UI</p>
                         <p class="text-xs text-graphite mt-1 leading-relaxed">
@@ -680,6 +834,8 @@
                     <form action="{% url 'brp:load_preset' %}" method="POST">
                         {% csrf_token %}
                         <button type="submit"
+                                data-rb-magnet
+                                data-rb-glare
                                 class="uppercase min-h-[40px] inline-flex items-center px-4 py-2 bg-blueprint hover:bg-carbon text-white border-2 border-carbon font-mono text-xs font-bold tracking-wide transition-colors">
                             Preset Sem 1 Fasilkom
                         </button>
@@ -689,15 +845,15 @@
         </section>
 
         <!-- BACKUP & PULIHKAN JSON -->
-        <section aria-labelledby="backup-heading" class="bg-vellum border-2 border-carbon">
+        <section aria-labelledby="backup-heading" data-rb-reveal data-rb-delay="60" class="bg-vellum border-2 border-carbon">
             <div class="px-5 py-3 bg-carbon text-cotton border-b-2 border-carbon flex items-center justify-between gap-2">
                 <h2 id="backup-heading" class="font-display font-bold uppercase tracking-wider text-sm">
                     BACKUP &amp; PULIHKAN (.JSON)
                 </h2>
                 <span class="font-mono text-[11px] uppercase text-cadmium font-bold">CADANGAN</span>
             </div>
-            <div class="p-5 space-y-4">
-                <div class="p-4 bg-cotton border border-carbon/30 space-y-3">
+            <div data-rb-stagger data-rb-stagger-step="45" class="p-5 space-y-4">
+                <div data-rb-spotlight class="p-4 bg-cotton border border-carbon/30 space-y-3">
                     <div>
                         <p class="font-sans font-bold text-sm text-carbon">Ekspor Struktur BRP</p>
                         <p class="text-xs text-graphite mt-1 leading-relaxed">
@@ -705,12 +861,15 @@
                         </p>
                     </div>
                     <a href="{% url 'brp:export_json' %}"
+                       data-rb-magnet
+                       data-rb-glare
                        class="min-h-[40px] inline-flex items-center justify-center px-4 py-2 bg-carbon hover:bg-blueprint text-cotton border-2 border-carbon font-mono text-xs font-bold uppercase tracking-wide transition-colors">
                         Export .JSON
                     </a>
                 </div>
 
                 <form action="{% url 'brp:import_json' %}" method="POST" enctype="multipart/form-data"
+                      data-rb-spotlight
                       class="p-4 bg-cotton border border-carbon/30 space-y-3">
                     {% csrf_token %}
                     <div>
@@ -723,6 +882,8 @@
                         <input type="file" name="json_file" accept=".json" required aria-label="Pilih file JSON BRP"
                                class="min-w-0 flex-1 text-xs font-mono text-graphite file:mr-2.5 file:py-1.5 file:px-2.5 file:rounded-none file:border-2 file:border-carbon file:text-[11px] file:font-mono file:font-bold file:uppercase file:bg-cotton file:text-carbon hover:file:bg-cadmium file:cursor-pointer">
                         <button type="submit"
+                                data-rb-magnet
+                                data-rb-glare
                                 class="uppercase shrink-0 min-h-[38px] px-4 py-2 bg-carbon hover:bg-blueprint text-cadmium hover:text-white font-mono text-xs font-bold tracking-wider border-2 border-carbon transition-colors">
                             Import .JSON
                         </button>
@@ -909,6 +1070,10 @@
                 activateBrpTab(btn.getAttribute('data-brp-tab'), true);
             });
         });
+
+        if (window.location.hash === '#jadwal-kuliah') {
+            activateBrpTab('sync', false);
+        }
     })();
 
     (function () {

@@ -1,6 +1,6 @@
 {% load task_ux %}
 {% phase_choices as checkpoint_phases %}
-<div id="ai-preview-panel" class="border-2 border-carbon bg-cotton">
+<div id="ai-preview-panel" data-rb-reveal class="border-2 border-carbon bg-cotton">
   <div class="px-4 py-2.5 bg-blueprint text-white flex flex-wrap items-center justify-between gap-2 border-b-2 border-carbon">
     <div class="flex flex-wrap items-center gap-2">
       <h3 class="font-display font-bold uppercase text-xs tracking-wider">Saran Sub-tugas</h3>
@@ -44,12 +44,13 @@
     {% endif %}
 
     {% for item in suggestions %}
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-vellum p-2.5 border border-carbon/30" data-ai-row>
+      <div class="relative flex flex-col sm:flex-row sm:items-center gap-2 bg-vellum p-2.5 border border-carbon/30" data-ai-row data-rb-spotlight>
         <input type="checkbox"
                name="selected"
                value="{{ forloop.counter0 }}"
                checked
                data-ai-checkbox
+               data-rb-spring-check
                aria-label="Pilih saran {{ item.title }}"
                class="h-4 w-4 rounded-none border-2 border-carbon text-blueprint accent-blueprint focus:ring-blueprint cursor-pointer shrink-0">
         <input type="text"
@@ -92,6 +93,7 @@
         </button>
         <button type="submit"
                 id="ai-apply-btn"
+                data-rb-magnet data-rb-glare
                 class="uppercase min-h-[38px] inline-flex items-center px-4 py-1.5 border-2 border-carbon bg-blueprint hover:bg-carbon disabled:opacity-50 disabled:cursor-not-allowed text-white transition-colors">
           Terapkan Checkpoint
         </button>

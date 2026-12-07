@@ -1,10 +1,11 @@
 {% load task_ux %}
 {% phase_choices as checkpoint_phases %}
 {% with cp_dl=cp.target_deadline|relative_deadline %}
-<div id="cp-{{ cp.pk }}" class="p-3.5 sm:p-4 border-2 border-carbon transition {% if cp.is_done %}bg-cotton/70 border-l-8 border-l-carbon{% elif cp_dl.is_overdue %}bg-[#FDECE8] border-l-8 border-l-vermilion{% else %}bg-vellum hover:bg-cotton border-l-8 border-l-blueprint{% endif %}">
+<div id="cp-{{ cp.pk }}" data-rb-spotlight class="relative p-3.5 sm:p-4 border-2 border-carbon transition {% if cp.is_done %}bg-cotton/70 border-l-8 border-l-carbon{% elif cp_dl.is_overdue %}bg-[#FDECE8] border-l-8 border-l-vermilion{% else %}bg-vellum hover:bg-cotton border-l-8 border-l-blueprint{% endif %}">
   <div class="flex flex-wrap sm:flex-nowrap items-start justify-between gap-x-3 gap-y-2.5">
     <div class="flex items-start gap-3 min-w-0 flex-1">
       <input type="checkbox"
+             data-rb-spring-check
              {% if cp.is_done %}checked{% endif %}
              hx-post="{% url 'tasks:toggle_checkpoint' cp.pk %}"
              hx-target="#cp-{{ cp.pk }}"
@@ -19,10 +20,10 @@
         <div class="flex flex-wrap items-center gap-1.5 mt-1.5 font-mono text-[11px]">
           <span class="px-2 py-0.5 bg-carbon text-cotton font-bold uppercase">{{ cp.get_phase_display }}</span>
           {% if cp.is_done %}
-            <span class="text-graphite font-bold">{{ cp.target_deadline|date:"d M Y, H:i" }}</span>
+            <span class="text-graphite font-bold">{{ cp.target_deadline|id_date:"d M Y, H:i" }}</span>
           {% else %}
             <span class="px-2 py-0.5 border border-carbon font-bold uppercase {% if cp_dl.is_overdue %}bg-vermilion text-white{% elif cp_dl.tone == 'urgent' or cp_dl.tone == 'soon' %}bg-cadmium text-carbon{% else %}bg-cotton text-carbon{% endif %}">{{ cp_dl.text }}</span>
-            <span class="text-graphite">{{ cp.target_deadline|date:"d M, H:i" }}</span>
+            <span class="text-graphite">{{ cp.target_deadline|id_date:"d M, H:i" }}</span>
           {% endif %}
           <span class="text-graphite" aria-hidden="true">·</span>
           <span class="text-blueprint font-bold uppercase">{{ cp.estimated_minutes|human_duration }}</span>

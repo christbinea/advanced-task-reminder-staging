@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load task_ux %}
 {% block title %}{{ task.title }} — Analitik ATR{% endblock %}
 
 {% block content %}
@@ -19,6 +20,8 @@
       </a>
       {% if task.status != 'ARCHIVED' %}
         <a href="{% url 'tasks:focus_mode' task.pk %}"
+           data-rb-magnet
+           data-rb-glare
            class="inline-flex items-center gap-2 min-h-[38px] px-5 py-2 bg-vermilion text-white border-2 border-carbon hard-offset-sm font-display font-bold uppercase text-xs hover:bg-carbon transition-colors">
           <span>Mulai Mode Fokus</span>
           <span aria-hidden="true">→</span>
@@ -28,7 +31,7 @@
   </div>
 
   <!-- CONSTRUCTIVIST TASK ANALYTICS HERO (Tier 1 Anchor) -->
-  <section class="bg-vellum border-4 border-carbon hard-offset flex flex-col relative overflow-hidden rounded-none">
+  <section data-rb-reveal data-rb-crosshair class="bg-vellum border-4 border-carbon hard-offset flex flex-col relative overflow-hidden rounded-none">
     <div aria-hidden="true" class="flex h-1.5 w-full border-b-2 border-carbon">
       <span class="w-1/3 bg-vermilion"></span>
       <span class="w-2/3 bg-carbon"></span>
@@ -38,7 +41,7 @@
       <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
         <div class="flex flex-col gap-3 min-w-0">
           <div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider">
-            <span class="px-2.5 py-1 bg-carbon text-cadmium font-bold">ANALITIK TUGAS</span>
+            <span data-rb-decrypt data-rb-shiny class="px-2.5 py-1 bg-carbon text-cadmium font-bold">ANALITIK TUGAS</span>
             {% if task.course %}
               <span class="px-2.5 py-1 bg-blueprint text-white font-bold">
                 {% if task.course.code %}{{ task.course.code }} · {% endif %}{{ task.course.name }}
@@ -52,26 +55,24 @@
             </span>
           </div>
 
-          <h1 class="font-display font-extrabold uppercase text-3xl sm:text-4xl text-carbon tracking-tight leading-tight">
-            {{ task.title }}
-          </h1>
+          <h1 data-rb-split class="font-display font-extrabold uppercase text-3xl sm:text-4xl text-carbon tracking-tight leading-tight">{{ task.title }}</h1>
 
           <p class="font-mono text-xs uppercase text-graphite font-bold tabular-nums">
-            TENGGAT: <span class="{% if task.is_overdue %}text-vermilion{% else %}text-carbon{% endif %}">{{ task.deadline|date:"d M Y · H:i" }}</span>
+            TENGGAT: <span class="{% if task.is_overdue %}text-vermilion{% else %}text-carbon{% endif %}">{{ task.deadline|id_date:"d M Y · H:i" }}</span>
             · STATUS: <span class="text-carbon">{{ task.get_status_display }}</span>
           </p>
         </div>
 
         <!-- Stamp Metric Boxes (Space Mono tabular figures) -->
         <div class="flex items-stretch gap-3 shrink-0">
-          <div class="px-4 py-3 bg-blueprint text-white border-2 border-carbon flex flex-col justify-between min-w-[7.5rem]">
+          <div data-rb-tilt data-rb-tilt-max="4" data-rb-reveal data-rb-delay="40" class="px-4 py-3 bg-blueprint text-white border-2 border-carbon flex flex-col justify-between min-w-[7.5rem]">
             <span class="font-mono text-[11px] uppercase tracking-wider text-white/85 font-bold">ESTIMASI</span>
-            <span class="font-mono font-bold text-2xl tabular-nums mt-1 leading-none">{{ hours }} jam</span>
+            <span class="font-mono font-bold text-2xl tabular-nums mt-1 leading-none"><span data-rb-countup>{{ hours }}</span> jam</span>
           </div>
 
-          <div class="px-4 py-3 border-2 border-carbon flex flex-col justify-between min-w-[7.5rem] {% if priority_code == 'high' %}bg-vermilion text-white{% elif priority_code == 'medium' %}bg-cadmium text-carbon{% else %}bg-carbon text-cotton{% endif %}">
+          <div data-rb-tilt data-rb-tilt-max="4" data-rb-reveal data-rb-delay="90" class="px-4 py-3 border-2 border-carbon flex flex-col justify-between min-w-[7.5rem] {% if priority_code == 'high' %}bg-vermilion text-white{% elif priority_code == 'medium' %}bg-cadmium text-carbon{% else %}bg-carbon text-cotton{% endif %}">
             <span class="font-mono text-[11px] uppercase tracking-wider font-bold opacity-90">SKOR PRIORITAS</span>
-            <span class="font-mono font-bold text-2xl tabular-nums mt-1 leading-none">{{ score }}</span>
+            <span data-rb-countup class="font-mono font-bold text-2xl tabular-nums mt-1 leading-none">{{ score }}</span>
           </div>
         </div>
       </div>
@@ -86,7 +87,7 @@
             BOBOT {{ task.weight|floatformat:"-1" }}% · EST {{ hours }} JAM
           </span>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div data-rb-stagger data-rb-stagger-step="45" class="flex flex-wrap items-center gap-2">
           {% for reason in reasons %}
             <span class="px-2.5 py-1 bg-vellum border border-carbon/30 font-mono text-xs font-bold text-carbon">
               {{ reason }}
@@ -101,7 +102,7 @@
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 
     <!-- Recommended Study Sessions -->
-    <section class="bg-vellum border-2 border-carbon flex flex-col rounded-none">
+    <section data-rb-reveal data-rb-delay="80" class="bg-vellum border-2 border-carbon flex flex-col rounded-none">
       <div class="px-5 py-3.5 bg-carbon text-cotton flex items-center justify-between gap-2">
         <h2 class="font-display font-bold uppercase tracking-wider text-sm">Rekomendasi waktu pengerjaan</h2>
         <span class="font-mono text-xs uppercase text-cadmium font-bold tabular-nums">
@@ -109,11 +110,11 @@
         </span>
       </div>
 
-      <ul class="divide-y divide-carbon/20">
+      <ul data-rb-stagger data-rb-stagger-step="45" class="divide-y divide-carbon/20">
         {% for s in plan.sessions %}
-          <li class="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-cotton/50 transition-colors">
+          <li data-rb-spotlight class="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-cotton/50 transition-colors">
             <span class="font-mono text-xs uppercase font-bold text-carbon tabular-nums">
-              {{ s.start|date:"D, d M" }}
+              {{ s.start|id_day_date:"D, d M" }}
             </span>
             <span class="px-3 py-1 bg-blueprint text-white border border-carbon font-mono text-xs font-bold tabular-nums">
               {{ s.start|date:"H:i" }} – {{ s.end|date:"H:i" }}
@@ -134,7 +135,7 @@
     </section>
 
     <!-- Progress & Checkpoints -->
-    <section class="bg-vellum border-2 border-carbon flex flex-col rounded-none">
+    <section data-rb-reveal data-rb-delay="120" class="bg-vellum border-2 border-carbon flex flex-col rounded-none">
       <div class="px-5 py-3.5 bg-carbon text-cotton flex items-center justify-between gap-2">
         <h2 class="font-display font-bold uppercase tracking-wider text-sm">
           Progres ({{ progress }}%)
@@ -145,7 +146,8 @@
       </div>
 
       <div class="p-5 bg-cotton border-b border-carbon/25 flex flex-col gap-2">
-        <div class="w-full h-4 bg-vellum border-2 border-carbon overflow-hidden"
+        <div data-rb-slosh-bar
+             class="w-full h-4 bg-vellum border-2 border-carbon overflow-hidden"
              role="progressbar"
              aria-label="Progres checkpoint"
              aria-valuenow="{{ progress }}"
@@ -156,13 +158,13 @@
         </div>
         <div class="flex items-center justify-between font-mono text-[11px] uppercase font-bold text-graphite tabular-nums">
           <span>{{ done_count }} / {{ total_count }} CHECKPOINT SELESAI</span>
-          <span class="text-carbon">{{ progress }}%</span>
+          <span class="text-carbon"><span data-rb-countup>{{ progress }}</span>%</span>
         </div>
       </div>
 
-      <ul class="divide-y divide-carbon/20">
+      <ul data-rb-stagger data-rb-stagger-step="45" class="divide-y divide-carbon/20">
         {% for c in checkpoints %}
-          <li class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-cotton/50 transition-colors">
+          <li data-rb-spotlight class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-cotton/50 transition-colors">
             <div class="flex items-center gap-3 min-w-0">
               <span class="w-6 h-6 rounded-full inline-flex items-center justify-center font-mono text-xs font-bold shrink-0 tabular-nums {% if c.done %}bg-blueprint text-white{% else %}border border-carbon/45 bg-cotton text-graphite{% endif %}"
                     aria-hidden="true">
@@ -174,7 +176,7 @@
             </div>
 
             <div class="flex items-center gap-2.5 shrink-0">
-              <small class="font-mono text-xs uppercase text-graphite tabular-nums">{{ c.due_date|date:"d M" }}</small>
+              <small class="font-mono text-xs uppercase text-graphite tabular-nums">{{ c.due_date|id_short_date:"d M" }}</small>
               {% if not c.done and task.status != 'ARCHIVED' %}
                 <a href="{% url 'tasks:focus_mode' task.pk %}?checkpoint={{ c.pk }}"
                    class="min-h-[36px] inline-flex items-center px-3 py-1.5 bg-vermilion text-white border-2 border-carbon font-mono text-[11px] uppercase font-bold hover:bg-carbon transition-colors">

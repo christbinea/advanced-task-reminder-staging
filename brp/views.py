@@ -16,8 +16,9 @@ from brp.services.json_io import (
 )
 from brp.services.matcher import remap_unmapped_tasks_for_course
 from brp.services.parser import extract_text_from_pdf, parse_brp_components
-from core.models import UserPreference
+from core.models import UserPreference, WeeklyClassBlock
 from core.services.demo_seed import seed_demo_courses_and_brp
+from core.views import WEEKDAY_CHOICES, WEEKDAY_MAP
 from core.services.gcal_sync import is_gcal_demo_mode, is_gcal_oauth_configured
 from core.services.scele_sync import fetch_ics_from_url, sync_ics_content_for_user
 from tasks.models import Task
@@ -67,6 +68,13 @@ def brp_dashboard(request):
     if brp_preview is not None:
         requested_tab = "courses"
 
+    class_blocks = list(
+        WeeklyClassBlock.objects.filter(user=request.user).order_by(
+            "day_of_week", "start_time"
+        )
+    )
+    for block in class_blocks:
+        block.day_label = WEEKDAY_MAP.get(block.day_of_week, "")
     context = {
         "courses": courses,
         "tasks": tasks,
@@ -74,6 +82,9 @@ def brp_dashboard(request):
         "max_total_weight": int(MAX_TOTAL_WEIGHT),
         "brp_preview": brp_preview,
         "active_tab": requested_tab,
+        "class_blocks": class_blocks,
+        "weekday_choices": WEEKDAY_CHOICES,
+        "weekday_map": WEEKDAY_MAP,
         "gcal_connected": bool(pref and pref.gcal_credentials_json),
         "gcal_demo_mode": is_gcal_demo_mode(pref),
         "gcal_oauth_configured": is_gcal_oauth_configured(),

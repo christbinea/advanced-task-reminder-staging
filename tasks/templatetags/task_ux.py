@@ -349,3 +349,101 @@ def focus_mode_label(mode) -> str:
         "DEEP_50_10": "Deep Work (50/10)",
         "CUSTOM": "Kustom",
     }.get(key, key)
+
+
+_ID_MONTHS_FULL = {
+    1: "Januari",
+    2: "Februari",
+    3: "Maret",
+    4: "April",
+    5: "Mei",
+    6: "Juni",
+    7: "Juli",
+    8: "Agustus",
+    9: "September",
+    10: "Oktober",
+    11: "November",
+    12: "Desember",
+}
+_ID_MONTHS_SHORT = {
+    1: "Jan",
+    2: "Feb",
+    3: "Mar",
+    4: "Apr",
+    5: "Mei",
+    6: "Jun",
+    7: "Jul",
+    8: "Agu",
+    9: "Sep",
+    10: "Okt",
+    11: "Nov",
+    12: "Des",
+}
+_ID_WEEKDAYS_FULL = {
+    0: "Senin",
+    1: "Selasa",
+    2: "Rabu",
+    3: "Kamis",
+    4: "Jumat",
+    5: "Sabtu",
+    6: "Minggu",
+}
+_ID_WEEKDAYS_SHORT = {
+    0: "Sen",
+    1: "Sel",
+    2: "Rab",
+    3: "Kam",
+    4: "Jum",
+    5: "Sab",
+    6: "Min",
+}
+
+
+def _format_indonesian_dt(value, fmt: str) -> str:
+    if value in (None, ""):
+        return ""
+    dt = value
+    if hasattr(dt, "tzinfo") and timezone.is_aware(dt):
+        dt = timezone.localtime(dt)
+
+    has_time = hasattr(dt, "hour")
+    tokens = {
+        "d": f"{dt.day:02d}",
+        "j": str(dt.day),
+        "m": f"{dt.month:02d}",
+        "n": str(dt.month),
+        "M": _ID_MONTHS_SHORT.get(dt.month, ""),
+        "F": _ID_MONTHS_FULL.get(dt.month, ""),
+        "Y": f"{dt.year:04d}",
+        "y": f"{dt.year % 100:02d}",
+        "D": _ID_WEEKDAYS_SHORT.get(dt.weekday(), ""),
+        "l": _ID_WEEKDAYS_FULL.get(dt.weekday(), ""),
+        "H": f"{dt.hour:02d}" if has_time else "00",
+        "i": f"{dt.minute:02d}" if has_time else "00",
+        "s": f"{dt.second:02d}" if has_time else "00",
+    }
+    return "".join(tokens.get(ch, ch) for ch in fmt)
+
+
+@register.filter
+def id_date(value, fmt: str = "d M Y, H:i") -> str:
+    """Format date/datetime using Bahasa Indonesia month and weekday names."""
+    return _format_indonesian_dt(value, fmt)
+
+
+@register.filter
+def id_day_date(value, fmt: str = "D, d M") -> str:
+    """Format date/datetime with Indonesian weekday abbreviation (e.g. 'Min, 06 Des')."""
+    return _format_indonesian_dt(value, fmt)
+
+
+@register.filter
+def id_short_datetime(value, fmt: str = "d M, H:i") -> str:
+    """Format short Indonesian date + time (e.g. '06 Des, 20:09')."""
+    return _format_indonesian_dt(value, fmt)
+
+
+@register.filter
+def id_short_date(value, fmt: str = "d M") -> str:
+    """Format short Indonesian day + month (e.g. '06 Des')."""
+    return _format_indonesian_dt(value, fmt)

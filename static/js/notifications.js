@@ -29,6 +29,25 @@
     }
   };
 
+  const triggerBellRing = () => {
+    if (window.ATRBits && typeof window.ATRBits.reducedMotion === 'function' && window.ATRBits.reducedMotion()) {
+      return;
+    }
+    document.querySelectorAll('[data-rb-bell-badge]').forEach((el) => {
+      if (window.ATRBits && typeof window.ATRBits.mount === 'function' && !el.hasAttribute('data-rb-mounted')) {
+        window.ATRBits.mount(el);
+      }
+      el.classList.remove('rb-bell-ring');
+      void el.offsetWidth;
+      el.classList.add('rb-bell-ring');
+      if (el._rbBellTimer) window.clearTimeout(el._rbBellTimer);
+      el._rbBellTimer = window.setTimeout(() => {
+        el.classList.remove('rb-bell-ring');
+        el._rbBellTimer = null;
+      }, 1200);
+    });
+  };
+
   const updateNavBadge = (count) => {
     const safeCount = Math.max(0, Number.isFinite(count) ? count : 0);
     currentAlertCount = safeCount;
@@ -41,6 +60,9 @@
         badge.classList.add('hidden');
       }
     });
+    if (safeCount > 0) {
+      triggerBellRing();
+    }
   };
 
   const loadSeen = () => {
@@ -204,11 +226,21 @@
     return b;
   };
 
+  const mountAlertCard = (card) => {
+    if (!card || !window.ATRBits || typeof window.ATRBits.mount !== 'function') return;
+    window.ATRBits.mount(card);
+    if (box && !card.hasAttribute('data-rb-mounted')) {
+      window.ATRBits.mount(box);
+    }
+  };
+
   const renderToast = (item, signature) => {
     const level = item.escalation_level || 1;
     const card = Object.assign(document.createElement('div'), {
       className: `atr-toast-enter border-2 hard-offset-sm p-3 text-xs space-y-1.5 ${TONES[level] || TONES[1]}`,
     });
+    card.setAttribute('data-rb-swipe-toast', '');
+    card.setAttribute('data-rb-glare', '');
     card.dataset.reminderId = String(item.id);
     card.dataset.signature = signature;
 
@@ -320,9 +352,13 @@
         const sig = `${item.escalation_level || 1}:${item.snooze_count || 0}:${item.title || ''}:${item.message || ''}`;
         const existing = box.querySelector(`[data-reminder-id="${safeId}"]`);
         if (!existing) {
-          box.appendChild(renderToast(item, sig));
+          const card = renderToast(item, sig);
+          box.appendChild(card);
+          mountAlertCard(card);
         } else if (existing.dataset.signature !== sig) {
-          existing.replaceWith(renderToast(item, sig));
+          const card = renderToast(item, sig);
+          existing.replaceWith(card);
+          mountAlertCard(card);
         }
 
         const seenKey = `${item.id}:${item.snooze_count || 0}:${item.escalation_level || 1}`;

@@ -10,6 +10,7 @@
   const statusDot = $('timer-status-dot');
   const todayEl = $('today-focus-minutes');
   const phasePill = $('phase-pill');
+  const dialEyebrow = $('dial-phase-eyebrow');
   const ringEl = $('timer-ring-progress');
   const cpSelect = $('checkpoint-select');
   const markDone = $('mark-checkpoint-done');
@@ -31,6 +32,8 @@
   const btnBreakPause = $('btn-break-pause');
   const btnSkipBreak = $('btn-skip-break');
   const modeBtns = [...app.querySelectorAll('.mode-btn')];
+  const electricEl = app.querySelector('[data-rb-electric-border]');
+  const wavesEl = document.getElementById('focus-waves-bg') || app.querySelector('[data-rb-waves]');
   const initialTitle = document.title;
 
   const RING_RADIUS = 96;
@@ -38,6 +41,7 @@
   const STROKE_FOCUS = '#C42B14';
   const STROKE_BREAK = '#0F4C81';
   const STROKE_PAUSED = '#F2B705';
+  const CELEBRATION_COLORS = ['#C42B14', '#F2B705', '#0F4C81'];
 
   if (ringEl) {
     ringEl.style.strokeDasharray = CIRC.toFixed(2);
@@ -58,6 +62,88 @@
   let sessionId = null;
   let tickId = null;
   let sharedAudioCtx = null;
+  let showingCompleteBanner = false;
+  let todayBumpRaf = 0;
+
+  const isReducedMotion = () => {
+    if (window.ATRBits && typeof window.ATRBits.reducedMotion === 'function') {
+      try {
+        if (window.ATRBits.reducedMotion()) return true;
+      } catch (_) {}
+    }
+    return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+  };
+
+  const animateTodayMinutes = (nextValue) => {
+    if (!todayEl || nextValue == null) return;
+    const target = Number(nextValue);
+    const prev = Number.parseInt(todayEl.textContent, 10);
+
+    if (todayBumpRaf) {
+      window.cancelAnimationFrame(todayBumpRaf);
+      todayBumpRaf = 0;
+    }
+
+    if (isReducedMotion() || !Number.isFinite(target) || !Number.isFinite(prev) || prev === target) {
+      todayEl.textContent = String(nextValue);
+      return;
+    }
+
+    todayEl.style.display = 'inline-block';
+    if (typeof todayEl.animate === 'function') {
+      try {
+        todayEl.animate(
+          [
+            { transform: 'scale(1)' },
+            { transform: 'scale(1.3)' },
+            { transform: 'scale(1)' },
+          ],
+          { duration: 420, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }
+        );
+      } catch (_) {}
+    }
+
+    const startTime = performance.now();
+    const duration = 420;
+    const step = (now) => {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      todayEl.textContent = String(Math.round(prev + (target - prev) * eased));
+      if (t < 1 && todayEl.isConnected) {
+        todayBumpRaf = window.requestAnimationFrame(step);
+      } else {
+        todayEl.textContent = String(nextValue);
+        todayBumpRaf = 0;
+      }
+    };
+    todayBumpRaf = window.requestAnimationFrame(step);
+  };
+
+  const celebrateDialCompletion = () => {
+    const sparkFn = window.ATRBits?.sparkAt;
+    if (typeof sparkFn !== 'function') return;
+    const dialTarget = ringEl?.closest('svg') || display?.parentElement || display;
+    if (!dialTarget) return;
+    const rect = dialTarget.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    sparkFn(cx, cy, CELEBRATION_COLORS);
+
+    if (isReducedMotion()) return;
+    const radius = Math.min(rect.width, rect.height) * 0.42;
+    const quarter = Math.PI / 2;
+    [0, quarter, Math.PI, 3 * quarter].forEach((angle, idx) => {
+      window.setTimeout(() => {
+        if (!dialTarget.isConnected) return;
+        const r = dialTarget.getBoundingClientRect();
+        const rcx = r.left + r.width / 2;
+        const rcy = r.top + r.height / 2;
+        sparkFn(rcx + Math.cos(angle) * radius, rcy + Math.sin(angle) * radius, CELEBRATION_COLORS);
+      }, (idx + 1) * 70);
+    });
+  };
 
   const getCsrf = () => {
     const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
@@ -86,6 +172,12 @@
     const isBreak = phase === 'BREAK';
     const isPaused = (!running && Boolean(sessionId)) || (isBreak && breakPaused);
 
+    if (dialEyebrow) {
+      dialEyebrow.textContent = isBreak ? 'ISTIRAHAT' : 'FOKUS';
+      dialEyebrow.classList.toggle('text-blueprint', isBreak);
+      dialEyebrow.classList.toggle('text-graphite', !isBreak);
+    }
+
     if (phasePill) {
       phasePill.textContent = isBreak ? 'Waktu Istirahat' : 'Sesi Fokus';
       phasePill.classList.toggle('bg-carbon', !isBreak);
@@ -113,6 +205,26 @@
       }
     }
 
+    const activeWavesEl = wavesEl || document.getElementById('focus-waves-bg') || app.querySelector('[data-rb-waves]');
+    if (activeWavesEl) {
+      const waveState = running ? (isBreak ? 'break' : 'focus') : 'paused';
+      if (activeWavesEl.getAttribute('data-rb-wave-state') !== waveState) {
+        activeWavesEl.setAttribute('data-rb-wave-state', waveState);
+      }
+    }
+
+    const activeElectricEl = electricEl || app.querySelector('[data-rb-electric-border]');
+    if (activeElectricEl) {
+      const electricActive = running ? 'true' : 'false';
+      const electricColor = isBreak ? STROKE_BREAK : STROKE_FOCUS;
+      if (activeElectricEl.getAttribute('data-rb-electric-active') !== electricActive) {
+        activeElectricEl.setAttribute('data-rb-electric-active', electricActive);
+      }
+      if (activeElectricEl.getAttribute('data-rb-electric-color') !== electricColor) {
+        activeElectricEl.setAttribute('data-rb-electric-color', electricColor);
+      }
+    }
+
     updateRing();
   };
 
@@ -126,11 +238,13 @@
   };
 
   const hideCompleteBanner = () => {
+    showingCompleteBanner = false;
     if (completeBanner) completeBanner.classList.add('hidden');
   };
 
   const showCompleteBanner = (loggedMinutes, checkpointMarked) => {
     if (!completeBanner) return;
+    showingCompleteBanner = true;
     if (completeMinutesText) {
       completeMinutesText.textContent = `+${loggedMinutes} menit dicatat!`;
     }
@@ -178,7 +292,7 @@
     const locked = Boolean(hasSession || busy || isBreak);
     const awaitingFinish = Boolean(sessionId && remSec === 0);
 
-    if (focusControls) focusControls.classList.toggle('hidden', isBreak);
+    if (focusControls) focusControls.classList.toggle('hidden', isBreak || showingCompleteBanner);
     if (breakControls) breakControls.classList.toggle('hidden', !isBreak);
 
     if (btnStart) {
@@ -426,7 +540,7 @@
       if (payload.actual_minutes != null) loggedMin = payload.actual_minutes;
       cpMarked = Boolean(payload.checkpoint_marked);
       if (todayEl && payload.today_focus_minutes != null) {
-        todayEl.textContent = payload.today_focus_minutes;
+        animateTodayMinutes(payload.today_focus_minutes);
       }
       if (cpMarked && cpSelect) {
         const opt = cpSelect.options[cpSelect.selectedIndex];
@@ -454,6 +568,7 @@
     if (status === 'COMPLETED') {
       setStatus('Sesi fokus selesai! Ambil jeda sejenak sebelum sesi berikutnya.');
       showCompleteBanner(loggedMin, cpMarked);
+      celebrateDialCompletion();
       if (typeof window.atrToast === 'function') {
         const suffix = cpMarked ? ' Checkpoint terpilih juga ditandai selesai!' : '';
         window.atrToast(`Mantap! +${loggedMin} menit fokus tercatat.${suffix}`, 'success');

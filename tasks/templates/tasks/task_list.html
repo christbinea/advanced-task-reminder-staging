@@ -7,10 +7,10 @@
 {% include "tasks/partials/task_hub_tabs.html" %}
 
 <!-- TOP ARCHITECTURAL HERO STRIP -->
-<section aria-labelledby="tugas-heading" class="bg-vellum border-4 border-carbon hard-offset grid grid-cols-1 lg:grid-cols-12 mb-4 sm:mb-5">
+<section aria-labelledby="tugas-heading" data-rb-crosshair data-rb-reveal class="relative bg-vellum border-4 border-carbon hard-offset grid grid-cols-1 lg:grid-cols-12 mb-4 sm:mb-5">
   <div class="lg:col-span-7 p-3.5 sm:p-6 border-b-4 lg:border-b-0 lg:border-r-4 border-carbon blueprint-grid flex flex-col justify-between gap-2.5 sm:gap-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <span class="font-mono text-[11px] sm:text-xs uppercase font-bold text-blueprint tracking-widest">
+      <span data-rb-decrypt class="font-mono text-[11px] sm:text-xs uppercase font-bold text-blueprint tracking-widest">
         DAFTAR TUGAS // PRIORITAS AKADEMIK
       </span>
       <span class="font-mono text-[11px] uppercase font-bold px-2 py-0.5 bg-carbon text-cadmium tabular-nums">
@@ -20,10 +20,10 @@
 
     <div class="flex flex-wrap items-end justify-between gap-3">
       <h1 id="tugas-heading" class="font-display font-extrabold uppercase text-2xl sm:text-5xl text-carbon tracking-tight leading-none">
-        DAFTAR <span class="text-vermilion">//</span> TUGAS
+        <span data-rb-split>DAFTAR</span> <span class="text-vermilion" data-rb-split>//</span> <span data-rb-split>TUGAS</span>
       </h1>
       <p class="hidden sm:block font-sans text-sm text-graphite max-w-xs leading-relaxed">
-        Pantau deadline, cicil checkpoint, dan kelola prioritas kuliahmu secara deterministik.
+        Pantau deadline, cicil checkpoint, dan kelola prioritas kuliahmu agar fokus pada tugas yang paling berdampak.
       </p>
     </div>
   </div>
@@ -33,30 +33,34 @@
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
       <a href="{% if urgency == 'overdue' %}{% url 'tasks:task_list' %}{% else %}{% url 'tasks:task_list' %}?urgency=overdue{% endif %}"
          {% if urgency == 'overdue' %}aria-current="page"{% endif %}
-         class="flex sm:block items-baseline justify-between gap-2 border-2 border-carbon px-2.5 py-2 sm:p-2.5 min-h-[44px] transition-colors {% if stats.overdue > 0 %}bg-vermilion text-white hover:bg-carbon{% else %}bg-vellum text-carbon hover:bg-cadmium{% endif %}{% if urgency == 'overdue' %} atr-overdue-active ring-2 ring-rose-500{% endif %}">
+         data-rb-glare
+         class="relative flex sm:block items-baseline justify-between gap-2 border-2 border-carbon px-2.5 py-2 sm:p-2.5 min-h-[44px] transition-colors {% if stats.overdue > 0 %}bg-vermilion text-white hover:bg-carbon{% else %}bg-vellum text-carbon hover:bg-cadmium{% endif %}{% if urgency == 'overdue' %} atr-overdue-active ring-2 ring-rose-500{% endif %}">
         <p class="font-mono text-[11px] font-bold uppercase tracking-wider {% if stats.overdue > 0 %}text-white/90{% else %}text-graphite{% endif %}">Terlambat</p>
-        <p class="font-mono text-xl sm:text-3xl font-bold sm:mt-1 tabular-nums leading-none">{{ stats.overdue }}</p>
+        <p data-rb-countup class="font-mono text-xl sm:text-3xl font-bold sm:mt-1 tabular-nums leading-none">{{ stats.overdue }}</p>
       </a>
 
       <a href="{% if urgency == 'soon' %}{% url 'tasks:task_list' %}{% else %}{% url 'tasks:task_list' %}?urgency=soon{% endif %}"
          {% if urgency == 'soon' %}aria-current="page"{% endif %}
-         class="flex sm:block items-baseline justify-between gap-2 border-2 border-carbon px-2.5 py-2 sm:p-2.5 min-h-[44px] transition-colors {% if stats.due_soon > 0 %}bg-cadmium text-carbon hover:bg-carbon hover:text-cadmium{% else %}bg-vellum text-carbon hover:bg-cadmium{% endif %}{% if urgency == 'soon' %} ring-2 ring-carbon{% endif %}">
+         data-rb-glare
+         class="relative flex sm:block items-baseline justify-between gap-2 border-2 border-carbon px-2.5 py-2 sm:p-2.5 min-h-[44px] transition-colors {% if stats.due_soon > 0 %}bg-cadmium text-carbon hover:bg-carbon hover:text-cadmium{% else %}bg-vellum text-carbon hover:bg-cadmium{% endif %}{% if urgency == 'soon' %} ring-2 ring-carbon{% endif %}">
         <p class="font-mono text-[11px] font-bold uppercase tracking-wider">Segera &le;48j</p>
-        <p class="font-mono text-xl sm:text-3xl font-bold sm:mt-1 tabular-nums leading-none">{{ stats.due_soon }}</p>
+        <p data-rb-countup class="font-mono text-xl sm:text-3xl font-bold sm:mt-1 tabular-nums leading-none">{{ stats.due_soon }}</p>
       </a>
 
       <a href="{% if urgency == 'active' %}{% url 'tasks:task_list' %}{% else %}{% url 'tasks:task_list' %}?urgency=active{% endif %}"
          {% if urgency == 'active' %}aria-current="page"{% endif %}
-         class="flex sm:block items-baseline justify-between gap-2 border-2 border-carbon px-2.5 py-2 sm:p-2.5 min-h-[44px] transition-colors {% if urgency == 'active' %}bg-blueprint text-white ring-2 ring-blueprint{% else %}bg-vellum text-blueprint hover:bg-blueprint hover:text-white{% endif %}">
+         data-rb-glare
+         class="relative flex sm:block items-baseline justify-between gap-2 border-2 border-carbon px-2.5 py-2 sm:p-2.5 min-h-[44px] transition-colors {% if urgency == 'active' %}bg-blueprint text-white ring-2 ring-blueprint{% else %}bg-vellum text-blueprint hover:bg-blueprint hover:text-white{% endif %}">
         <p class="font-mono text-[11px] font-bold uppercase tracking-wider">Aktif</p>
-        <p class="font-mono text-xl sm:text-3xl font-bold sm:mt-1 tabular-nums leading-none">{{ stats.active }}</p>
+        <p data-rb-countup class="font-mono text-xl sm:text-3xl font-bold sm:mt-1 tabular-nums leading-none">{{ stats.active }}</p>
       </a>
 
       <a href="{% if request.GET.status == 'DONE' %}{% url 'tasks:task_list' %}{% else %}{% url 'tasks:task_list' %}?status=DONE{% endif %}"
          {% if request.GET.status == 'DONE' %}aria-current="page"{% endif %}
-         class="flex sm:block items-baseline justify-between gap-2 border-2 border-carbon px-2.5 py-2 sm:p-2.5 min-h-[44px] transition-colors {% if request.GET.status == 'DONE' %}bg-carbon text-cadmium ring-2 ring-carbon{% else %}bg-vellum text-carbon hover:bg-carbon hover:text-cadmium{% endif %}">
+         data-rb-glare
+         class="relative flex sm:block items-baseline justify-between gap-2 border-2 border-carbon px-2.5 py-2 sm:p-2.5 min-h-[44px] transition-colors {% if request.GET.status == 'DONE' %}bg-carbon text-cadmium ring-2 ring-carbon{% else %}bg-vellum text-carbon hover:bg-carbon hover:text-cadmium{% endif %}">
         <p class="font-mono text-[11px] font-bold uppercase tracking-wider">Selesai</p>
-        <p class="font-mono text-xl sm:text-3xl font-bold sm:mt-1 tabular-nums leading-none">{{ stats.done }}</p>
+        <p data-rb-countup class="font-mono text-xl sm:text-3xl font-bold sm:mt-1 tabular-nums leading-none">{{ stats.done }}</p>
       </a>
     </div>
 
@@ -72,7 +76,7 @@
         </span>
       </div>
       {% if capacity_buckets.total > 0 %}
-        <div class="w-full h-3 sm:h-3.5 bg-vellum border-2 border-carbon flex overflow-hidden" aria-label="Distribusi status tugas">
+        <div data-rb-slosh-bar class="w-full h-3 sm:h-3.5 bg-vellum border-2 border-carbon flex overflow-hidden" aria-label="Distribusi status tugas">
           {% if capacity_buckets.overdue > 0 %}
             <div class="bg-vermilion h-full border-r border-carbon" style="flex-grow: {{ capacity_buckets.overdue }}" title="Terlambat: {{ capacity_buckets.overdue }}"></div>
           {% endif %}
@@ -207,10 +211,11 @@
         </span>
       </div>
 
-      <div id="task-specimen-list" class="divide-y-2 divide-carbon">
+      <div id="task-specimen-list" data-rb-stagger data-rb-stagger-step="40" class="divide-y-2 divide-carbon">
         {% for task in tasks %}
           {% with dl=task.deadline|relative_deadline prio=task.priority_level|priority_meta diff=task.difficulty|difficulty_info cp_stat=task|checkpoint_progress %}
           <article data-specimen-row
+                   data-rb-spotlight
                    data-task-id="{{ task.pk }}"
                    data-seq="{% if forloop.counter < 10 %}0{% endif %}{{ forloop.counter }}"
                    data-title="{{ task.title }}"
@@ -223,7 +228,7 @@
                    data-priority-label="{{ prio.label }}"
                    data-priority-reason="{{ task.priority_reason|default:'Skor prioritas dihitung otomatis dari kedekatan tenggat, bobot BRP, dan tingkat kesulitan.' }}"
                    data-deadline-badge="{% if task.status == 'DONE' or task.status == 'ARCHIVED' %}{{ task.get_status_display }}{% else %}{{ dl.text }}{% endif %}"
-                   data-deadline-date="{{ task.deadline|date:'d M Y, H:i' }}"
+                   data-deadline-date="{{ task.deadline|id_date:'d M Y, H:i' }}"
                    data-duration="{{ task.estimated_minutes|human_duration }}"
                    data-difficulty-label="{{ diff.label }} ({{ task.difficulty }}/5)"
                    data-cp-done="{{ cp_stat.done }}"
@@ -232,7 +237,7 @@
                    data-status="{{ task.status }}"
                    data-detail-url="{% url 'tasks:task_detail' task.pk %}"
                    data-focus-url="{% if task.status != 'ARCHIVED' %}{% url 'tasks:focus_mode' task.pk %}{% endif %}"
-                   class="cursor-pointer p-4 sm:p-5 transition-colors flex flex-col gap-3.5 border-l-8 {% if forloop.first %}bg-cadmium/25 border-l-vermilion{% else %}bg-vellum hover:bg-cotton border-l-transparent{% endif %}">
+                   class="relative cursor-pointer p-4 sm:p-5 transition-colors flex flex-col gap-3.5 border-l-8 {% if forloop.first %}bg-cadmium/25 border-l-vermilion{% else %}bg-vellum hover:bg-cotton border-l-transparent{% endif %}">
 
             <div class="flex items-start gap-3.5 min-w-0">
               <!-- Sequence Code + Priority Score -->
@@ -252,7 +257,6 @@
                   {% if task.course %}
                     <span class="px-2 py-0.5 bg-carbon text-cotton">{{ task.course.code }}</span>
                   {% endif %}
-                  <span class="px-2 py-0.5 border border-carbon bg-cotton text-carbon">{{ task.get_category_display }}</span>
                   {% if task.weight_percentage > 0 %}
                     <span class="px-2 py-0.5 border border-carbon bg-cadmium text-carbon">{{ task.weight_percentage|format_weight }} BRP</span>
                   {% endif %}
@@ -277,19 +281,10 @@
                         {{ dl.text }}
                       </span>
                     {% endif %}
-                    <span class="text-graphite font-bold">{{ task.deadline|date:"d M Y, H:i" }}</span>
+                    <span class="text-graphite font-bold">{{ task.deadline|id_date:"d M Y, H:i" }}</span>
                   </div>
 
                   <div class="flex items-center gap-2 text-graphite">
-                    <span class="inline-flex items-center gap-1" title="Tingkat kesulitan: {{ diff.label }} ({{ task.difficulty }}/5)">
-                      <span class="inline-flex items-center gap-0.5" aria-hidden="true">
-                        {% for opt in difficulty_options %}
-                          <span class="w-2 h-2 border border-carbon {% if opt.level <= task.difficulty %}{{ diff.bar_color }}{% else %}bg-vellum{% endif %}"></span>
-                        {% endfor %}
-                      </span>
-                      <span class="font-bold text-carbon">{{ diff.label }}</span>
-                    </span>
-                    <span aria-hidden="true">·</span>
                     <span class="font-bold text-blueprint uppercase">{{ task.estimated_minutes|human_duration }}</span>
                   </div>
                 </div>
@@ -302,7 +297,7 @@
                     </span>
                     <span class="font-bold tabular-nums text-blueprint">{{ cp_stat.percent }}%</span>
                   </div>
-                  <div class="w-full h-2.5 bg-cotton border border-carbon overflow-hidden" role="progressbar" aria-label="Progres tugas" aria-valuenow="{{ cp_stat.percent }}" aria-valuemin="0" aria-valuemax="100">
+                  <div data-rb-slosh-bar class="w-full h-2.5 bg-cotton border border-carbon overflow-hidden" role="progressbar" aria-label="Progres tugas" aria-valuenow="{{ cp_stat.percent }}" aria-valuemin="0" aria-valuemax="100">
                     <div class="h-full transition-all duration-300 bg-blueprint" style="width: {{ cp_stat.percent }}%"></div>
                   </div>
                 </div>
@@ -317,7 +312,7 @@
                       class="uppercase min-h-[36px] inline-flex items-center px-3 py-1.5 border border-carbon transition-colors {% if forloop.first %}bg-carbon text-cadmium{% else %}bg-cotton text-graphite hover:bg-cadmium hover:text-carbon{% endif %}">
                 {% if forloop.first %}DIPILIH{% else %}PRATINJAU{% endif %}
               </button>
-              <div class="flex flex-wrap items-center gap-1.5">
+              <div data-rb-dock class="flex flex-wrap items-center gap-1.5">
                 <a href="{% url 'tasks:task_detail' task.pk %}"
                    class="min-h-[36px] inline-flex items-center px-3 py-1.5 border-2 border-carbon bg-cotton text-carbon hover:bg-cadmium transition-colors">
                   Detail
@@ -365,7 +360,7 @@
     {% for first_task in tasks %}
       {% if forloop.first %}
         {% with dl=first_task.deadline|relative_deadline prio=first_task.priority_level|priority_meta diff=first_task.difficulty|difficulty_info cp_stat=first_task|checkpoint_progress %}
-        <aside aria-label="Ringkasan Tugas" class="lg:col-span-5 bg-vellum border-2 border-carbon flex flex-col lg:sticky lg:top-20">
+        <aside aria-label="Ringkasan Tugas" data-rb-tilt data-rb-tilt-max="3" data-rb-reveal class="lg:col-span-5 bg-vellum border-2 border-carbon flex flex-col lg:sticky lg:top-20">
           <div class="px-5 py-3 bg-blueprint text-white flex items-center justify-between border-b-2 border-carbon">
             <span class="font-display font-bold uppercase tracking-wider text-sm">RINGKASAN TUGAS</span>
             <span id="dossier-score-badge" class="font-mono text-xs uppercase bg-cadmium text-carbon border border-carbon px-2.5 py-0.5 font-bold tabular-nums">
@@ -396,7 +391,7 @@
                 {{ first_task.title }}
               </h2>
               <p id="dossier-subtitle" class="font-mono text-[11px] uppercase text-graphite mt-1">
-                {{ first_task.get_category_display }} · Tenggat {{ first_task.deadline|date:"d M Y, H:i" }}
+                {{ first_task.get_category_display }} · Tenggat {{ first_task.deadline|id_date:"d M Y, H:i" }}
               </p>
 
               <!-- Priority Reason Box (Tier 3 hairline) -->
@@ -447,6 +442,7 @@
               </a>
               <a id="dossier-focus-link"
                  href="{% if first_task.status != 'ARCHIVED' %}{% url 'tasks:focus_mode' first_task.pk %}{% else %}#{% endif %}"
+                 data-rb-magnet data-rb-glare
                  class="{% if first_task.status == 'ARCHIVED' %}hidden {% endif %}flex-1 text-center px-4 py-3 bg-vermilion text-white hover:bg-carbon border-2 border-carbon font-display font-bold uppercase text-xs transition-colors">
                 Mulai Fokus &rarr;
               </a>
@@ -459,7 +455,7 @@
   </section>
 {% else %}
   <!-- EMPTY STATE (Tier 2 shadowless) -->
-  <div class="bg-vellum border-2 border-carbon p-8 sm:p-10 text-center blueprint-grid">
+  <div data-rb-reveal class="bg-vellum border-2 border-carbon p-8 sm:p-10 text-center blueprint-grid">
     {% if has_active_filters %}
       <svg class="w-11 h-11 mx-auto text-graphite mb-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
@@ -477,9 +473,9 @@
       <svg class="w-11 h-11 mx-auto text-blueprint mb-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z"/>
       </svg>
-      <p class="font-display font-extrabold uppercase text-lg text-carbon">Belum ada tugas nih!</p>
+      <p class="font-sans font-bold text-lg text-carbon">Belum ada tugas tercatat</p>
       <p class="text-sm text-graphite mt-1.5 max-w-md mx-auto">Catat tugas kuliahmu sekarang, pecah jadi checkpoint, dan mulai sesi fokus supaya tidak kebut semalam.</p>
-      <a href="{% url 'tasks:task_create' %}" class="inline-flex items-center mt-5 min-h-[40px] px-5 py-2.5 border-2 border-carbon bg-vermilion hover:bg-carbon text-white font-mono text-xs uppercase font-bold hard-offset-sm transition-colors">
+      <a href="{% url 'tasks:task_create' %}" data-rb-magnet data-rb-glare class="inline-flex items-center mt-5 min-h-[40px] px-5 py-2.5 border-2 border-carbon bg-vermilion hover:bg-carbon text-white font-mono text-xs uppercase font-bold hard-offset-sm transition-colors">
         + Buat Tugas Pertama
       </a>
     {% endif %}

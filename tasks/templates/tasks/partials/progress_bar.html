@@ -11,9 +11,9 @@
         <span class="font-mono text-xs font-bold text-graphite tabular-nums uppercase">{{ cp_stat.done }}/{{ cp_stat.total }} langkah</span>
       {% endif %}
     </div>
-    <span class="font-mono text-sm font-bold text-blueprint tabular-nums">{{ cp_stat.percent }}%</span>
+    <span data-rb-countup class="font-mono text-sm font-bold text-blueprint tabular-nums">{{ cp_stat.percent }}%</span>
   </div>
-  <div class="w-full h-3 bg-vellum border border-carbon overflow-hidden" role="progressbar" aria-valuenow="{{ cp_stat.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres penyelesaian tugas">
+  <div data-rb-slosh-bar class="w-full h-3 bg-vellum border border-carbon overflow-hidden" role="progressbar" aria-valuenow="{{ cp_stat.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres penyelesaian tugas">
     <div class="h-full transition-all duration-300 bg-blueprint" style="width: {{ cp_stat.percent }}%"></div>
   </div>
 </div>

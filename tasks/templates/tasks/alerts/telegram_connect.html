@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% load task_ux %}
 {% block title %}Hubungkan Bot Telegram — ATR{% endblock %}
 
 {% block content %}
 <div class="max-w-3xl mx-auto space-y-6">
   {% include "tasks/alerts/partials/alert_hub_tabs.html" %}
   <!-- ARCHITECTURAL HEADER BANNER (Tier 1 Anchor) -->
-  <section aria-labelledby="telegram-heading" class="bg-vellum border-4 border-carbon hard-offset overflow-hidden">
+  <section aria-labelledby="telegram-heading" data-rb-crosshair data-rb-reveal class="relative bg-vellum border-4 border-carbon hard-offset overflow-hidden">
     <div aria-hidden="true" class="flex h-1.5 w-full border-b-2 border-carbon">
       <span class="w-1/3 {% if link.is_verified %}bg-blueprint{% else %}bg-vermilion{% endif %}"></span>
       <span class="w-2/3 bg-carbon"></span>
@@ -13,7 +14,7 @@
     <div class="blueprint-grid p-6 sm:p-7">
       <div class="space-y-2">
         <div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase font-bold">
-          <span class="text-blueprint tracking-widest">INTEGRASI BOT TELEGRAM</span>
+          <span data-rb-decrypt class="text-blueprint tracking-widest">INTEGRASI BOT TELEGRAM</span>
           {% if link.is_verified %}
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-blueprint text-white border border-carbon">
               <span class="w-2 h-2 bg-cadmium inline-block" aria-hidden="true"></span>
@@ -27,10 +28,10 @@
           {% endif %}
         </div>
 
-        <h1 id="telegram-heading" class="font-display font-extrabold uppercase text-3xl sm:text-4xl text-carbon tracking-tight leading-none">
+        <h1 id="telegram-heading" data-rb-split class="font-display font-extrabold uppercase text-3xl sm:text-4xl text-carbon tracking-tight leading-none">
           Hubungkan Bot Telegram
         </h1>
-        <p class="font-sans text-sm text-graphite max-w-xl leading-relaxed">
+        <p data-rb-blur class="font-sans text-sm text-graphite max-w-xl leading-relaxed">
           Terima pengingat bertingkat dan ringkasan harian langsung di Telegram lengkap dengan tombol cepat Selesai &amp; Tunda.
         </p>
       </div>
@@ -38,7 +39,7 @@
   </section>
 
   <!-- CONNECTION STATUS & SETUP STEPS (Tier 2 shadowless) -->
-  <section class="bg-vellum border-2 border-carbon">
+  <section data-rb-reveal class="bg-vellum border-2 border-carbon">
     <div class="px-5 py-3 bg-carbon text-cotton border-b-2 border-carbon flex flex-wrap items-center justify-between gap-2">
       <h2 class="font-display font-bold uppercase tracking-wider text-sm">Status Koneksi</h2>
       {% if not link.is_verified %}
@@ -67,7 +68,7 @@
       {% endif %}
 
       {% if link.is_verified %}
-        <div class="p-5 bg-cotton border border-carbon/35 border-l-4 border-l-blueprint space-y-4">
+        <div data-rb-spotlight class="relative p-5 bg-cotton border border-carbon/35 border-l-4 border-l-blueprint space-y-4">
           <div class="flex items-start gap-3.5">
             <span class="w-10 h-10 bg-blueprint border-2 border-carbon text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
               <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
@@ -83,21 +84,21 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
-            <div class="bg-vellum border border-carbon/30 px-4 py-3">
+            <div data-rb-spotlight class="relative bg-vellum border border-carbon/30 px-4 py-3">
               <span class="font-mono text-[11px] uppercase font-bold text-blueprint block">Chat ID</span>
               <code class="font-mono font-bold text-sm text-carbon mt-1 block">{{ link.chat_id }}</code>
             </div>
             {% if link.linked_at %}
-              <div class="bg-vellum border border-carbon/30 px-4 py-3">
+              <div data-rb-spotlight class="relative bg-vellum border border-carbon/30 px-4 py-3">
                 <span class="font-mono text-[11px] uppercase font-bold text-blueprint block">Terhubung sejak</span>
-                <span class="font-mono font-bold text-sm text-carbon mt-1 block atr-tabular">{{ link.linked_at|date:"d M Y, H:i" }}</span>
+                <span class="font-mono font-bold text-sm text-carbon mt-1 block atr-tabular">{{ link.linked_at|id_date:"d M Y, H:i" }}</span>
               </div>
             {% endif %}
           </div>
         </div>
       {% else %}
-        <ol class="space-y-4">
-          <li class="flex items-start gap-4 p-4 bg-cotton border border-carbon/35">
+        <ol data-rb-stagger data-rb-stagger-step="55" class="space-y-4">
+          <li data-rb-spotlight class="relative flex items-start gap-4 p-4 bg-cotton border border-carbon/35">
             <span class="w-10 h-10 bg-carbon text-cadmium border-2 border-carbon font-mono font-bold text-sm inline-flex items-center justify-center shrink-0 atr-tabular">
               01
             </span>
@@ -112,6 +113,8 @@
                 <a href="https://t.me/{{ bot_username }}?start={{ link.link_token }}"
                    target="_blank"
                    rel="noopener noreferrer"
+                   data-rb-magnet
+                   data-rb-glare
                    class="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 bg-blueprint hover:bg-carbon text-white font-mono text-xs uppercase font-bold border-2 border-carbon hard-offset-sm transition-colors">
                   <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <line x1="22" y1="2" x2="11" y2="13"></line>
@@ -135,7 +138,7 @@
             </div>
           </li>
 
-          <li class="flex items-start gap-4 p-4 bg-cotton border border-carbon/35">
+          <li data-rb-spotlight class="relative flex items-start gap-4 p-4 bg-cotton border border-carbon/35">
             <span class="w-10 h-10 bg-carbon text-cadmium border-2 border-carbon font-mono font-bold text-sm inline-flex items-center justify-center shrink-0 atr-tabular">
               02
             </span>
@@ -152,6 +155,8 @@
                         data-copy-text="/start {{ link.link_token }}"
                         data-copied-label="Tersalin!"
                         data-copy-toast="Perintah /start berhasil disalin!"
+                        data-rb-magnet
+                        data-rb-glare
                         class="uppercase min-h-[38px] inline-flex items-center gap-1.5 px-4 py-2 bg-carbon hover:bg-vermilion text-cadmium hover:text-white font-mono text-xs font-bold shrink-0 transition-colors">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="9" y="9" width="13" height="13"></rect>
@@ -163,7 +168,7 @@
             </div>
           </li>
 
-          <li class="flex items-start gap-4 p-4 bg-cotton border border-carbon/35">
+          <li data-rb-spotlight class="relative flex items-start gap-4 p-4 bg-cotton border border-carbon/35">
             <span class="w-10 h-10 bg-carbon text-cadmium border-2 border-carbon font-mono font-bold text-sm inline-flex items-center justify-center shrink-0 atr-tabular">
               03
             </span>
@@ -189,6 +194,8 @@
           {% csrf_token %}
           <input type="hidden" name="action" value="regenerate">
           <button type="submit"
+                  data-rb-magnet
+                  data-rb-glare
                   class="uppercase min-h-[40px] inline-flex items-center px-4 py-2 border-2 border-carbon font-mono text-xs font-bold transition-colors {% if link.is_verified %}bg-vermilion hover:bg-carbon text-white{% else %}bg-cotton hover:bg-cadmium text-carbon{% endif %}">
             {% if link.is_verified %}Putuskan &amp; Buat Token Baru{% else %}Buat Token Baru{% endif %}
           </button>

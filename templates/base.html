@@ -40,30 +40,31 @@
   </script>
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
   <link rel="stylesheet" href="{% static 'css/atr.css' %}">
+  <link rel="stylesheet" href="{% static 'css/react-bits.css' %}">
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' class="bg-cotton text-carbon font-sans min-h-screen antialiased selection:bg-vermilion selection:text-white flex flex-col">
   <div id="htmx-top-bar" aria-hidden="true"></div>
 
   <!-- CONSTRUCTIVIST PRESS MASTHEAD (Overridable by Focus Mode) -->
   {% block site_header %}
-  <header class="sticky top-0 z-30 bg-carbon text-cotton border-b-4 border-vermilion">
+  <header class="lg:sticky lg:top-0 z-30 bg-carbon text-cotton {% if user.is_authenticated %}border-b border-cotton/20 lg:border-b-4 lg:border-vermilion{% else %}border-b-4 border-vermilion{% endif %}">
     <nav aria-label="Navigasi utama" class="max-w-[1320px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-4 lg:gap-6 min-w-0 flex-1">
         <a href="{% url 'analytics:dashboard' %}" class="inline-flex items-center shrink-0 group min-h-[40px]" aria-label="ATR Beranda">
-          <span class="px-3 py-1.5 bg-vermilion group-hover:bg-cadmium group-hover:text-carbon text-white font-display font-extrabold text-sm sm:text-base tracking-tight uppercase transition-colors">
+          <span data-rb-decrypt data-rb-decrypt-hover="true" class="px-3 py-1.5 bg-vermilion group-hover:bg-cadmium group-hover:text-carbon text-white font-display font-extrabold text-sm sm:text-base tracking-tight uppercase transition-colors">
             ATR // 01
           </span>
         </a>
 
         {% if user.is_authenticated %}
-        {% with app_name=request.resolver_match.app_name %}
-        <div class="hidden lg:flex items-center gap-2 font-mono text-xs uppercase tracking-wider">
+        {% with app_name=request.resolver_match.app_name url_name=request.resolver_match.url_name %}
+        <div data-rb-pill-nav class="hidden lg:flex items-center gap-2 font-mono text-xs uppercase tracking-wider">
           <a href="{% url 'analytics:dashboard' %}"
-             class="whitespace-nowrap inline-flex items-center min-h-[40px] px-3 transition-colors {% if app_name == 'analytics' %}text-cadmium font-bold border-b-2 border-cadmium{% else %}text-cotton hover:text-cadmium{% endif %}"
-             {% if app_name == 'analytics' %}aria-current="page"{% endif %}>Hari Ini</a>
+             class="whitespace-nowrap inline-flex items-center min-h-[40px] px-3 transition-colors {% if app_name == 'analytics' and url_name != 'task_detail' %}text-cadmium font-bold border-b-2 border-cadmium{% else %}text-cotton hover:text-cadmium{% endif %}"
+             {% if app_name == 'analytics' and url_name != 'task_detail' %}aria-current="page"{% endif %}>Hari Ini</a>
           <a href="{% url 'tasks:task_list' %}"
-             class="whitespace-nowrap inline-flex items-center min-h-[40px] px-3 transition-colors {% if app_name == 'tasks' %}text-cadmium font-bold border-b-2 border-cadmium{% else %}text-cotton hover:text-cadmium{% endif %}"
-             {% if app_name == 'tasks' %}aria-current="page"{% endif %}>Tugas</a>
+             class="whitespace-nowrap inline-flex items-center min-h-[40px] px-3 transition-colors {% if app_name == 'tasks' or url_name == 'task_detail' %}text-cadmium font-bold border-b-2 border-cadmium{% else %}text-cotton hover:text-cadmium{% endif %}"
+             {% if app_name == 'tasks' or url_name == 'task_detail' %}aria-current="page"{% endif %}>Tugas</a>
           <a href="{% url 'brp:dashboard' %}"
              class="whitespace-nowrap inline-flex items-center min-h-[40px] px-3 transition-colors {% if app_name == 'brp' %}text-cadmium font-bold border-b-2 border-cadmium{% else %}text-cotton hover:text-cadmium{% endif %}"
              {% if app_name == 'brp' %}aria-current="page"{% endif %}>Matkul &amp; BRP</a>
@@ -71,7 +72,7 @@
              class="whitespace-nowrap inline-flex items-center min-h-[40px] px-3 transition-colors {% if app_name == 'alerts' %}text-cadmium font-bold border-b-2 border-cadmium{% else %}text-cotton hover:text-cadmium{% endif %}"
              {% if app_name == 'alerts' %}aria-current="page"{% endif %}>
             <span>Pengingat</span>
-            <span id="nav-alert-badge" data-nav-alert-badge class="{% if not nav_active_alert_count %}hidden {% endif %}ml-1.5 inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 bg-cadmium text-carbon text-[11px] font-bold">{% if nav_active_alert_count > 99 %}99+{% else %}{{ nav_active_alert_count|default:0 }}{% endif %}</span>
+            <span id="nav-alert-badge" data-nav-alert-badge data-rb-bell-badge class="{% if not nav_active_alert_count %}hidden {% endif %}ml-1.5 inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 bg-cadmium text-carbon text-[11px] font-bold">{% if nav_active_alert_count > 99 %}99+{% else %}{{ nav_active_alert_count|default:0 }}{% endif %}</span>
           </a>
         </div>
         {% endwith %}
@@ -81,6 +82,7 @@
       <div class="flex items-center gap-2 font-mono text-xs uppercase tracking-wider shrink-0">
         {% if user.is_authenticated %}
           <a href="{% url 'tasks:task_create' %}"
+             data-rb-magnet data-rb-glare
              class="inline-flex items-center justify-center gap-1 min-h-[38px] px-3 sm:px-3.5 bg-vermilion text-white font-bold hover:bg-cadmium hover:text-carbon transition-colors whitespace-nowrap">
             <span>+ Tugas</span>
           </a>
@@ -120,44 +122,67 @@
       </div>
     </nav>
 
-    {% if user.is_authenticated %}
-    {% with app_name=request.resolver_match.app_name %}
-    <nav aria-label="Navigasi seluler" class="lg:hidden border-t border-cotton/20 bg-carbon">
-      <div class="grid grid-cols-4 font-mono text-[11px] uppercase tracking-wide text-center">
-        <a href="{% url 'analytics:dashboard' %}"
-           class="min-h-[44px] flex items-center justify-center px-1 transition-colors {% if app_name == 'analytics' %}text-cadmium font-bold border-b-2 border-cadmium bg-cotton/10{% else %}text-cotton/90 hover:text-cadmium{% endif %}"
-           {% if app_name == 'analytics' %}aria-current="page"{% endif %}>Hari Ini</a>
-        <a href="{% url 'tasks:task_list' %}"
-           class="min-h-[44px] flex items-center justify-center px-1 transition-colors {% if app_name == 'tasks' %}text-cadmium font-bold border-b-2 border-cadmium bg-cotton/10{% else %}text-cotton/90 hover:text-cadmium{% endif %}"
-           {% if app_name == 'tasks' %}aria-current="page"{% endif %}>Tugas</a>
-        <a href="{% url 'brp:dashboard' %}"
-           class="min-h-[44px] flex items-center justify-center px-1 transition-colors {% if app_name == 'brp' %}text-cadmium font-bold border-b-2 border-cadmium bg-cotton/10{% else %}text-cotton/90 hover:text-cadmium{% endif %}"
-           {% if app_name == 'brp' %}aria-current="page"{% endif %}>Matkul</a>
-        <a href="{% url 'alerts:inbox' %}"
-           class="min-h-[44px] flex items-center justify-center gap-1 px-1 transition-colors {% if app_name == 'alerts' %}text-cadmium font-bold border-b-2 border-cadmium bg-cotton/10{% else %}text-cotton/90 hover:text-cadmium{% endif %}"
-           {% if app_name == 'alerts' %}aria-current="page"{% endif %}>
-          <span>Pengingat</span>
-          <span id="nav-alert-badge-mobile" data-nav-alert-badge class="{% if not nav_active_alert_count %}hidden {% endif %}inline-flex items-center justify-center min-w-[1.2rem] h-4 px-1 bg-cadmium text-carbon text-[11px] font-bold">{% if nav_active_alert_count > 99 %}99+{% else %}{{ nav_active_alert_count|default:0 }}{% endif %}</span>
-        </a>
-      </div>
-    </nav>
-    {% endwith %}
-    {% endif %}
   </header>
+
+  {% if user.is_authenticated %}
+  {% with app_name=request.resolver_match.app_name url_name=request.resolver_match.url_name %}
+  <nav aria-label="Navigasi seluler" class="sticky top-0 z-30 lg:hidden border-b-4 border-vermilion bg-carbon text-cotton">
+    <div data-rb-pill-nav class="grid grid-cols-4 font-mono text-[11px] uppercase tracking-wide text-center">
+      <a href="{% url 'analytics:dashboard' %}"
+         class="min-h-[44px] flex items-center justify-center px-1 transition-colors {% if app_name == 'analytics' and url_name != 'task_detail' %}text-cadmium font-bold border-b-2 border-cadmium bg-cotton/10{% else %}text-cotton/90 hover:text-cadmium{% endif %}"
+         {% if app_name == 'analytics' and url_name != 'task_detail' %}aria-current="page"{% endif %}>Hari Ini</a>
+      <a href="{% url 'tasks:task_list' %}"
+         class="min-h-[44px] flex items-center justify-center px-1 transition-colors {% if app_name == 'tasks' or url_name == 'task_detail' %}text-cadmium font-bold border-b-2 border-cadmium bg-cotton/10{% else %}text-cotton/90 hover:text-cadmium{% endif %}"
+         {% if app_name == 'tasks' or url_name == 'task_detail' %}aria-current="page"{% endif %}>Tugas</a>
+      <a href="{% url 'brp:dashboard' %}"
+         class="min-h-[44px] flex items-center justify-center px-1 transition-colors {% if app_name == 'brp' %}text-cadmium font-bold border-b-2 border-cadmium bg-cotton/10{% else %}text-cotton/90 hover:text-cadmium{% endif %}"
+         {% if app_name == 'brp' %}aria-current="page"{% endif %}>Matkul</a>
+      <a href="{% url 'alerts:inbox' %}"
+         class="min-h-[44px] flex items-center justify-center gap-1 px-1 transition-colors {% if app_name == 'alerts' %}text-cadmium font-bold border-b-2 border-cadmium bg-cotton/10{% else %}text-cotton/90 hover:text-cadmium{% endif %}"
+         {% if app_name == 'alerts' %}aria-current="page"{% endif %}>
+        <span>Pengingat</span>
+        <span id="nav-alert-badge-mobile" data-nav-alert-badge data-rb-bell-badge class="{% if not nav_active_alert_count %}hidden {% endif %}inline-flex items-center justify-center min-w-[1.2rem] h-4 px-1 bg-cadmium text-carbon text-[11px] font-bold">{% if nav_active_alert_count > 99 %}99+{% else %}{{ nav_active_alert_count|default:0 }}{% endif %}</span>
+      </a>
+    </div>
+  </nav>
+  {% endwith %}
+  {% endif %}
   {% endblock %}
+
+  <div class="fixed inset-0 -z-10 pointer-events-none"
+       aria-hidden="true"
+       data-rb-dotgrid
+       data-rb-dot-gap="28"
+       data-rb-dot-color="rgba(15,76,129,0.14)"
+       data-rb-dot-active="#C42B14"
+       data-rb-noise></div>
 
   <main class="flex-1 max-w-[1320px] w-full mx-auto px-4 sm:px-6 py-6">
     {% if messages %}
       <div class="space-y-3 mb-6">
         {% for message in messages %}
+          {% with has_undo=undo_done_task %}
           <div data-flash-item
-               data-flash-auto-dismiss="{% if 'error' in message.tags or 'warning' in message.tags %}false{% else %}true{% endif %}"
+               data-rb-swipe-toast
+               data-flash-auto-dismiss="{% if 'error' in message.tags or 'warning' in message.tags %}false{% elif has_undo and message.message == has_undo.flash_text %}false{% else %}true{% endif %}"
                role="{% if 'error' in message.tags or 'warning' in message.tags %}alert{% else %}status{% endif %}"
-               class="flex items-center justify-between gap-3 px-4 py-3 text-sm border-2 border-carbon hard-offset-sm {% if 'error' in message.tags %}bg-vermilion text-white{% elif 'success' in message.tags %}bg-vellum border-l-8 border-l-blueprint text-carbon{% elif 'warning' in message.tags %}bg-cadmium text-carbon{% else %}bg-vellum border-l-8 border-l-carbon text-carbon{% endif %}">
-            <span class="flex-1 leading-relaxed font-semibold">{{ message }}</span>
+               class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm border-2 border-carbon hard-offset-sm {% if 'error' in message.tags %}bg-vermilion text-white{% elif 'success' in message.tags %}bg-vellum border-l-8 border-l-blueprint text-carbon{% elif 'warning' in message.tags %}bg-cadmium text-carbon{% else %}bg-vellum border-l-8 border-l-carbon text-carbon{% endif %}">
+            <span class="flex-1 min-w-[12rem] leading-relaxed font-semibold">{{ message }}</span>
+            {% if has_undo and message.message == has_undo.flash_text %}
+              <form method="post" action="{% url 'tasks:task_quick_done' has_undo.id %}" class="shrink-0">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit"
+                        data-rb-magnet
+                        class="uppercase min-h-[36px] inline-flex items-center px-3.5 py-1.5 bg-cadmium hover:bg-carbon hover:text-cadmium text-carbon border-2 border-carbon font-mono text-xs font-bold tracking-wide transition-colors">
+                  Urungkan
+                </button>
+              </form>
+            {% endif %}
             <button type="button" data-dismiss-flash aria-label="Tutup pesan"
                     class="uppercase shrink-0 min-w-[36px] min-h-[36px] inline-flex items-center justify-center font-mono text-sm font-bold border border-current hover:bg-carbon hover:text-cotton">×</button>
           </div>
+          {% endwith %}
         {% endfor %}
       </div>
     {% endif %}
@@ -165,6 +190,8 @@
   </main>
 
   <div id="ux-toast-container" aria-live="polite" class="fixed top-20 right-4 z-50 w-80 max-w-[calc(100vw-2rem)] space-y-2 pointer-events-none"></div>
+  <script src="{% static 'js/react-bits-bg.js' %}" defer></script>
+  <script src="{% static 'js/react-bits-core.js' %}" defer></script>
   <script src="{% static 'js/ux.js' %}" defer></script>
 
   {% if user.is_authenticated %}

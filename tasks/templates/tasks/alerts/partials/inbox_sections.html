@@ -2,14 +2,14 @@
 <div id="inbox-sections" class="bg-vellum border-2 border-carbon">
   <!-- UNIFIED TABBED QUEUE HEADER -->
   <div class="bg-cotton border-b-2 border-carbon flex flex-wrap items-stretch justify-between">
-    <div role="tablist" aria-label="Kategori kotak pengingat" class="flex flex-wrap items-stretch font-mono text-xs uppercase font-bold">
+    <div role="tablist" aria-label="Kategori kotak pengingat" data-rb-pill-nav class="relative w-full lg:w-auto flex flex-wrap items-stretch font-mono text-xs uppercase font-bold">
       <button type="button"
               id="inbox-tab-active"
               role="tab"
               data-inbox-tab="active"
               aria-selected="true"
               aria-controls="inbox-panel-active"
-              class="uppercase min-h-[44px] inline-flex items-center gap-2 px-4 py-3 border-r-2 border-carbon bg-carbon text-cadmium transition-colors">
+              class="uppercase flex-1 lg:flex-initial justify-center min-h-[44px] inline-flex items-center gap-2 px-3 sm:px-4 py-3 border-r-2 border-carbon bg-carbon text-cadmium transition-colors">
         <span>Aktif</span>
         <span class="px-2 py-0.5 text-[11px] atr-tabular {% if active_reminders %}bg-vermilion text-white{% else %}bg-cotton text-carbon{% endif %}">
           {{ active_reminders|length }}
@@ -22,7 +22,7 @@
               data-inbox-tab="snoozed"
               aria-selected="false"
               aria-controls="inbox-panel-snoozed"
-              class="uppercase min-h-[44px] inline-flex items-center gap-2 px-4 py-3 border-r-2 border-carbon bg-cotton text-carbon hover:bg-cadmium transition-colors">
+              class="uppercase flex-1 lg:flex-initial justify-center min-h-[44px] inline-flex items-center gap-2 px-3 sm:px-4 py-3 border-r-2 border-carbon bg-cotton text-carbon hover:bg-cadmium transition-colors">
         <span>Ditunda</span>
         <span class="px-2 py-0.5 text-[11px] atr-tabular {% if snoozed_reminders %}bg-blueprint text-white{% else %}bg-vellum text-carbon border border-carbon{% endif %}">
           {{ snoozed_reminders|length }}
@@ -35,7 +35,7 @@
               data-inbox-tab="closed"
               aria-selected="false"
               aria-controls="inbox-panel-closed"
-              class="uppercase min-h-[44px] inline-flex items-center gap-2 px-4 py-3 border-r-2 border-carbon bg-cotton text-carbon hover:bg-cadmium transition-colors">
+              class="uppercase flex-1 lg:flex-initial justify-center min-h-[44px] inline-flex items-center gap-2 px-3 sm:px-4 py-3 border-r-2 last:border-r-0 lg:last:border-r-2 border-carbon bg-cotton text-carbon hover:bg-cadmium transition-colors">
         <span>Riwayat</span>
         <span class="px-2 py-0.5 text-[11px] atr-tabular bg-vellum text-carbon border border-carbon">
           {{ closed_reminders|length }}
@@ -69,10 +69,12 @@
   <!-- TAB PANEL 1: ACTIVE & DUE REMINDERS -->
   <section id="inbox-panel-active" role="tabpanel" aria-labelledby="inbox-tab-active" class="p-5 sm:p-6">
     {% if active_reminders %}
-      <div class="space-y-4">
+      <div data-rb-stagger data-rb-stagger-step="45" class="space-y-4">
         {% for r in active_reminders %}
           <article id="reminder-{{ r.pk }}"
-                   class="border border-carbon/35 border-l-4 p-4 sm:p-5 transition-colors {% if r.escalation_level == 3 %}border-l-vermilion bg-[#FDECE8]{% elif r.escalation_level == 2 %}border-l-cadmium bg-cadmium/15{% else %}border-l-blueprint bg-cotton/40{% endif %}">
+                   data-rb-spotlight
+                   {% if r.escalation_level == 3 %}data-rb-electric-border data-rb-electric-color="#C42B14" data-rb-electric-active="true"{% endif %}
+                   class="relative border border-carbon/35 border-l-4 p-4 sm:p-5 transition-colors {% if r.escalation_level == 3 %}border-l-vermilion bg-[#FDECE8]{% elif r.escalation_level == 2 %}border-l-cadmium bg-cadmium/15{% else %}border-l-blueprint bg-cotton/40{% endif %}">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div class="space-y-2 min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase font-bold">
@@ -88,7 +90,7 @@
                     </span>
                   {% endwith %}
                   <span class="text-graphite atr-tabular">
-                    {{ r.scheduled_for|date:"d M Y, H:i" }}
+                    {{ r.scheduled_for|id_date:"d M Y, H:i" }}
                   </span>
                   {% if r.snooze_count %}
                     <span class="px-2 py-0.5 bg-cadmium text-carbon border border-carbon">
@@ -102,7 +104,7 @@
                 </p>
 
                 {% if r.message %}
-                  <p class="text-xs sm:text-sm text-graphite leading-relaxed bg-cotton/70 border-l-2 border-carbon pl-3 py-1.5">{{ r.message }}</p>
+                  <p data-rb-blur class="text-xs sm:text-sm text-graphite leading-relaxed bg-cotton/70 border-l-2 border-carbon pl-3 py-1.5">{{ r.message }}</p>
                 {% endif %}
               </div>
 
@@ -112,7 +114,7 @@
               </a>
             </div>
 
-            <fieldset class="reminder-actions border-0 p-0 m-0 flex flex-wrap items-center gap-2 mt-4 pt-3.5 border-t border-carbon/25 font-mono text-xs uppercase font-bold">
+            <fieldset data-rb-dock class="reminder-actions border-0 p-0 m-0 flex flex-wrap items-center gap-2 mt-4 pt-3.5 border-t border-carbon/25 font-mono text-xs uppercase font-bold">
               {% if r.channel != "DIGEST" %}
                 {% if r.snooze_count >= 3 %}
                   <button type="button" disabled
@@ -189,7 +191,7 @@
             <polyline points="22 4 12 14.01 9 11.01"></polyline>
           </svg>
         </div>
-        <p class="font-display font-bold uppercase text-base text-carbon">Semua pengingat sudah beres!</p>
+        <p class="font-sans font-bold text-lg text-carbon">Semua pengingat sudah beres!</p>
         <p class="text-xs text-graphite mt-1.5 max-w-md mx-auto">
           Tidak ada pengingat aktif atau jatuh tempo saat ini. Kamu bisa melanjutkan tugas berikutnya dengan tenang.
         </p>
@@ -200,10 +202,11 @@
   <!-- TAB PANEL 2: SNOOZED REMINDERS (always in DOM, hidden when inactive) -->
   <section id="inbox-panel-snoozed" role="tabpanel" aria-labelledby="inbox-tab-snoozed" class="hidden p-5 sm:p-6">
     {% if snoozed_reminders %}
-      <div class="space-y-3">
+      <div data-rb-stagger data-rb-stagger-step="45" class="space-y-3">
         {% for r in snoozed_reminders %}
           <article id="reminder-{{ r.pk }}"
-                   class="bg-cotton border border-carbon/35 border-l-4 p-4 {% if r.escalation_level == 3 %}border-l-vermilion{% elif r.escalation_level == 2 %}border-l-cadmium{% else %}border-l-blueprint{% endif %}">
+                   data-rb-spotlight
+                   class="relative bg-cotton border border-carbon/35 border-l-4 p-4 {% if r.escalation_level == 3 %}border-l-vermilion{% elif r.escalation_level == 2 %}border-l-cadmium{% else %}border-l-blueprint{% endif %}">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="space-y-1.5 min-w-0 flex-1">
                 <p class="text-sm font-bold text-carbon">
@@ -214,7 +217,7 @@
                     L{{ r.escalation_level }} · {{ r.escalation_level|reminder_escalation_label }}
                   </span>
                   {% if r.snoozed_until %}
-                    <span>Ditunda sampai <strong class="text-carbon atr-tabular">{{ r.snoozed_until|date:"d M Y, H:i" }}</strong></span>
+                    <span>Ditunda sampai <strong class="text-carbon atr-tabular">{{ r.snoozed_until|id_date:"d M Y, H:i" }}</strong></span>
                     {% with sn=r.snoozed_until|relative_deadline %}
                       <span class="text-blueprint font-bold">({{ sn.text }})</span>
                     {% endwith %}
@@ -223,7 +226,7 @@
                 </div>
               </div>
 
-              <fieldset class="reminder-actions border-0 p-0 m-0 flex flex-wrap items-center gap-2 font-mono text-xs uppercase font-bold shrink-0">
+              <fieldset data-rb-dock class="reminder-actions border-0 p-0 m-0 flex flex-wrap items-center gap-2 font-mono text-xs uppercase font-bold shrink-0">
                 <a href="{% url 'tasks:task_detail' r.task.pk %}"
                    class="min-h-[36px] inline-flex items-center px-3 py-1.5 bg-vellum border-2 border-carbon hover:bg-cadmium text-carbon transition-colors">
                   Buka Tugas
@@ -263,15 +266,15 @@
   <!-- TAB PANEL 3: CLOSED & DONE REMINDERS (always in DOM, hidden when inactive) -->
   <section id="inbox-panel-closed" role="tabpanel" aria-labelledby="inbox-tab-closed" class="hidden">
     {% if closed_reminders %}
-      <div class="divide-y divide-carbon/25">
+      <div data-rb-stagger data-rb-stagger-step="35" class="divide-y divide-carbon/25">
         {% for r in closed_reminders %}
-          <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-sm hover:bg-cotton transition-colors">
+          <div data-rb-spotlight class="relative px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-sm hover:bg-cotton transition-colors">
             <div class="min-w-0">
               <p class="font-bold text-carbon truncate">
                 {{ r.task.title }}{% if r.checkpoint %} <span class="text-vermilion font-mono" aria-hidden="true">//</span> <span class="font-medium text-graphite">{{ r.checkpoint.title }}</span>{% endif %}
               </p>
               <p class="font-mono text-[11px] uppercase text-graphite mt-0.5 atr-tabular">
-                L{{ r.escalation_level }} · {{ r.escalation_level|reminder_escalation_label }} · {{ r.scheduled_for|date:"d M Y, H:i" }}
+                L{{ r.escalation_level }} · {{ r.escalation_level|reminder_escalation_label }} · {{ r.scheduled_for|id_date:"d M Y, H:i" }}
               </p>
             </div>
             <div class="flex items-center gap-3 shrink-0 font-mono text-xs uppercase font-bold">
@@ -297,6 +300,6 @@
   </section>
 </div>
 {% if include_oob_nav_badge %}
-  <span id="nav-alert-badge" hx-swap-oob="outerHTML" data-nav-alert-badge class="{% if not active_alert_count %}hidden {% endif %}ml-1.5 inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 bg-cadmium text-carbon text-[11px] font-bold">{% if active_alert_count > 99 %}99+{% elif active_alert_count %}{{ active_alert_count }}{% else %}0{% endif %}</span>
-  <span id="nav-alert-badge-mobile" hx-swap-oob="outerHTML" data-nav-alert-badge class="{% if not active_alert_count %}hidden {% endif %}ml-1 inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 bg-cadmium text-carbon text-[11px] font-bold">{% if active_alert_count > 99 %}99+{% elif active_alert_count %}{{ active_alert_count }}{% else %}0{% endif %}</span>
+  <span id="nav-alert-badge" hx-swap-oob="outerHTML" data-nav-alert-badge data-rb-bell-badge class="{% if not active_alert_count %}hidden {% endif %}ml-1.5 inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 bg-cadmium text-carbon text-[11px] font-bold">{% if active_alert_count > 99 %}99+{% elif active_alert_count %}{{ active_alert_count }}{% else %}0{% endif %}</span>
+  <span id="nav-alert-badge-mobile" hx-swap-oob="outerHTML" data-nav-alert-badge data-rb-bell-badge class="{% if not active_alert_count %}hidden {% endif %}ml-1 inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 bg-cadmium text-carbon text-[11px] font-bold">{% if active_alert_count > 99 %}99+{% elif active_alert_count %}{{ active_alert_count }}{% else %}0{% endif %}</span>
 {% endif %}

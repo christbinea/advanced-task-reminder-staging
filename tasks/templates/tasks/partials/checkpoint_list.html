@@ -1,4 +1,4 @@
-<div id="checkpoint-list" class="space-y-3">
+<div id="checkpoint-list" data-rb-stagger class="space-y-3">
   {% for cp in checkpoints %}
     {% include "tasks/partials/checkpoint_row.html" with cp=cp include_oob_progress=False include_oob_reminders=False include_oob_priority=False %}
   {% empty %}

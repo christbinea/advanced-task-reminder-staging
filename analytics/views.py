@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.utils import timezone
 
+from brp.models import Course
 from core.models import UserPreference, WeeklyClassBlock
 from tasks.models import Checkpoint, Task
 from tasks.services.priority import priority_breakdown
@@ -191,6 +192,7 @@ def dashboard(request):
         "peak_day_hours": peak_day_hours,
         "now": now,
         "last_synced_at": last_synced_at,
+        "course_count": Course.objects.filter(user=request.user).count(),
     }
     return render(request, "analytics/dashboard.html", context)
 

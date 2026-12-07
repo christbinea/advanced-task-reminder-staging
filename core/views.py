@@ -1,13 +1,17 @@
 import os
 
+from datetime import time
+
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 from googleapiclient.errors import HttpError
 
+from core.models import WeeklyClassBlock
 from core.services.gcal_sync import (
     build_google_oauth_flow,
     connect_demo_gcal,
@@ -15,6 +19,17 @@ from core.services.gcal_sync import (
     is_gcal_oauth_configured,
     sync_two_way_gcal,
 )
+
+WEEKDAY_CHOICES = [
+    (0, "Senin"),
+    (1, "Selasa"),
+    (2, "Rabu"),
+    (3, "Kamis"),
+    (4, "Jumat"),
+    (5, "Sabtu"),
+    (6, "Minggu"),
+]
+WEEKDAY_MAP = dict(WEEKDAY_CHOICES)
 
 
 class IndonesianUserCreationForm(UserCreationForm):
@@ -76,13 +91,17 @@ class IndonesianUserCreationForm(UserCreationForm):
 def register_view(request):
     """User registration view in Bahasa Indonesia."""
     if request.user.is_authenticated:
-        return redirect("tasks:task_list")
+        return redirect("analytics:dashboard")
     if request.method == "POST":
         form = IndonesianUserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
             login(request, user)
-            return redirect("tasks:task_list")
+            messages.success(
+                request,
+                f"Selamat datang, {user.username}! Mari atur mata kuliah dan tugas pertamamu.",
+            )
+            return redirect("analytics:dashboard")
     else:
         form = IndonesianUserCreationForm()
     return render(request, "registration/register.html", {"form": form})
@@ -194,3 +213,108 @@ def gcal_disconnect(request):
         pref.save(update_fields=["gcal_credentials_json", "gcal_sync_token"])
         messages.info(request, "Koneksi Google Calendar telah diputuskan.")
     return redirect("brp:dashboard")
+
+
+def _schedule_redirect():
+    return redirect(f"{reverse('brp:dashboard')}?tab=sync#jadwal-kuliah")
+
+
+def _parse_hhmm(raw: str):
+    """Parse HH:MM or HH:MM:SS string into datetime.time, returning None on invalid input."""
+    val = (raw or "").strip()
+    if not val:
+        return None
+    parts = val.split(":")
+    if len(parts) not in (2, 3):
+        return None
+    try:
+        hour = int(parts[0])
+        minute = int(parts[1])
+        return time(hour=hour, minute=minute)
+    except (TypeError, ValueError):
+        return None
+
+
+@login_required
+@require_POST
+def add_class_block(request):
+    course_name = (request.POST.get("course_name") or "").strip()
+    day_raw = (request.POST.get("day_of_week") or "").strip()
+    start_time = _parse_hhmm(request.POST.get("start_time"))
+    end_time = _parse_hhmm(request.POST.get("end_time"))
+
+    if not course_name:
+        messages.error(request, "Nama mata kuliah atau jadwal rutin wajib diisi.")
+        return _schedule_redirect()
+
+    try:
+        day_of_week = int(day_raw)
+    except (TypeError, ValueError):
+        day_of_week = -1
+
+    if day_of_week not in WEEKDAY_MAP:
+        messages.error(request, "Pilih hari kuliah yang valid (Senin–Minggu).")
+        return _schedule_redirect()
+
+    if start_time is None or end_time is None:
+        messages.error(request, "Format jam harus valid (JJ:MM, contoh 08:00).")
+        return _schedule_redirect()
+
+    if end_time <= start_time:
+        messages.error(request, "Jam selesai harus lebih akhir daripada jam mulai.")
+        return _schedule_redirect()
+
+    WeeklyClassBlock.objects.create(
+        user=request.user,
+        course_name=course_name[:100],
+        day_of_week=day_of_week,
+        start_time=start_time,
+        end_time=end_time,
+    )
+    messages.success(
+        request,
+        f"Jadwal '{course_name[:100]}' ({WEEKDAY_MAP[day_of_week]}, "
+        f"{start_time.strftime('%H:%M')}–{end_time.strftime('%H:%M')}) ditambahkan.",
+    )
+    return _schedule_redirect()
+
+
+@login_required
+@require_POST
+def delete_class_block(request, pk):
+    block = get_object_or_404(WeeklyClassBlock, pk=pk, user=request.user)
+    label = f"{block.course_name} ({WEEKDAY_MAP.get(block.day_of_week, '')})"
+    block.delete()
+    messages.info(request, f"Jadwal '{label}' dihapus.")
+    return _schedule_redirect()
+
+
+@login_required
+@require_POST
+def seed_sample_class_blocks(request):
+    sample_blocks = [
+        (0, "Dasar-Dasar Pemrograman 1", time(8, 0), time(9, 40)),
+        (1, "Matematika Diskret 1", time(10, 0), time(11, 40)),
+        (2, "Dasar-Dasar Pemrograman 1 (Lab)", time(13, 0), time(14, 40)),
+        (3, "Kalkulus 1", time(8, 0), time(9, 40)),
+        (4, "Pengantar Sistem Digital", time(13, 0), time(14, 40)),
+    ]
+    created_count = 0
+    for day, name, start_t, end_t in sample_blocks:
+        _, created = WeeklyClassBlock.objects.get_or_create(
+            user=request.user,
+            course_name=name,
+            day_of_week=day,
+            start_time=start_t,
+            end_time=end_t,
+        )
+        if created:
+            created_count += 1
+    if created_count:
+        messages.success(
+            request,
+            f"{created_count} contoh jadwal kuliah rutin ditambahkan. Rekomendasi waktu kini memakai jadwal aslimu.",
+        )
+    else:
+        messages.info(request, "Contoh jadwal kuliah rutin sudah tersimpan.")
+    return _schedule_redirect()

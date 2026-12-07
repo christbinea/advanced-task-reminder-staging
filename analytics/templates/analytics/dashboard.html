@@ -1,23 +1,22 @@
 {% extends "base.html" %}
+{% load task_ux %}
 {% block title %}Fokus Hari Ini — ATR{% endblock %}
 
 {% block content %}
 <div class="flex flex-col gap-6">
 
+  {% if top_row %}
   <!-- ROW 1: RED WEDGE HERO POSTER CARD (8 cols) + VERTICAL LOAD TOWER (4 cols) -->
   <section aria-labelledby="hero-task" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
     <!-- HERO POSTER CARD -->
-    <div class="lg:col-span-8 bg-vellum border-4 border-carbon poster-shadow p-5 sm:p-7 flex flex-col justify-between gap-4 relative overflow-hidden rounded-none">
+    <div data-rb-electric-border data-rb-electric-color="#C42B14" data-rb-electric-active="true" data-rb-crosshair data-rb-reveal class="lg:col-span-8 bg-vellum border-4 border-carbon poster-shadow p-5 sm:p-7 flex flex-col justify-between gap-4 relative overflow-hidden rounded-none">
       <!-- Geometric Vermilion Red Wedge Accent -->
       <div aria-hidden="true" class="hidden sm:block absolute top-0 right-0 w-32 h-32 bg-vermilion pointer-events-none" style="clip-path: polygon(0 0, 100% 0, 100% 100%);"></div>
 
-      {% if top_row %}
         <div class="flex flex-col gap-3.5 relative z-10 pr-0 sm:pr-24">
           <div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider">
-            <span class="px-2.5 py-1 border border-carbon font-bold tabular-nums {% if top_row.level == 'CRITICAL' %}bg-vermilion text-white{% elif top_row.level == 'HIGH' %}bg-cadmium text-carbon{% elif top_row.level == 'MEDIUM' %}bg-blueprint text-white{% else %}bg-cotton text-carbon{% endif %}">
-              PRIORITAS #1 · {{ top_row.score|floatformat:1 }}/100 ({{ top_row.level_label }})
-            </span>
+            <span data-rb-shiny data-rb-decrypt class="px-2.5 py-1 border border-carbon font-bold tabular-nums {% if top_row.level == 'CRITICAL' %}bg-vermilion text-white{% elif top_row.level == 'HIGH' %}bg-cadmium text-carbon{% elif top_row.level == 'MEDIUM' %}bg-blueprint text-white{% else %}bg-cotton text-carbon{% endif %}">PRIORITAS #1 · {{ top_row.score|floatformat:1 }}/100 ({{ top_row.level_label }})</span>
             {% if top_row.task.course %}
               <span class="px-2.5 py-1 bg-carbon text-cotton font-bold">
                 {% if top_row.task.course.code %}{{ top_row.task.course.code }} · {% endif %}{{ top_row.task.course.name }}
@@ -27,17 +26,15 @@
               {{ top_row.task.weight|floatformat:"-1" }}% BRP
             </span>
             <span class="font-bold tabular-nums {% if top_row.task.is_overdue %}text-vermilion{% else %}text-graphite{% endif %}">
-              {% if top_row.task.is_overdue %}LEWAT TENGGAT · {% else %}TENGGAT {% endif %}{{ top_row.task.deadline|date:"D, d M · H:i" }}
+              {% if top_row.task.is_overdue %}LEWAT TENGGAT · {% else %}TENGGAT {% endif %}{{ top_row.task.deadline|id_date:"D, d M · H:i" }}
             </span>
           </div>
 
           <h1 id="hero-task" class="font-display font-extrabold uppercase text-3xl sm:text-5xl text-carbon tracking-tight leading-tight max-w-2xl">
-            <a href="{% url 'tasks:task_detail' top_row.task.pk %}" class="hover:text-vermilion transition-colors">
-              {{ top_row.task.title }}
-            </a>
+            <a href="{% url 'tasks:task_detail' top_row.task.pk %}" data-rb-split class="hover:text-vermilion transition-colors">{{ top_row.task.title }}</a>
           </h1>
 
-          <p class="text-sm sm:text-base text-graphite max-w-2xl leading-relaxed">
+          <p data-rb-blur class="text-sm sm:text-base text-graphite max-w-2xl leading-relaxed">
             {% if top_next_checkpoint %}
               Langkah berikutnya: <strong class="text-carbon font-semibold">{{ top_next_checkpoint.title }}</strong>
               <span class="font-mono text-xs text-graphite">({{ top_next_checkpoint.estimated_minutes }} mnt)</span>.
@@ -57,35 +54,51 @@
           <div class="relative z-10 bg-cotton border-2 border-carbon p-3.5 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase font-bold">
               <span class="text-carbon">PROGRES TUGAS #1 · {{ top_cp_stats.done }}/{{ top_cp_stats.total }} CHECKPOINT</span>
-              <span class="text-blueprint tabular-nums">{{ top_cp_stats.percent }}%</span>
+              <span class="text-blueprint tabular-nums"><span data-rb-countup>{{ top_cp_stats.percent }}</span>%</span>
             </div>
-            <div class="w-full h-2.5 bg-vellum border border-carbon overflow-hidden" role="progressbar" aria-valuenow="{{ top_cp_stats.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres tugas prioritas pertama">
+            <div data-rb-slosh-bar class="w-full h-2.5 bg-vellum border border-carbon overflow-hidden" role="progressbar" aria-valuenow="{{ top_cp_stats.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres tugas prioritas pertama">
               <div class="h-full bg-blueprint transition-all duration-300" style="width: {{ top_cp_stats.percent }}%"></div>
             </div>
           </div>
         {% endif %}
 
-        <!-- Progressive Disclosure: MENGAPA #1? (Full-width aligned flush with divider) -->
-        <div id="why-panel" class="hidden relative z-10 bg-cotton border-2 border-carbon border-l-8 border-l-vermilion p-4 font-mono text-xs text-carbon leading-relaxed">
-          <span class="text-vermilion uppercase font-bold block mb-1.5 tracking-wider">
-            RINCIAN SKOR PRIORITAS // {{ top_row.score|floatformat:1 }} / 100 ({{ top_row.level_label }})
-          </span>
-          <div class="flex flex-wrap gap-2 mb-2.5">
-            {% for reason in top_row.reasons %}
-              <span class="px-2 py-0.5 bg-vellum border border-carbon font-bold">{{ reason }}</span>
-            {% endfor %}
+        <!-- Progressive Disclosure: MENGAPA #1? (Clean 4-factor score grid, zero duplicate pills) -->
+        <div id="why-panel" class="hidden relative z-10 bg-cotton border-2 border-carbon border-l-8 border-l-vermilion p-4 text-xs text-carbon space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono">
+            <span class="text-vermilion uppercase font-bold tracking-wider">
+              RINCIAN SKOR PRIORITAS // {{ top_row.score|floatformat:1 }} / 100
+            </span>
+            <span class="px-2 py-0.5 bg-vellum border border-carbon font-bold uppercase text-[11px] text-carbon">
+              Tingkat {{ top_row.level_label }}
+            </span>
           </div>
-          <p class="text-graphite tabular-nums">
-            Tenggat <strong class="text-carbon">+{{ top_row.breakdown.deadline_pts|floatformat:1 }}</strong> ·
-            Bobot BRP <strong class="text-carbon">+{{ top_row.breakdown.weight_pts|floatformat:1 }}</strong> ·
-            Kesulitan <strong class="text-carbon">+{{ top_row.breakdown.difficulty_pts|floatformat:1 }}</strong> ·
-            Proyek &amp; Usaha <strong class="text-carbon">+{{ top_row.breakdown.bonus_pts|floatformat:1 }}</strong>
-            = <strong class="text-vermilion">{{ top_row.score|floatformat:1 }} / 100</strong>.
+          <div data-rb-stagger data-rb-stagger-step="45" class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono tabular-nums">
+            <div class="bg-vellum border border-carbon/30 p-2.5">
+              <span class="block text-[10px] uppercase text-graphite">Tenggat</span>
+              <strong class="text-sm text-carbon">+{{ top_row.breakdown.deadline_pts|floatformat:1 }}</strong>
+            </div>
+            <div class="bg-vellum border border-carbon/30 p-2.5">
+              <span class="block text-[10px] uppercase text-graphite">Bobot BRP</span>
+              <strong class="text-sm text-carbon">+{{ top_row.breakdown.weight_pts|floatformat:1 }}</strong>
+            </div>
+            <div class="bg-vellum border border-carbon/30 p-2.5">
+              <span class="block text-[10px] uppercase text-graphite">Kesulitan</span>
+              <strong class="text-sm text-carbon">+{{ top_row.breakdown.difficulty_pts|floatformat:1 }}</strong>
+            </div>
+            <div class="bg-vellum border border-carbon/30 p-2.5">
+              <span class="block text-[10px] uppercase text-graphite">Proyek &amp; Usaha</span>
+              <strong class="text-sm text-carbon">+{{ top_row.breakdown.bonus_pts|floatformat:1 }}</strong>
+            </div>
+          </div>
+          <p class="font-sans text-xs text-graphite leading-relaxed">
+            Kombinasi keempat faktor ini memberi total skor <strong class="font-mono text-carbon">{{ top_row.score|floatformat:1 }} poin</strong>, menempatkan tugas ini di posisi #1 pada antreanmu.
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-3 pt-4 border-t-2 border-carbon relative z-10">
           <a href="{% url 'tasks:focus_mode' top_row.task.pk %}"
+             data-rb-magnet
+             data-rb-glare
              class="inline-flex items-center gap-3 px-6 py-3 bg-vermilion text-white border-2 border-carbon hard-offset-sm font-display font-bold uppercase text-sm hover:bg-carbon transition-colors">
             <span>Mulai Fokus</span>
             <span aria-hidden="true">→</span>
@@ -104,45 +117,17 @@
             Kelola Tugas
           </a>
         </div>
-      {% else %}
-        <!-- EMPTY HERO STATE -->
-        <div class="flex flex-col gap-3.5 relative z-10 pr-0 sm:pr-24">
-          <div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider">
-            <span class="px-3 py-1 bg-carbon text-cadmium font-bold">ANTREAN // 0 AKTIF</span>
-            <span class="px-3 py-1 bg-cotton border-2 border-carbon text-carbon font-bold">HARI INI</span>
-          </div>
-
-          <h1 id="hero-task" class="font-display font-extrabold uppercase text-3xl sm:text-5xl text-carbon tracking-tight leading-tight max-w-2xl">
-            Belum ada tugas aktif
-          </h1>
-
-          <p class="text-sm sm:text-base text-graphite max-w-xl leading-relaxed">
-            Antrean prioritasmu bersih. Tambahkan tugas baru atau impor mata kuliah dan kalender kuliahmu lewat halaman <strong class="text-carbon">Matkul &amp; BRP</strong>.
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3 pt-4 border-t-2 border-carbon relative z-10">
-          <a href="{% url 'tasks:task_create' %}"
-             class="inline-flex items-center gap-2 px-6 py-3 bg-vermilion text-white font-display font-bold uppercase text-sm hover:bg-carbon transition-colors">
-            + Buat Tugas Baru
-          </a>
-          <a href="{% url 'brp:dashboard' %}"
-             class="px-4 py-3 bg-cotton border-2 border-carbon font-mono text-xs uppercase font-bold text-carbon hover:bg-cadmium transition-colors">
-            Atur Matkul &amp; BRP
-          </a>
-        </div>
-      {% endif %}
     </div>
 
     <!-- VERTICAL CONSTRUCTIVIST LOAD TOWER (Tier 2 architectural frame) -->
     <div class="lg:col-span-4 flex flex-col gap-4">
       <!-- Top Block: Honest Today's Target vs Total Backlog -->
-      <div class="flex-1 bg-blueprint text-white border-2 border-carbon hard-offset-sm p-5 flex flex-col justify-between gap-2.5 rounded-none">
+      <div data-rb-tilt data-rb-tilt-max="4" data-rb-reveal data-rb-delay="60" class="flex-1 bg-blueprint text-white border-2 border-carbon hard-offset-sm p-5 flex flex-col justify-between gap-2.5 rounded-none">
         <span class="font-mono text-xs uppercase tracking-wider font-bold text-white/90">
           TARGET HARI INI
         </span>
         <div class="font-mono font-bold text-4xl sm:text-5xl tabular-nums leading-none">
-          {{ today_checkpoint_hours }} <span class="text-xl sm:text-2xl uppercase">jam</span>
+          <span data-rb-countup>{{ today_checkpoint_hours }}</span> <span class="text-xl sm:text-2xl uppercase">jam</span>
         </div>
         <div class="flex flex-col gap-2">
           <span class="font-mono text-xs uppercase font-bold tracking-wider">
@@ -151,13 +136,13 @@
           <div class="border-t-2 border-white/25 pt-2 space-y-1 font-mono text-[11px] uppercase">
             <div class="flex items-center justify-between gap-2">
               <span class="text-white/80">TOTAL AKTIF ({{ rows|length }} TUGAS)</span>
-              <span class="font-bold tabular-nums">{{ total_hours }} jam</span>
+              <span class="font-bold tabular-nums"><span data-rb-countup>{{ total_hours }}</span> jam</span>
             </div>
             <div class="flex items-center justify-between gap-2">
               <span class="text-white/80">SYNC TERAKHIR</span>
               <span class="font-bold tabular-nums text-right">
                 {% if last_synced_at %}
-                  {{ last_synced_at|date:"d M Y, H:i" }}
+                  {{ last_synced_at|id_date:"d M Y, H:i" }}
                 {% else %}
                   <a href="{% url 'brp:dashboard' %}?tab=sync" class="inline-flex items-center min-h-[28px] underline decoration-cadmium underline-offset-2 hover:text-cadmium">Belum tersambung</a>
                 {% endif %}
@@ -169,13 +154,13 @@
 
       <!-- Bottom Block: Crunch Overload Warning OR Controlled Status -->
       {% if crunch %}
-        <div role="alert" class="bg-vermilion text-white border-2 border-carbon hard-offset-sm p-5 flex flex-col justify-between gap-2.5 relative overflow-hidden rounded-none">
+        <div role="alert" data-rb-tilt data-rb-tilt-max="4" data-rb-reveal data-rb-delay="120" class="bg-vermilion text-white border-2 border-carbon hard-offset-sm p-5 flex flex-col justify-between gap-2.5 relative overflow-hidden rounded-none">
           <div aria-hidden="true" class="h-2.5 constructivist-stripes bg-cadmium border-y-2 border-carbon -mx-5"></div>
           <span class="font-mono text-xs uppercase tracking-wider font-bold">
             MINGGU PADAT · MINGGU {{ crunch_peak.week }} / {{ crunch_peak.year }}
           </span>
           <div class="flex items-baseline gap-2">
-            <span class="font-mono font-bold text-3xl sm:text-4xl tabular-nums leading-none">{{ crunch_peak.hours }} jam</span>
+            <span class="font-mono font-bold text-3xl sm:text-4xl tabular-nums leading-none"><span data-rb-countup>{{ crunch_peak.hours }}</span> jam</span>
             <span class="font-mono text-xs uppercase text-white/90">/ BATAS 25 JAM</span>
           </div>
           {% if crunch|length > 1 %}
@@ -190,13 +175,13 @@
           </span>
         </div>
       {% else %}
-        <div class="bg-carbon text-cotton border-2 border-carbon hard-offset-sm p-5 flex flex-col justify-between gap-2.5 rounded-none">
+        <div data-rb-tilt data-rb-tilt-max="4" data-rb-reveal data-rb-delay="120" class="bg-carbon text-cotton border-2 border-carbon hard-offset-sm p-5 flex flex-col justify-between gap-2.5 rounded-none">
           <span class="font-mono text-xs uppercase tracking-wider font-bold text-cadmium">
             STATUS BEBAN MINGGUAN
           </span>
           <div>
-            <div class="font-display font-extrabold uppercase text-xl sm:text-2xl leading-tight">
-              BEBAN MINGGUAN AMAN
+            <div class="font-sans font-bold text-xl sm:text-2xl leading-tight">
+              Beban mingguan aman
             </div>
             <p class="font-mono text-[11px] uppercase text-cotton/75 mt-1">
               Tidak ada minggu melampaui ambang 25 jam.
@@ -216,7 +201,7 @@
   <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
     <!-- LEFT: ANTREAN BERIKUTNYA (Top 4 preview) -->
-    <div class="lg:col-span-5 bg-vellum border-2 border-carbon flex flex-col rounded-none">
+    <div data-rb-reveal class="lg:col-span-5 bg-vellum border-2 border-carbon flex flex-col rounded-none">
       <div class="px-5 py-3 bg-carbon text-cotton flex items-center justify-between gap-2">
         <h2 class="font-display font-bold uppercase tracking-wider text-sm">ANTREAN BERIKUTNYA</h2>
         <span class="font-mono text-xs uppercase text-cadmium font-bold tabular-nums">
@@ -224,15 +209,13 @@
         </span>
       </div>
 
-      <div id="up-next-list" class="divide-y divide-carbon/25">
+      <div id="up-next-list" data-rb-stagger data-rb-stagger-step="45" class="divide-y divide-carbon/25">
         {% for r in up_next_rows %}
-          <article class="p-4 sm:p-5 flex flex-col gap-3 hover:bg-cotton/60 transition-colors">
+          <article data-rb-spotlight class="p-4 sm:p-5 flex flex-col gap-3 hover:bg-cotton/60 transition-colors">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-start gap-3.5 min-w-0">
-                <span class="min-w-[3.25rem] h-12 px-1.5 border-2 border-carbon flex items-center justify-center font-mono font-bold text-sm tabular-nums shrink-0 {% if r.level == 'CRITICAL' %}bg-vermilion text-white{% elif r.level == 'HIGH' %}bg-cadmium text-carbon{% elif r.level == 'MEDIUM' %}bg-blueprint text-white{% else %}bg-cotton text-carbon{% endif %}"
-                      title="Skor prioritas {{ r.score|floatformat:1 }}/100 ({{ r.level_label }})">
-                  {{ r.score|floatformat:1 }}
-                </span>
+                <span data-rb-countup class="min-w-[3.25rem] h-12 px-1.5 border-2 border-carbon flex items-center justify-center font-mono font-bold text-sm tabular-nums shrink-0 {% if r.level == 'CRITICAL' %}bg-vermilion text-white{% elif r.level == 'HIGH' %}bg-cadmium text-carbon{% elif r.level == 'MEDIUM' %}bg-blueprint text-white{% else %}bg-cotton text-carbon{% endif %}"
+                      title="Skor prioritas {{ r.score|floatformat:1 }}/100 ({{ r.level_label }})">{{ r.score|floatformat:1 }}</span>
                 <div class="min-w-0">
                   <h3 class="font-sans font-bold text-base text-carbon leading-snug">
                     <a href="{% url 'tasks:task_detail' r.task.pk %}" class="inline-block py-0.5 hover:text-vermilion transition-colors">
@@ -240,7 +223,7 @@
                     </a>
                   </h3>
                   <p class="font-mono text-[11px] uppercase text-graphite mt-0.5 tabular-nums leading-relaxed">
-                    {% if r.task.course %}{{ r.task.course.name }} · {% endif %}{{ r.task.weight|floatformat:"-1" }}% BRP · Tenggat {{ r.task.deadline|date:"d M H:i" }} · Est. {{ r.hours }} jam
+                    {% if r.task.course %}{{ r.task.course.name }} · {% endif %}{{ r.task.weight|floatformat:"-1" }}% BRP · Tenggat {{ r.task.deadline|id_date:"d M H:i" }} · Est. {{ r.hours }} jam
                   </p>
                   <p class="text-xs text-graphite mt-1">
                     {{ r.reasons|join:" · " }}
@@ -249,7 +232,7 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-end gap-2 pt-1">
+            <div data-rb-dock class="flex items-center justify-end gap-2 pt-1">
               <a href="{% url 'tasks:task_detail' r.task.pk %}"
                  class="inline-flex items-center min-h-[36px] px-3.5 py-1.5 bg-vellum border-2 border-carbon font-mono text-xs uppercase font-bold text-carbon hover:bg-cadmium transition-colors">
                 Detail
@@ -290,7 +273,7 @@
     <div class="lg:col-span-7 flex flex-col gap-6">
 
       <!-- 14-Day Workload Infographic Chart (Tier 2, single clean border) -->
-      <section aria-labelledby="horizon-heading" class="bg-vellum border-2 border-carbon p-5 flex flex-col gap-4 rounded-none">
+      <section aria-labelledby="horizon-heading" data-rb-reveal data-rb-crosshair class="relative bg-vellum border-2 border-carbon p-5 flex flex-col gap-4 rounded-none">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-carbon pb-3">
           <div>
             <h2 id="horizon-heading" class="font-display font-bold uppercase text-sm text-carbon tracking-wide">
@@ -326,15 +309,15 @@
           </span>
         </div>
 
-        <div class="w-full pt-1">
+        <div class="w-full pt-1 min-h-[220px]">
           <canvas id="workload" height="125" aria-label="Grafik beban kerja 14 hari ke depan" role="img"></canvas>
         </div>
       </section>
 
       <!-- Tabbed Switcher Card: Checkpoint Hari Ini / Rekomendasi Slot (Tier 2) -->
-      <section aria-label="Alur hari ini" class="bg-vellum border-2 border-carbon flex flex-col rounded-none">
+      <section aria-label="Alur hari ini" data-rb-reveal data-rb-delay="90" class="bg-vellum border-2 border-carbon flex flex-col rounded-none">
         <div class="px-5 py-1.5 bg-cotton border-b-2 border-carbon flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-5 font-mono text-xs uppercase" role="tablist" aria-label="Pilihan tampilan hari ini">
+          <div data-rb-pill-nav class="flex items-center gap-5 font-mono text-xs uppercase" role="tablist" aria-label="Pilihan tampilan hari ini">
             <button id="tab-checkpoints"
                     type="button"
                     role="tab"
@@ -355,9 +338,9 @@
         </div>
 
         <!-- Tab Panel 1: Checkpoints Today (always in DOM, ordered by priority) -->
-        <div id="panel-checkpoints" role="tabpanel" aria-labelledby="tab-checkpoints" class="divide-y divide-carbon/20">
+        <div id="panel-checkpoints" data-rb-stagger data-rb-stagger-step="45" role="tabpanel" aria-labelledby="tab-checkpoints" class="divide-y divide-carbon/20">
           {% for c in checkpoints %}
-            <div class="p-4 flex items-center justify-between gap-4 hover:bg-cotton/50 transition-colors">
+            <div data-rb-spotlight class="p-4 flex items-center justify-between gap-4 hover:bg-cotton/50 transition-colors">
               <div class="min-w-0 flex-1">
                 <p class="text-sm font-bold text-carbon truncate">{{ c.title }}</p>
                 <p class="font-mono text-[11px] text-graphite mt-0.5 truncate tabular-nums">
@@ -380,7 +363,7 @@
         </div>
 
         <!-- Tab Panel 2: Recommended Study Slots (always in DOM, toggled with hidden) -->
-        <div id="panel-slots" role="tabpanel" aria-labelledby="tab-slots" class="hidden divide-y divide-carbon/20">
+        <div id="panel-slots" data-rb-stagger data-rb-stagger-step="45" role="tabpanel" aria-labelledby="tab-slots" class="hidden divide-y divide-carbon/20">
           {% if suggestion %}
             <div class="px-4 py-2 bg-carbon text-cotton flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase">
               <span class="truncate">SLOT UNTUK: <strong class="text-cadmium">{{ suggestion.task.title }}</strong></span>
@@ -397,17 +380,17 @@
                 <span>
                   <strong class="uppercase">Jadwal contoh aktif:</strong> Slot dihitung dari asumsi kuliah Sen–Jum 08:00–10:00 &amp; 13:00–15:00 karena jadwal kuliahmu belum diatur.
                 </span>
-                <a href="{% url 'brp:dashboard' %}?tab=sync" class="inline-flex items-center min-h-[32px] font-bold uppercase text-blueprint underline underline-offset-2 shrink-0">
+                <a href="{% url 'brp:dashboard' %}?tab=sync#jadwal-kuliah" class="inline-flex items-center min-h-[32px] font-bold uppercase text-blueprint underline underline-offset-2 shrink-0">
                   Atur Jadwal →
                 </a>
               </div>
             {% endif %}
 
             {% for s in suggestion.sessions %}
-              <div class="p-4 flex items-center justify-between gap-4 hover:bg-cotton/50 transition-colors">
+              <div data-rb-spotlight class="p-4 flex items-center justify-between gap-4 hover:bg-cotton/50 transition-colors">
                 <div>
                   <span class="font-mono text-xs uppercase {% if s.is_today %}text-vermilion{% else %}text-blueprint{% endif %} font-bold tabular-nums">
-                    {% if s.is_today %}HARI INI · {% endif %}{{ s.start|date:"D, d M" }}
+                    {% if s.is_today %}HARI INI · {% endif %}{{ s.start|id_day_date:"D, d M" }}
                   </span>
                   <p class="font-mono text-sm font-bold text-carbon tabular-nums mt-0.5">
                     {{ s.start|date:"H:i" }} – {{ s.end|date:"H:i" }}
@@ -445,6 +428,90 @@
 
     </div>
   </section>
+  {% else %}
+    <!-- CALM 2-STEP GETTING STARTED (Empty state without multi-zero boxes or empty chart) -->
+    <section aria-labelledby="hero-task" data-rb-reveal data-rb-crosshair class="bg-vellum border-4 border-carbon poster-shadow p-6 sm:p-8 relative overflow-hidden space-y-6">
+      <div aria-hidden="true" class="hidden sm:block absolute top-0 right-0 w-32 h-32 bg-vermilion pointer-events-none" style="clip-path: polygon(0 0, 100% 0, 100% 100%);"></div>
+
+      <div class="relative z-10 space-y-3 pr-0 sm:pr-28">
+        <div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider">
+          <span data-rb-decrypt class="px-3 py-1 bg-carbon text-cadmium font-bold">MULAI CEPAT // HARI INI</span>
+          {% if course_count %}
+            <span class="px-3 py-1 bg-blueprint text-white font-bold tabular-nums">{{ course_count }} MATA KULIAH SIAP</span>
+          {% endif %}
+        </div>
+
+        <h1 id="hero-task" data-rb-split class="font-display font-extrabold uppercase text-3xl sm:text-5xl text-carbon tracking-tight leading-tight max-w-2xl">Belum ada tugas aktif</h1>
+
+        <p data-rb-blur class="text-sm sm:text-base text-graphite max-w-2xl leading-relaxed">
+          Selamat datang di ruang kerja fokusmu. Ikuti dua langkah singkat ini agar ATR otomatis menghitung prioritas dan menyarankan waktu belajar terbaik untukmu.
+        </p>
+      </div>
+
+      <div data-rb-stagger data-rb-stagger-step="60" class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t-2 border-carbon">
+        <!-- Step 01: Courses & BRP -->
+        <div data-rb-spotlight class="bg-cotton border-2 border-carbon p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 font-mono text-[11px] uppercase font-bold">
+              <span class="px-2 py-0.5 bg-carbon text-cadmium">LANGKAH 01</span>
+              {% if course_count %}
+                <span class="text-blueprint tabular-nums">{{ course_count }} matkul tersimpan ✓</span>
+              {% else %}
+                <span class="text-graphite">OPSIONAL TAPI DISARANKAN</span>
+              {% endif %}
+            </div>
+            <h2 class="font-sans font-bold text-lg text-carbon">Atur Mata Kuliah &amp; Bobot BRP</h2>
+            <p class="text-xs sm:text-sm text-graphite leading-relaxed">
+              Muat paket Semester 1 Fasilkom dalam satu klik, atau masukkan mata kuliah dan bobot penilaianmu sendiri.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 pt-2">
+            {% if not course_count %}
+              <form action="{% url 'brp:load_preset' %}" method="POST">
+                {% csrf_token %}
+                <button type="submit"
+                        data-rb-magnet
+                        data-rb-glare
+                        class="uppercase min-h-[40px] inline-flex items-center px-4 py-2 bg-blueprint hover:bg-carbon text-white border-2 border-carbon font-mono text-xs font-bold tracking-wide transition-colors">
+                  Muat Preset Sem 1 Fasilkom
+                </button>
+              </form>
+            {% endif %}
+            <a href="{% url 'brp:dashboard' %}"
+               class="uppercase min-h-[40px] inline-flex items-center px-4 py-2 bg-vellum hover:bg-cadmium text-carbon border-2 border-carbon font-mono text-xs font-bold tracking-wide transition-colors">
+              {% if course_count %}Kelola Matkul &amp; BRP →{% else %}Atur Manual / Impor BRP{% endif %}
+            </a>
+          </div>
+        </div>
+
+        <!-- Step 02: First Task + Class Schedule -->
+        <div data-rb-spotlight class="bg-cotton border-2 border-carbon p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 font-mono text-[11px] uppercase font-bold">
+              <span class="px-2 py-0.5 bg-vermilion text-white">LANGKAH 02</span>
+              <span class="text-graphite">MULAI PRIORITAS</span>
+            </div>
+            <h2 class="font-sans font-bold text-lg text-carbon">Tambahkan Tugas Pertamamu</h2>
+            <p class="text-xs sm:text-sm text-graphite leading-relaxed">
+              Catat satu tugas beserta tenggatnya, lalu ATR akan memecah langkah kerja dan menjadwalkan pengingat otomatis.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 pt-2">
+            <a href="{% url 'tasks:task_create' %}"
+               data-rb-magnet
+               data-rb-glare
+               class="uppercase min-h-[40px] inline-flex items-center gap-2 px-5 py-2 bg-vermilion hover:bg-carbon text-white border-2 border-carbon hard-offset-sm font-display font-bold text-sm tracking-wide transition-colors">
+              + Buat Tugas Baru
+            </a>
+            <a href="{% url 'brp:dashboard' %}?tab=sync#jadwal-kuliah"
+               class="uppercase min-h-[40px] inline-flex items-center px-4 py-2 bg-vellum hover:bg-cadmium text-carbon border-2 border-carbon font-mono text-xs font-bold tracking-wide transition-colors">
+              Atur Jadwal / Sync Kalender
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  {% endif %}
 </div>
 {% endblock %}
 

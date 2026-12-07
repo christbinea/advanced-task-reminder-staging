@@ -6,14 +6,14 @@
 {% include "tasks/partials/task_hub_tabs.html" %}
 
 <!-- TOP ARCHITECTURAL ARCHIVE HERO -->
-<section class="bg-vellum border-4 border-carbon hard-offset grid grid-cols-1 {% if history_stats.total_completed > 0 or selected_course_id %}lg:grid-cols-12{% endif %} mb-6">
+<section data-rb-reveal class="bg-vellum border-4 border-carbon hard-offset grid grid-cols-1 {% if history_stats.total_completed > 0 or selected_course_id %}lg:grid-cols-12{% endif %} mb-6">
   <div class="{% if history_stats.total_completed > 0 or selected_course_id %}lg:col-span-8 border-b-4 lg:border-b-0 lg:border-r-4 border-carbon{% endif %} p-5 sm:p-6 blueprint-grid flex flex-col justify-between gap-3">
-    <span class="font-mono text-[11px] sm:text-xs uppercase font-bold text-blueprint tracking-widest">
+    <span data-rb-decrypt class="font-mono text-[11px] sm:text-xs uppercase font-bold text-blueprint tracking-widest">
       ARSIP SELESAI // EVALUASI DURASI &amp; KETUNTASAN
     </span>
     <div>
       <h1 class="font-display font-extrabold uppercase text-3xl sm:text-4xl text-carbon tracking-tight leading-none">
-        RIWAYAT <span class="text-vermilion">//</span> TUGAS
+        <span data-rb-split>RIWAYAT</span> <span class="text-vermilion" data-rb-split>//</span> <span data-rb-split>TUGAS</span>
       </h1>
       <p class="font-sans text-sm text-graphite mt-2 leading-relaxed">
         Evaluasi tugas yang sudah selesai dan bandingkan estimasi dengan durasi fokus aktualmu.
@@ -51,24 +51,24 @@
 {% if history_stats.total_completed > 0 %}
   <!-- 3-CARD CONSTRUCTIVIST KPI STRIP (Tier 2 shadowless, Space Mono numbers) -->
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-    <div class="bg-vellum border-2 border-carbon p-5 border-t-4 border-t-carbon">
+    <div data-rb-spotlight class="relative bg-vellum border-2 border-carbon p-5 border-t-4 border-t-carbon">
       <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-carbon">Total Tugas Selesai</p>
-      <p class="font-mono text-3xl sm:text-4xl font-bold text-carbon mt-2 tabular-nums leading-none">{{ history_stats.total_completed }}</p>
+      <p data-rb-countup class="font-mono text-3xl sm:text-4xl font-bold text-carbon mt-2 tabular-nums leading-none">{{ history_stats.total_completed }}</p>
       <p class="font-sans text-xs text-graphite mt-2">Tugas tuntas sesuai filter aktif</p>
     </div>
 
-    <div class="bg-vellum border-2 border-carbon p-5 border-t-4 border-t-blueprint">
+    <div data-rb-spotlight class="relative bg-vellum border-2 border-carbon p-5 border-t-4 border-t-blueprint">
       <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-blueprint">Total Waktu Fokus</p>
-      <p class="font-mono text-3xl sm:text-4xl font-bold text-carbon mt-2 tabular-nums leading-none">{{ history_stats.total_focus_minutes|human_duration }}</p>
+      <p data-rb-countup class="font-mono text-3xl sm:text-4xl font-bold text-carbon mt-2 tabular-nums leading-none">{{ history_stats.total_focus_minutes|human_duration }}</p>
       <p class="font-sans text-xs text-graphite mt-2">Akumulasi durasi fokus tercatat</p>
     </div>
 
-    <div class="bg-vellum border-2 border-carbon p-5 border-t-4 border-t-cadmium">
+    <div data-rb-spotlight class="relative bg-vellum border-2 border-carbon p-5 border-t-4 border-t-cadmium">
       <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-carbon">Akurasi Estimasi</p>
       <p class="font-sans text-xl sm:text-2xl font-bold text-carbon mt-2 leading-tight">{{ history_stats.avg_accuracy_label }}</p>
       <p class="font-sans text-xs text-graphite mt-2">
         {% if history_stats.tracked_count > 0 %}
-          Dari {{ history_stats.tracked_count }} tugas terlacak
+          Dari <span data-rb-countup>{{ history_stats.tracked_count }}</span> tugas terlacak
         {% else %}
           Gunakan Mode Fokus agar durasi tercatat
         {% endif %}
@@ -91,7 +91,7 @@
             <th class="px-5 py-3.5 font-bold text-right">Selisih Waktu</th>
           </tr>
         </thead>
-        <tbody class="divide-y-2 divide-carbon">
+        <tbody data-rb-stagger class="divide-y-2 divide-carbon">
           {% for task in page_obj %}
             {% with actual=task.effective_actual_minutes diff=task.duration_diff_minutes %}
             <tr class="hover:bg-cadmium/20 transition-colors">
@@ -111,9 +111,9 @@
               </td>
               <td class="px-5 py-4 font-mono text-xs text-graphite whitespace-nowrap">
                 {% if task.completed_at %}
-                  {{ task.completed_at|date:"d M Y, H:i" }}
+                  {{ task.completed_at|id_date:"d M Y, H:i" }}
                 {% else %}
-                  {{ task.updated_at|date:"d M Y, H:i" }}
+                  {{ task.updated_at|id_date:"d M Y, H:i" }}
                 {% endif %}
               </td>
               <td class="px-5 py-4 font-mono text-xs text-carbon whitespace-nowrap tabular-nums">
@@ -187,7 +187,7 @@
         Tampilkan Semua Mata Kuliah
       </a>
     {% else %}
-      <p class="font-display font-extrabold uppercase text-lg text-carbon">Belum ada tugas yang selesai.</p>
+      <p class="font-sans font-bold text-lg text-carbon">Belum ada tugas yang selesai.</p>
       <p class="text-sm text-graphite mt-1.5 max-w-md mx-auto">
         Selesaikan checkpoint atau tandai tugas sebagai <strong class="text-carbon">Selesai</strong> untuk melihat riwayat ketuntasan dan evaluasi akurasi estimasi waktumu di sini.
       </p>

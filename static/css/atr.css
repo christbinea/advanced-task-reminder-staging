@@ -31,6 +31,7 @@
 
 /* Base paper canvas & typography */
 html {
+  scroll-padding-top: 5.5rem;
   font-family: var(--atr-font-sans);
   color: var(--atr-carbon);
   background-color: var(--atr-cotton);

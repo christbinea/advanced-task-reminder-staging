@@ -17,18 +17,18 @@
     </span>
   </div>
 
-  <div class="bg-vellum border-4 border-carbon hard-offset">
+  <div data-rb-reveal class="bg-vellum border-4 border-carbon hard-offset">
     <!-- ARCHITECTURAL FORM HEADER -->
     <div class="p-4 sm:p-6 border-b-4 border-carbon blueprint-grid">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-        <span class="font-mono text-[11px] uppercase font-bold text-blueprint tracking-widest">
+        <span data-rb-decrypt class="font-mono text-[11px] uppercase font-bold text-blueprint tracking-widest">
           {% if is_edit %}PERBARUI DATA TUGAS{% else %}TAMBAH TUGAS KULIAH{% endif %}
         </span>
         <span class="px-2 py-0.5 bg-carbon text-cadmium font-mono text-[11px] uppercase font-bold">
           PRIORITAS &amp; BRP OTOMATIS
         </span>
       </div>
-      <h1 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-carbon leading-none">
+      <h1 data-rb-split class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-carbon leading-none">
         {% if is_edit %}Edit Tugas{% else %}Buat Tugas Baru{% endif %}
       </h1>
       <p class="font-sans text-sm text-graphite mt-2 leading-relaxed">
@@ -129,7 +129,7 @@
                 </label>
                 <span id="deadline-preview-hint" class="font-mono text-xs font-bold text-blueprint uppercase"></span>
               </div>
-              <div class="flex flex-wrap items-center gap-1.5 mb-2">
+              <div data-rb-rubber-segment class="relative flex flex-wrap items-center gap-1.5 mb-2">
                 <button type="button" data-deadline-preset="today" aria-pressed="false" title="Set ke Hari Ini pukul 23:59"
                         class="uppercase min-h-[36px] px-2.5 py-1.5 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] font-bold text-carbon transition-colors">
                   Hari Ini
@@ -163,7 +163,7 @@
                 </label>
                 <span id="duration-preview-hint" class="font-mono text-xs font-bold text-blueprint tabular-nums"></span>
               </div>
-              <div class="flex flex-wrap gap-1.5 mb-2">
+              <div data-rb-rubber-segment class="relative flex flex-wrap gap-1.5 mb-2">
                 <button type="button" data-duration-chip="30" aria-pressed="false" class="uppercase min-h-[36px] px-2.5 py-1.5 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] font-bold text-carbon transition-colors">30 mnt</button>
                 <button type="button" data-duration-chip="60" aria-pressed="false" class="uppercase min-h-[36px] px-2.5 py-1.5 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] font-bold text-carbon transition-colors">1 jam</button>
                 <button type="button" data-duration-chip="120" aria-pressed="false" class="uppercase min-h-[36px] px-2.5 py-1.5 border-2 border-carbon bg-cotton hover:bg-cadmium font-mono text-[11px] font-bold text-carbon transition-colors">2 jam</button>
@@ -185,8 +185,8 @@
         <details id="advanced-task-options"
                  {% if is_edit or form.category.errors or form.difficulty.errors or form.weight_percentage.errors or form.component.errors or form.description.errors or form.is_group_project.errors or form.status.errors %}open{% endif %}
                  class="border-2 border-carbon bg-cotton">
-          <summary class="list-none cursor-pointer select-none px-4 py-3.5 bg-cotton hover:bg-cadmium flex flex-wrap items-center justify-between gap-2 transition-colors">
-            <div class="flex flex-wrap items-center gap-2.5">
+          <summary class="list-none cursor-pointer select-none px-4 py-3.5 bg-cotton hover:bg-vellum flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 transition-colors">
+            <div class="flex flex-wrap items-center gap-2.5 min-w-0">
               <span class="w-6 h-6 bg-carbon text-cadmium font-mono text-[11px] font-bold inline-flex items-center justify-center shrink-0 tabular-nums">02</span>
               <span class="font-display font-bold uppercase text-xs sm:text-sm text-carbon tracking-wider">
                 Pengaturan Lanjutan
@@ -195,7 +195,7 @@
                 Kategori · Kesulitan · BRP · Catatan
               </span>
             </div>
-            <span class="font-mono text-[11px] uppercase font-bold text-graphite inline-flex items-center gap-1.5">
+            <span class="ml-auto shrink-0 font-mono text-[11px] uppercase font-bold text-graphite inline-flex items-center gap-1.5">
               <span>OPSIONAL</span>
               <span class="atr-chevron" aria-hidden="true">▾</span>
             </span>
@@ -366,6 +366,7 @@
               Batal
             </a>
             <button type="submit"
+                    data-rb-magnet data-rb-glare
                     class="uppercase min-h-[42px] inline-flex items-center px-6 py-2.5 border-2 border-carbon bg-vermilion hover:bg-carbon text-white hard-offset-sm transition-colors">
               {% if is_edit %}Simpan Perubahan{% else %}Buat Tugas{% endif %}
             </button>

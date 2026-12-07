@@ -26,7 +26,9 @@
      data-csrf="{{ csrf_token }}"
      class="max-w-xl mx-auto">
 
-  <section class="bg-vellum border-4 border-carbon hard-offset text-center overflow-hidden">
+  <section class="relative bg-vellum border-4 border-carbon hard-offset text-center overflow-hidden" data-rb-electric-border data-rb-electric-color="#C42B14" data-rb-electric-active="false">
+    <div id="focus-waves-bg" class="absolute inset-0 pointer-events-none opacity-40" data-rb-waves data-rb-wave-state="paused" aria-hidden="true"></div>
+    <div class="relative z-10">
     <!-- COMPACT TASK HEADER -->
     <div class="px-5 py-4 sm:px-7 sm:py-5 border-b-2 border-carbon blueprint-grid space-y-2">
       <div class="flex flex-wrap items-center justify-center gap-2">
@@ -41,7 +43,7 @@
         {% endif %}
       </div>
 
-      <h1 class="font-display text-xl sm:text-3xl font-extrabold uppercase tracking-tight text-carbon leading-tight">
+      <h1 data-rb-split class="font-display text-xl sm:text-3xl font-extrabold uppercase tracking-tight text-carbon leading-tight">
         {{ task.title }}
       </h1>
 
@@ -50,7 +52,7 @@
           <span class="inline-flex items-center px-2 py-0.5 border border-carbon font-bold uppercase {% if dl.is_overdue %}bg-vermilion text-white{% elif dl.tone == 'urgent' or dl.tone == 'soon' %}bg-cadmium text-carbon{% else %}bg-cotton text-carbon{% endif %}">
             {{ dl.text }}
           </span>
-          <span class="text-graphite font-bold">Tenggat: {{ task.deadline|date:"d M Y, H:i" }}</span>
+          <span class="text-graphite font-bold">Tenggat: {{ task.deadline|id_date:"d M Y, H:i" }}</span>
         </div>
       {% endwith %}
     </div>
@@ -73,7 +75,7 @@
           </select>
         </div>
 
-        <div class="grid grid-cols-3 border-2 border-carbon divide-x-2 divide-carbon" role="group" aria-label="Pilih mode fokus">
+        <div data-rb-rubber-segment class="relative grid grid-cols-3 border-2 border-carbon divide-x-2 divide-carbon" role="group" aria-label="Pilih mode fokus">
           <button type="button" data-mode="POMODORO_25_5" data-minutes="25" data-break-minutes="5" aria-pressed="true"
                   class="mode-btn py-2.5 px-2 bg-carbon text-cadmium font-mono text-xs uppercase font-bold disabled:opacity-50 transition-colors">
             Pomodoro 25/5
@@ -97,7 +99,7 @@
 
       <!-- CLEAN CONSTRUCTIVIST CHRONOMETER DIAL (FLOATING ON VELLUM) -->
       <div class="py-1 flex flex-col items-center">
-        <div class="relative w-48 h-48 sm:w-52 sm:h-52 flex items-center justify-center">
+        <div data-rb-tilt data-rb-tilt-max="3" class="relative w-48 h-48 sm:w-52 sm:h-52 flex items-center justify-center">
           <svg class="w-full h-full -rotate-90" viewBox="0 0 224 224" aria-hidden="true">
             <circle cx="112" cy="112" r="96"
                     fill="none" stroke="#121316" stroke-opacity="0.14" stroke-width="12"></circle>
@@ -109,21 +111,26 @@
                     stroke-dasharray="603.19"
                     stroke-dashoffset="0"></circle>
           </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center px-4">
+          <div class="absolute inset-0 flex flex-col items-center justify-center px-6">
+            <span id="dial-phase-eyebrow"
+                  class="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-graphite mb-0.5">
+              FOKUS
+            </span>
             <div id="timer-display"
-                 class="text-4xl sm:text-5xl font-mono font-bold tracking-tight text-carbon tabular-nums atr-tabular">
+                 class="text-4xl sm:text-5xl font-mono font-bold tracking-tight text-carbon tabular-nums atr-tabular leading-none">
               25:00
             </div>
-            <div class="mt-2 inline-flex items-center justify-center gap-1.5 font-mono text-[11px] font-bold text-graphite">
-              <span id="timer-status-dot" class="w-2.5 h-2.5 rounded-full bg-graphite shrink-0" aria-hidden="true"></span>
-              <p id="timer-status" aria-live="polite">Siap fokus</p>
-            </div>
           </div>
+        </div>
+        <div class="mt-2.5 inline-flex items-center justify-center gap-2 font-mono text-xs font-bold text-graphite max-w-md px-3">
+          <span id="timer-status-dot" class="w-2.5 h-2.5 rounded-full bg-graphite shrink-0" aria-hidden="true"></span>
+          <p id="timer-status" aria-live="polite" class="text-center leading-snug">Siap fokus</p>
         </div>
       </div>
 
       <!-- SESSION COMPLETE BANNER -->
       <div id="session-complete-banner"
+           data-rb-swipe-toast
            class="hidden border-4 border-carbon bg-cadmium/30 hard-offset-sm p-4 text-left space-y-3 atr-swap-enter">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-3">
@@ -144,6 +151,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2 pt-1 font-mono text-xs uppercase font-bold">
           <button id="btn-start-break" type="button"
+                  data-rb-magnet data-rb-glare
                   class="uppercase px-4 py-2.5 border-2 border-carbon bg-blueprint hover:bg-carbon text-white transition-colors">
             Mulai Istirahat 5 Menit
           </button>
@@ -171,6 +179,7 @@
       <div id="focus-controls" class="pt-1">
         <div class="flex flex-wrap items-center justify-center gap-2.5 font-display font-bold text-xs sm:text-sm">
           <button id="btn-start" type="button"
+                  data-rb-magnet data-rb-glare
                   class="uppercase w-full sm:w-auto px-8 py-3.5 border-2 border-carbon bg-vermilion hover:bg-carbon text-white hard-offset-sm disabled:opacity-40 transition-colors">
             Mulai Fokus
           </button>
@@ -215,6 +224,7 @@
           <span class="uppercase font-bold">Reset</span>
         </span>
       </div>
+    </div>
     </div>
   </section>
 </div>

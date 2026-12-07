@@ -626,6 +626,11 @@ def task_quick_done(request, pk: int):
                 ]
             )
             flash_msg = f"Tugas '{task.title}' ditandai selesai!"
+            request.session["atr_undo_done_task"] = {
+                "id": task.pk,
+                "title": task.title,
+                "flash_text": flash_msg,
+            }
         else:
             cp_total = task.checkpoints.count()
             if cp_total == 1:
@@ -653,6 +658,7 @@ def task_quick_done(request, pk: int):
                     ]
                 )
             flash_msg = f"Tugas '{task.title}' dibuka kembali."
+            request.session.pop("atr_undo_done_task", None)
         sync_reminders_for_task(task, now=now)
 
     messages.success(request, flash_msg)
@@ -1439,7 +1445,15 @@ def poll_due_alerts(request):
 @require_POST
 def trigger_process_reminders(request):
     """Manual UI trigger for local development (runs evaluate_due_reminders without OS cron)."""
-    user_due = evaluate_due_reminders(user=request.user)
+    now = timezone.now()
+    active_tasks = (
+        Task.objects.filter(user=request.user, reminders__isnull=True)
+        .exclude(status="DONE")
+        .prefetch_related("checkpoints")
+    )
+    for task in active_tasks:
+        sync_reminders_for_task(task, now=now)
+    user_due = evaluate_due_reminders(now=now, user=request.user)
     chat_id = (
         TelegramLink.objects.filter(
             user=request.user,

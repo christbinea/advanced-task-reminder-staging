@@ -88,12 +88,28 @@ def rank_tasks(tasks, now):
     return rows
 
 
+_ID_MONTHS_SHORT = {
+    1: "Jan",
+    2: "Feb",
+    3: "Mar",
+    4: "Apr",
+    5: "Mei",
+    6: "Jun",
+    7: "Jul",
+    8: "Agu",
+    9: "Sep",
+    10: "Okt",
+    11: "Nov",
+    12: "Des",
+}
+
+
 def workload_by_day(tasks, start_date, days=14):
     """Jam kerja per hari (dihitung pada hari deadline). Return (labels, hours)."""
     labels, hours = [], []
     for i in range(days):
         d = start_date + timedelta(days=i)
-        labels.append(d.strftime("%d %b"))
+        labels.append(f"{d.day:02d} {_ID_MONTHS_SHORT[d.month]}")
         hours.append(round(sum(task_hours(t) for t in tasks if t.deadline.date() == d), 1))
     return labels, hours
 

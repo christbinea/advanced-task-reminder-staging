@@ -60,6 +60,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "tasks.context_processors.nav_badges",
+                "tasks.context_processors.undo_action_banner",
             ],
         },
     },

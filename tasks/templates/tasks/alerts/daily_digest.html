@@ -7,7 +7,7 @@
 <div class="space-y-6">
   {% include "tasks/alerts/partials/alert_hub_tabs.html" %}
   <!-- ARCHITECTURAL BRIEFING HERO (Tier 1 Anchor) -->
-  <section aria-labelledby="digest-heading" class="bg-vellum border-4 border-carbon hard-offset overflow-hidden">
+  <section aria-labelledby="digest-heading" data-rb-crosshair data-rb-reveal class="relative bg-vellum border-4 border-carbon hard-offset overflow-hidden">
     <div aria-hidden="true" class="flex h-1.5 w-full border-b-2 border-carbon">
       <span class="w-1/3 {% if active_slot == 'EVENING' %}bg-blueprint{% else %}bg-vermilion{% endif %}"></span>
       <span class="w-2/3 bg-carbon"></span>
@@ -16,7 +16,7 @@
       <div class="lg:col-span-7 p-6 sm:p-7 border-b-4 lg:border-b-0 lg:border-r-4 border-carbon blueprint-grid flex flex-col justify-between gap-5">
         <div class="space-y-3">
           <div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase font-bold">
-            <span class="text-blueprint tracking-widest">RINGKASAN HARIAN</span>
+            <span data-rb-decrypt class="text-blueprint tracking-widest">RINGKASAN HARIAN</span>
             <span class="px-2 py-0.5 {% if active_slot == 'EVENING' %}bg-blueprint text-white{% else %}bg-carbon text-cadmium{% endif %}">
               {% if active_slot == 'EVENING' %}Evaluasi Sore{% else %}Ringkasan Pagi{% endif %}
             </span>
@@ -30,17 +30,17 @@
             {% endif %}
           </div>
 
-          <h1 id="digest-heading" class="font-display font-extrabold uppercase text-3xl sm:text-5xl text-carbon tracking-tight leading-none">
+          <h1 id="digest-heading" data-rb-split class="font-display font-extrabold uppercase text-3xl sm:text-5xl text-carbon tracking-tight leading-none">
             {% if active_slot == 'EVENING' %}Evaluasi Sore{% else %}Ringkasan Pagi{% endif %}
           </h1>
 
-          <p class="font-sans text-sm text-graphite max-w-xl leading-relaxed">
-            Ringkasan agenda untuk <span class="font-mono font-bold text-carbon uppercase">{{ digest.digest_date|date:"d M Y"|default:"Hari Ini" }}</span> — fokus pada maksimal 5 prioritas utama tanpa kebanjiran notifikasi.
+          <p data-rb-blur class="font-sans text-sm text-graphite max-w-xl leading-relaxed">
+            Ringkasan agenda untuk <span class="font-mono font-bold text-carbon uppercase">{{ digest.digest_date|id_date:"d M Y"|default:"Hari Ini" }}</span> — fokus pada maksimal 5 prioritas utama tanpa kebanjiran notifikasi.
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-3 pt-4 border-t-2 border-carbon">
-          <nav aria-label="Pilih waktu ringkasan" class="inline-flex border-2 border-carbon font-mono text-xs uppercase font-bold">
+          <nav aria-label="Pilih waktu ringkasan" data-rb-rubber-segment class="relative inline-flex border-2 border-carbon font-mono text-xs uppercase font-bold">
             <a href="{% url 'alerts:daily_digest' %}?slot=MORNING"
                {% if active_slot != 'EVENING' %}aria-current="page"{% endif %}
                class="min-h-[38px] inline-flex items-center px-3.5 py-2 transition-colors {% if active_slot != 'EVENING' %}bg-carbon text-cadmium{% else %}bg-cotton text-carbon hover:bg-cadmium{% endif %}">
@@ -63,32 +63,32 @@
       <!-- RIGHT: 3-BLOCK BRIEFING TELEMETRY (Space Mono tabular figures) -->
       <div class="lg:col-span-5 p-6 bg-cotton flex flex-col justify-between gap-4">
         <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3">
-          <div class="border-2 border-carbon px-4 py-3 flex items-center justify-between {% if digest.overdue_tasks %}bg-vermilion text-white{% else %}bg-vellum text-carbon{% endif %}">
+          <div data-rb-glare class="relative overflow-hidden border-2 border-carbon px-4 py-3 flex items-center justify-between {% if digest.overdue_tasks %}bg-vermilion text-white{% else %}bg-vellum text-carbon{% endif %}">
             <div>
               <p class="font-mono text-xs uppercase font-bold">Terlambat</p>
               <p class="text-[11px] {% if digest.overdue_tasks %}text-white/90{% else %}text-graphite{% endif %} mt-0.5">Perlu segera ditangani</p>
             </div>
-            <span class="font-mono font-bold text-3xl tabular-nums leading-none">
+            <span data-rb-countup class="font-mono font-bold text-3xl tabular-nums leading-none">
               {{ digest.overdue_tasks|length }}
             </span>
           </div>
 
-          <div class="border-2 border-carbon px-4 py-3 flex items-center justify-between {% if digest.today_checkpoints %}bg-cadmium text-carbon{% else %}bg-vellum text-carbon{% endif %}">
+          <div data-rb-glare class="relative overflow-hidden border-2 border-carbon px-4 py-3 flex items-center justify-between {% if digest.today_checkpoints %}bg-cadmium text-carbon{% else %}bg-vellum text-carbon{% endif %}">
             <div>
               <p class="font-mono text-xs uppercase font-bold">Checkpoint Hari Ini</p>
               <p class="text-[11px] {% if digest.today_checkpoints %}text-carbon/80{% else %}text-graphite{% endif %} mt-0.5">Target langkah hari ini</p>
             </div>
-            <span class="font-mono font-bold text-3xl tabular-nums leading-none">
+            <span data-rb-countup class="font-mono font-bold text-3xl tabular-nums leading-none">
               {{ digest.today_checkpoints|length }}
             </span>
           </div>
 
-          <div class="border-2 border-carbon px-4 py-3 flex items-center justify-between {% if digest.upcoming_48h_tasks %}bg-blueprint text-white{% else %}bg-vellum text-carbon{% endif %}">
+          <div data-rb-glare class="relative overflow-hidden border-2 border-carbon px-4 py-3 flex items-center justify-between {% if digest.upcoming_48h_tasks %}bg-blueprint text-white{% else %}bg-vellum text-carbon{% endif %}">
             <div>
               <p class="font-mono text-xs uppercase font-bold">48 Jam Ke Depan</p>
               <p class="text-[11px] {% if digest.upcoming_48h_tasks %}text-white/90{% else %}text-graphite{% endif %} mt-0.5">Tenggat mendekat</p>
             </div>
-            <span class="font-mono font-bold text-3xl tabular-nums leading-none">
+            <span data-rb-countup class="font-mono font-bold text-3xl tabular-nums leading-none">
               {{ digest.upcoming_48h_tasks|length }}
             </span>
           </div>
@@ -103,7 +103,7 @@
   </section>
 
   <!-- TOP PRIORITIES LIST (Tier 2 shadowless) -->
-  <section class="bg-vellum border-2 border-carbon">
+  <section data-rb-reveal class="bg-vellum border-2 border-carbon">
     <div class="px-5 py-3 bg-carbon text-cotton border-b-2 border-carbon flex flex-wrap items-center justify-between gap-2">
       <div>
         <h2 class="font-display font-bold uppercase tracking-wider text-sm">Prioritas Utama (Maks. 5 Item)</h2>
@@ -118,9 +118,9 @@
     </div>
 
     {% if digest.items %}
-      <ol class="divide-y-2 divide-carbon">
+      <ol data-rb-stagger data-rb-stagger-step="45" class="divide-y-2 divide-carbon">
         {% for item in digest.items %}
-          <li class="p-4 sm:p-5 bg-vellum hover:bg-cotton border-l-8 flex flex-wrap items-center justify-between gap-4 text-xs transition-colors {% if item.is_overdue %}border-l-vermilion{% elif item.kind == 'today_checkpoint' %}border-l-cadmium{% else %}border-l-blueprint{% endif %}">
+          <li data-rb-spotlight class="relative p-4 sm:p-5 bg-vellum hover:bg-cotton border-l-8 flex flex-wrap items-center justify-between gap-4 text-xs transition-colors {% if item.is_overdue %}border-l-vermilion{% elif item.kind == 'today_checkpoint' %}border-l-cadmium{% else %}border-l-blueprint{% endif %}">
             <div class="flex items-start gap-4 min-w-0 flex-1">
               <span class="font-mono font-bold text-2xl text-carbon leading-none atr-tabular min-w-[3rem] shrink-0 pt-0.5">
                 0{{ forloop.counter }}
@@ -162,9 +162,10 @@
                   {{ dl.text }}
                 </span>
               {% endwith %}
-              <span class="text-graphite atr-tabular hidden sm:inline">{{ item.deadline|date:"d M, H:i" }}</span>
+              <span class="text-graphite atr-tabular hidden sm:inline">{{ item.deadline|id_short_datetime:"d M, H:i" }}</span>
 
               <a href="{% url 'tasks:focus_mode' item.task_id %}{% if item.checkpoint_id %}?checkpoint={{ item.checkpoint_id }}{% endif %}"
+                 {% if forloop.first %}data-rb-magnet data-rb-glare{% endif %}
                  class="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 border-2 border-carbon transition-colors {% if forloop.first %}bg-vermilion hover:bg-carbon text-white hard-offset-sm{% else %}bg-cotton hover:bg-vermilion hover:text-white text-carbon{% endif %}">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="9"></circle>
@@ -210,7 +211,7 @@
   </section>
 
   <!-- COLLAPSIBLE 3-COLUMN CATEGORY BREAKDOWN (Tier 2 shadowless) -->
-  <details class="bg-vellum border-2 border-carbon">
+  <details data-rb-reveal class="bg-vellum border-2 border-carbon">
     <summary class="list-none cursor-pointer select-none px-5 py-3.5 bg-cotton hover:bg-cadmium flex flex-wrap items-center justify-between gap-3 transition-colors">
       <div class="flex flex-wrap items-center gap-2.5">
         <span class="font-display font-bold uppercase tracking-wider text-sm text-carbon">Rincian per Kategori</span>
@@ -249,7 +250,7 @@
                     {% endif %}
                   </div>
                   {% with dl=task.deadline|relative_deadline %}
-                    <p class="font-mono text-[11px] text-vermilion font-bold uppercase">{{ dl.text }} · <span class="text-graphite font-normal atr-tabular">{{ task.deadline|date:"d M, H:i" }}</span></p>
+                    <p class="font-mono text-[11px] text-vermilion font-bold uppercase">{{ dl.text }} · <span class="text-graphite font-normal atr-tabular">{{ task.deadline|id_short_datetime:"d M, H:i" }}</span></p>
                   {% endwith %}
                 </li>
               {% endfor %}
@@ -325,7 +326,7 @@
                     {% endif %}
                   </div>
                   {% with dl=task.deadline|relative_deadline %}
-                    <p class="font-mono text-[11px] text-blueprint font-bold uppercase">{{ dl.text }} · <span class="text-graphite font-normal atr-tabular">{{ task.deadline|date:"d M, H:i" }}</span></p>
+                    <p class="font-mono text-[11px] text-blueprint font-bold uppercase">{{ dl.text }} · <span class="text-graphite font-normal atr-tabular">{{ task.deadline|id_short_datetime:"d M, H:i" }}</span></p>
                   {% endwith %}
                 </li>
               {% endfor %}
@@ -342,7 +343,7 @@
   </details>
 
   <!-- COLLAPSIBLE DIGEST LOG HISTORY (Tier 2 shadowless) -->
-  <details class="bg-vellum border-2 border-carbon">
+  <details data-rb-reveal class="bg-vellum border-2 border-carbon">
     <summary class="list-none cursor-pointer select-none px-5 py-3.5 bg-carbon text-cotton hover:bg-blueprint flex items-center justify-between gap-2 transition-colors">
       <div class="flex items-center gap-2.5">
         <span class="font-display font-bold uppercase tracking-wider text-sm">Riwayat Ringkasan Terakhir</span>
@@ -358,16 +359,16 @@
       {% if logs %}
         <div class="space-y-4">
           {% for log in logs %}
-            <article class="border border-carbon/30 bg-cotton p-4 space-y-3">
+            <article data-rb-spotlight class="relative border border-carbon/30 bg-cotton p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs uppercase">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-bold text-carbon atr-tabular">{{ log.digest_date|date:"d M Y" }}</span>
+                  <span class="font-bold text-carbon atr-tabular">{{ log.digest_date|id_date:"d M Y" }}</span>
                   <span class="px-2 py-0.5 font-bold {% if log.slot == 'EVENING' %}bg-blueprint text-white{% else %}bg-cadmium text-carbon border border-carbon{% endif %}">
                     {% if log.slot == 'EVENING' %}Evaluasi Sore{% else %}Ringkasan Pagi{% endif %}
                   </span>
                 </div>
                 <span class="text-graphite atr-tabular font-bold">
-                  {{ log.item_count }} item · Dikirim {{ log.sent_at|date:"d M, H:i" }}
+                  {{ log.item_count }} item · Dikirim {{ log.sent_at|id_short_datetime:"d M, H:i" }}
                 </span>
               </div>
               <div class="bg-vellum border border-carbon/30 px-4 py-3 text-xs text-carbon leading-relaxed">

@@ -64,6 +64,8 @@
 
     const toast = document.createElement('div');
     toast.setAttribute('role', style.role);
+    toast.setAttribute('data-rb-swipe-toast', '');
+    toast.setAttribute('data-rb-glare', '');
     toast.className = [
       'pointer-events-auto atr-toast-enter flex items-start gap-2.5 px-3.5 py-2.5',
       'border-2 hard-offset-sm text-xs sm:text-[13px] leading-snug',
@@ -87,6 +89,13 @@
 
     toast.append(icon, text, closeBtn);
     container.appendChild(toast);
+
+    if (window.ATRBits && typeof window.ATRBits.mount === 'function') {
+      window.ATRBits.mount(toast);
+      if (!toast.hasAttribute('data-rb-mounted')) {
+        window.ATRBits.mount(container);
+      }
+    }
 
     let timer = null;
     const scheduleClose = (ms = 3500) => {
@@ -426,4 +435,80 @@
     const labelEl = btn.querySelector('[data-toggle-password-label]') || btn;
     labelEl.textContent = isHidden ? 'Sembunyikan' : 'Lihat';
   });
+
+  /* ========================================================================
+     7. Task Preview Dossier Reveal & Stagger Mount (#dossier-title / #dossier-checkpoints)
+     ======================================================================== */
+  function bindDossierReveal() {
+    const titleEl = document.getElementById('dossier-title');
+    const cpListEl = document.getElementById('dossier-checkpoints');
+    if (!titleEl && !cpListEl) return;
+
+    const dossierPanel =
+      (titleEl && titleEl.closest('aside')) ||
+      (cpListEl && cpListEl.closest('aside')) ||
+      (titleEl && titleEl.parentElement) ||
+      (cpListEl && cpListEl.parentElement);
+    if (!dossierPanel || dossierPanel.dataset.uxDossierBound === '1') return;
+    dossierPanel.dataset.uxDossierBound = '1';
+
+    let rafId = null;
+    let isMounting = false;
+
+    const replayReveal = (el) => {
+      if (!el) return;
+      el.classList.remove('atr-swap-enter');
+      void el.offsetWidth;
+      el.classList.add('atr-swap-enter');
+    };
+
+    const triggerDossierReveal = () => {
+      rafId = null;
+      if (!dossierPanel.isConnected) return;
+      isMounting = true;
+      try {
+        const reduced = Boolean(
+          window.ATRBits &&
+          typeof window.ATRBits.reducedMotion === 'function' &&
+          window.ATRBits.reducedMotion(),
+        );
+        if (!reduced) {
+          replayReveal(titleEl);
+          replayReveal(document.getElementById('dossier-reason'));
+          replayReveal(cpListEl);
+        }
+        if (cpListEl) {
+          if (!cpListEl.hasAttribute('data-rb-stagger')) {
+            cpListEl.setAttribute('data-rb-stagger', '');
+          }
+          if (!cpListEl.hasAttribute('data-rb-stagger-step')) {
+            cpListEl.setAttribute('data-rb-stagger-step', '35');
+          }
+          cpListEl.removeAttribute('data-rb-mounted');
+        }
+        if (window.ATRBits && typeof window.ATRBits.mount === 'function') {
+          if (cpListEl) window.ATRBits.mount(cpListEl);
+          window.ATRBits.mount(dossierPanel);
+        }
+      } finally {
+        observer.takeRecords();
+        isMounting = false;
+      }
+    };
+
+    const observer = new MutationObserver(() => {
+      if (isMounting || rafId !== null) return;
+      rafId = window.requestAnimationFrame(triggerDossierReveal);
+    });
+
+    if (titleEl) {
+      observer.observe(titleEl, { childList: true, characterData: true, subtree: true });
+    }
+    if (cpListEl) {
+      observer.observe(cpListEl, { childList: true });
+    }
+  }
+
+  bindDossierReveal();
+  document.body.addEventListener('htmx:afterSwap', bindDossierReveal);
 })();
