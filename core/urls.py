@@ -11,4 +11,5 @@ urlpatterns = [
     path("schedule/add/", views.add_class_block, name="add_class_block"),
     path("schedule/<int:pk>/delete/", views.delete_class_block, name="delete_class_block"),
     path("schedule/sample/", views.seed_sample_class_blocks, name="seed_sample_schedule"),
+    path("onboarding/update/", views.update_onboarding, name="onboarding_update"),
 ]

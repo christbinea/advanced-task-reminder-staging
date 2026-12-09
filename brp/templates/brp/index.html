@@ -606,26 +606,73 @@
                     Tempel URL export kalender SCELE atau unggah file <code class="font-mono text-carbon bg-cotton px-1 py-0.5 border border-carbon">.ics</code> untuk menarik deadline &amp; memetakan bobot BRP secara otomatis.
                 </p>
 
-                <form action="{% url 'brp:sync_scele' %}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+                <div class="bg-cotton border-2 border-carbon p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="space-y-0.5">
+                            <div class="font-mono text-xs font-bold uppercase text-carbon">
+                                Belum punya URL atau file <code class="font-mono">.ics</code>?
+                            </div>
+                            <p class="text-xs text-graphite">
+                                Buka halaman export kalender SCELE langsung di tab baru untuk mengambil URL atau file kalendermu.
+                            </p>
+                        </div>
+                        <a
+                            href="https://scele.cs.ui.ac.id/calendar/export.php?"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-rb-magnet
+                            data-rb-glare
+                            class="inline-flex items-center justify-center min-h-[40px] px-4 py-2 bg-cadmium hover:bg-carbon hover:text-cadmium text-carbon border-2 border-carbon font-display font-bold text-xs uppercase tracking-wide transition-colors shrink-0"
+                        >
+                            Buka Export Kalender SCELE ↗
+                        </a>
+                    </div>
+
+                    <details {% if not tasks %}open{% endif %} class="border-t-2 border-carbon/20 pt-2.5">
+                        <summary class="cursor-pointer select-none font-mono text-xs font-bold uppercase text-blueprint hover:text-carbon">
+                            Panduan langkah mengambil URL atau file .ics di SCELE ▾
+                        </summary>
+                        <ol class="mt-2.5 list-decimal list-inside space-y-1.5 text-xs text-carbon leading-relaxed">
+                            <li>Klik <strong>Buka Export Kalender SCELE ↗</strong> di atas lalu masuk dengan akun SSO/SCELE jika diminta.</li>
+                            <li>Di bagian <em>Events to export</em> pilih <strong>All events</strong>, dan di <em>Time period</em> pilih <strong>Recent and next 60 days</strong>.</li>
+                            <li><strong>Opsi A (URL Live):</strong> klik <strong>Get calendar URL</strong>, salin tautan <code class="font-mono bg-vellum px-1 border border-carbon/30">export_execute.php?...</code> yang muncul, lalu tempel ke kolom <strong>URL Kalender (.ics)</strong> di bawah.</li>
+                            <li><strong>Opsi B (File .ics):</strong> klik <strong>Export</strong> untuk mengunduh file <code class="font-mono bg-vellum px-1 border border-carbon/30">.ics</code>, lalu unggah file tersebut di kolom <strong>Upload File .ics</strong>.</li>
+                        </ol>
+                    </details>
+                </div>
+
+                <form action="{% url 'brp:sync_scele' %}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                     {% csrf_token %}
-                    <input
-                        type="url"
-                        name="ics_url"
-                        aria-label="URL export kalender SCELE"
-                        placeholder="https://scele.cs.ui.ac.id/calendar/export_execute.php?..."
-                        class="rounded-none border-2 border-carbon bg-cotton px-3 py-2 font-mono text-xs sm:text-sm text-carbon md:col-span-6 focus:border-blueprint focus:bg-vellum focus:ring-blueprint"
-                    >
-                    <input
-                        type="file"
-                        name="ics_file"
-                        accept=".ics"
-                        aria-label="Unggah file kalender .ics"
-                        class="rounded-none border-2 border-carbon bg-cotton px-2.5 py-1.5 font-mono text-xs text-graphite md:col-span-4 file:mr-2.5 file:py-1 file:px-2.5 file:rounded-none file:border-2 file:border-carbon file:text-[11px] file:font-mono file:font-bold file:uppercase file:bg-vellum file:text-carbon hover:file:bg-cadmium file:cursor-pointer"
-                    >
+                    <div class="md:col-span-6 space-y-1">
+                        <label for="scele-ics-url" class="block font-mono text-[11px] font-bold uppercase text-carbon">
+                            Opsi A · URL Kalender (.ics)
+                        </label>
+                        <input
+                            id="scele-ics-url"
+                            type="url"
+                            name="ics_url"
+                            aria-label="URL export kalender SCELE"
+                            placeholder="https://scele.cs.ui.ac.id/calendar/export_execute.php?..."
+                            class="w-full rounded-none border-2 border-carbon bg-cotton px-3 py-2 font-mono text-xs sm:text-sm text-carbon focus:border-blueprint focus:bg-vellum focus:ring-blueprint"
+                        >
+                    </div>
+                    <div class="md:col-span-4 space-y-1">
+                        <label for="scele-ics-file" class="block font-mono text-[11px] font-bold uppercase text-carbon">
+                            Opsi B · Upload File .ics
+                        </label>
+                        <input
+                            id="scele-ics-file"
+                            type="file"
+                            name="ics_file"
+                            accept=".ics"
+                            aria-label="Unggah file kalender .ics"
+                            class="w-full rounded-none border-2 border-carbon bg-cotton px-2.5 py-1.5 font-mono text-xs text-graphite file:mr-2.5 file:py-1 file:px-2.5 file:rounded-none file:border-2 file:border-carbon file:text-[11px] file:font-mono file:font-bold file:uppercase file:bg-vellum file:text-carbon hover:file:bg-cadmium file:cursor-pointer"
+                        >
+                    </div>
                     <button type="submit"
                             data-rb-magnet
                             data-rb-glare
-                            class="uppercase md:col-span-2 min-h-[40px] px-4 py-2 bg-blueprint hover:bg-carbon text-white border-2 border-carbon font-display font-bold text-xs tracking-wide transition-colors">
+                            class="uppercase md:col-span-2 min-h-[42px] px-4 py-2 bg-blueprint hover:bg-carbon text-white border-2 border-carbon font-display font-bold text-xs tracking-wide transition-colors">
                         Sync SCELE
                     </button>
                 </form>

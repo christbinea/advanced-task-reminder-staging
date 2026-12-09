@@ -102,6 +102,10 @@
               <a href="{% url 'alerts:inbox' %}" class="block px-3.5 py-3 hover:bg-cadmium transition-colors">
                 Pengingat &amp; Notifikasi
               </a>
+              <button type="button" data-tutorial-open
+                      class="w-full text-left block px-3.5 py-3 hover:bg-cadmium transition-colors uppercase font-mono font-bold">
+                Panduan &amp; Tutorial
+              </button>
               <a href="{% url 'alerts:telegram_connect' %}" class="block px-3.5 py-3 hover:bg-cadmium transition-colors">
                 Integrasi Telegram
               </a>
@@ -196,7 +200,9 @@
 
   {% if user.is_authenticated %}
     <div id="alert-toast-container" aria-live="polite" data-poll-url="{% url 'alerts:poll' %}" class="fixed bottom-4 right-4 z-50 w-80 max-w-[calc(100vw-2rem)] space-y-2"></div>
+    {% include "partials/onboarding_tutorial.html" %}
     <script src="{% static 'js/notifications.js' %}" defer></script>
+    <script src="{% static 'js/tutorial.js' %}" defer></script>
   {% endif %}
   {% block extra_js %}{% endblock %}
 </body>

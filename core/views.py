@@ -1,3 +1,4 @@
+import json
 import os
 
 from datetime import time
@@ -6,8 +7,10 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from googleapiclient.errors import HttpError
 
@@ -96,6 +99,9 @@ def register_view(request):
         form = IndonesianUserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
+            pref = get_user_preference(user)
+            pref.onboarding_step = 1
+            pref.save(update_fields=["onboarding_step"])
             login(request, user)
             messages.success(
                 request,
@@ -318,3 +324,59 @@ def seed_sample_class_blocks(request):
     else:
         messages.info(request, "Contoh jadwal kuliah rutin sudah tersimpan.")
     return _schedule_redirect()
+
+
+@login_required
+@require_POST
+def update_onboarding(request):
+    """Persist onboarding tutorial step, dismissal, completion, or replay reset."""
+    if request.content_type and "application/json" in request.content_type:
+        try:
+            parsed = json.loads(request.body.decode("utf-8") or "{}")
+            payload = parsed if isinstance(parsed, dict) else {}
+        except (ValueError, UnicodeDecodeError):
+            payload = {}
+    else:
+        payload = request.POST
+
+    action = str(payload.get("action") or "").strip().lower()
+    raw_step = payload.get("step")
+
+    pref = get_user_preference(request.user)
+
+    if action in {"complete", "dismiss"}:
+        pref.onboarding_step = 99
+    elif action == "reset":
+        pref.onboarding_step = 1
+    elif raw_step is not None and str(raw_step).strip() != "":
+        try:
+            step_num = int(raw_step)
+        except (TypeError, ValueError):
+            step_num = 1
+        pref.onboarding_step = max(1, min(5, step_num))
+    else:
+        pref.onboarding_step = 99
+
+    pref.save(update_fields=["onboarding_step"])
+
+    wants_json = (
+        "application/json" in (request.content_type or "")
+        or "application/json" in request.headers.get("Accept", "")
+        or request.headers.get("X-Requested-With") == "XMLHttpRequest"
+    )
+    if wants_json:
+        return JsonResponse(
+            {
+                "ok": True,
+                "onboarding_step": pref.onboarding_step,
+                "completed": pref.onboarding_step >= 99,
+            }
+        )
+
+    next_url = str(payload.get("next") or "").strip()
+    if not next_url or not url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}
+    ):
+        next_url = reverse("analytics:dashboard")
+    return redirect(next_url)
+
