@@ -10,7 +10,7 @@
   <section aria-labelledby="hero-task" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
     <!-- HERO POSTER CARD -->
-    <div data-rb-electric-border data-rb-electric-color="#C42B14" data-rb-electric-active="true" data-rb-crosshair data-rb-reveal class="lg:col-span-8 bg-vellum border-4 border-carbon poster-shadow p-5 sm:p-7 flex flex-col justify-between gap-4 relative overflow-hidden rounded-none">
+    <div data-tour-target="dashboard-home" data-tour-state="populated" data-rb-electric-border data-rb-electric-color="#C42B14" data-rb-electric-active="true" data-rb-crosshair data-rb-reveal class="lg:col-span-8 bg-vellum border-4 border-carbon poster-shadow p-5 sm:p-7 flex flex-col justify-between gap-4 relative overflow-hidden rounded-none">
       <!-- Geometric Vermilion Red Wedge Accent -->
       <div aria-hidden="true" class="hidden sm:block absolute top-0 right-0 w-32 h-32 bg-vermilion pointer-events-none" style="clip-path: polygon(0 0, 100% 0, 100% 100%);"></div>
 
@@ -430,7 +430,7 @@
   </section>
   {% else %}
     <!-- CALM 2-STEP GETTING STARTED (Empty state without multi-zero boxes or empty chart) -->
-    <section aria-labelledby="hero-task" data-rb-reveal data-rb-crosshair class="bg-vellum border-4 border-carbon poster-shadow p-6 sm:p-8 relative overflow-hidden space-y-6">
+    <section aria-labelledby="hero-task" data-tour-target="dashboard-home" data-tour-state="empty" data-rb-reveal data-rb-crosshair class="bg-vellum border-4 border-carbon poster-shadow p-6 sm:p-8 relative overflow-hidden space-y-6">
       <div aria-hidden="true" class="hidden sm:block absolute top-0 right-0 w-32 h-32 bg-vermilion pointer-events-none" style="clip-path: polygon(0 0, 100% 0, 100% 100%);"></div>
 
       <div class="relative z-10 space-y-3 pr-0 sm:pr-28">
@@ -441,10 +441,10 @@
           {% endif %}
           <button
             type="button"
-            data-tutorial-open
+            data-tutorial-open="1"
             class="px-3 py-1 bg-vellum hover:bg-cadmium text-carbon border-2 border-carbon font-bold uppercase transition-colors"
           >
-            Buka Panduan (5 Langkah)
+            Mulai Tur Interaktif (6 Langkah)
           </button>
         </div>
 

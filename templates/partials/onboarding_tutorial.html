@@ -1,357 +1,191 @@
 <div
-  id="atr-onboarding-tutorial"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="tutorial-modal-title"
-  aria-hidden="{% if show_onboarding_tutorial %}false{% else %}true{% endif %}"
-  tabindex="-1"
-  data-tutorial-modal
-  data-auto-open="{% if show_onboarding_tutorial %}true{% else %}false{% endif %}"
-  data-initial-step="{{ onboarding_initial_step|default:1 }}"
+  id="atr-spotlight-tour"
+  data-tour-root
+  data-tour-active="{% if show_onboarding_tutorial %}true{% else %}false{% endif %}"
+  data-tour-step="{{ onboarding_initial_step|default:1 }}"
+  data-tour-force-replay="{% if onboarding_force_replay %}true{% else %}false{% endif %}"
   data-update-url="{% url 'core:onboarding_update' %}"
-  data-is-new-user="{% if onboarding_is_new_user %}true{% else %}false{% endif %}"
-  class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-carbon/80 backdrop-blur-sm {% if not show_onboarding_tutorial %}hidden{% endif %}"
+  data-home-url="{% url 'analytics:dashboard' %}"
+  data-brp-url="{% url 'brp:dashboard' %}"
+  data-tasks-url="{% url 'tasks:task_list' %}"
+  data-alerts-url="{% url 'alerts:inbox' %}"
 >
-  <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}" data-tutorial-csrf>
+  <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}" data-tour-csrf>
 
-  <div class="w-full max-w-3xl max-h-[92vh] flex flex-col bg-vellum border-4 border-carbon poster-shadow overflow-hidden">
-    <!-- TOP BAR -->
-    <div class="px-4 sm:px-6 py-3.5 bg-carbon text-cotton border-b-4 border-vermilion flex flex-wrap items-center justify-between gap-3 shrink-0">
-      <div class="flex flex-wrap items-center gap-2.5">
-        <span class="px-2 py-0.5 bg-vermilion text-white font-mono text-[11px] font-bold uppercase tracking-wider">
-          PANDUAN ATR
+  <!-- 4-PANEL SPOTLIGHT SCRIM CUTOUT (keeps highlighted element directly interactive) -->
+  <div data-tour-scrim="top" class="atr-tour-scrim hidden" aria-hidden="true"></div>
+  <div data-tour-scrim="right" class="atr-tour-scrim hidden" aria-hidden="true"></div>
+  <div data-tour-scrim="bottom" class="atr-tour-scrim hidden" aria-hidden="true"></div>
+  <div data-tour-scrim="left" class="atr-tour-scrim hidden" aria-hidden="true"></div>
+
+  <!-- CADMIUM / VERMILION ARCHITECTURAL SPOTLIGHT RING -->
+  <div data-tour-ring class="atr-tour-ring hidden" aria-hidden="true"></div>
+
+  <!-- ANCHORED POPOVER CARD -->
+  <section
+    id="atr-tour-popover"
+    data-tour-popover
+    data-placement="bottom"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="atr-tour-title"
+    aria-describedby="atr-tour-body"
+    tabindex="-1"
+    class="atr-tour-popover hidden"
+  >
+    <div data-tour-arrow class="atr-tour-arrow" aria-hidden="true"></div>
+
+    <!-- TOP CARBON BAR -->
+    <div class="px-3.5 py-2.5 bg-carbon text-cotton border-b-4 border-vermilion flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-1.5 py-0.5 bg-vermilion text-white font-mono text-[10px] font-bold uppercase tracking-wider shrink-0">
+          TUR ATR
         </span>
-        <span class="font-mono text-xs uppercase tracking-wider text-cadmium font-bold tabular-nums">
-          LANGKAH <span data-tutorial-step-num>{{ onboarding_initial_step|default:1 }}</span> / 5
+        <span class="font-mono text-[11px] uppercase tracking-wider text-cadmium font-bold tabular-nums">
+          LANGKAH <span data-tour-step-num>{{ onboarding_initial_step|default:1 }}</span> / 6
         </span>
       </div>
-
-      <div class="flex items-center gap-2">
-        <noscript>
-          <form method="post" action="{% url 'core:onboarding_update' %}" class="inline">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="dismiss">
-            <input type="hidden" name="next" value="{{ request.path }}">
-            <button type="submit" class="px-3 py-1 bg-cotton text-carbon border-2 border-carbon font-mono text-xs font-bold uppercase">
-              Tutup Panduan
-            </button>
-          </form>
-        </noscript>
-        <button
-          type="button"
-          data-tutorial-dismiss
-          aria-label="Tutup panduan"
-          class="min-w-[36px] min-h-[36px] px-2.5 py-1 border border-cotton/40 hover:bg-vermilion hover:border-vermilion hover:text-white text-cotton font-mono text-sm font-bold transition-colors"
-        >
-          ×
-        </button>
-      </div>
+      <button
+        type="button"
+        data-tour-dismiss
+        aria-label="Tutup tur"
+        class="min-w-[32px] min-h-[32px] inline-flex items-center justify-center border border-cotton/40 hover:bg-vermilion hover:border-vermilion hover:text-white text-cotton font-mono text-sm font-bold transition-colors shrink-0"
+      >
+        ×
+      </button>
     </div>
 
-    <!-- PROGRESS BAR + STEP PILLS -->
-    <div class="bg-cotton border-b-2 border-carbon shrink-0">
+    <!-- PROGRESS BAR + 6 STEP DOTS -->
+    <div class="bg-cotton border-b-2 border-carbon">
       <div
         role="progressbar"
-        aria-label="Progres panduan"
+        aria-label="Progres tur panduan"
         aria-valuemin="1"
-        aria-valuemax="5"
+        aria-valuemax="6"
         aria-valuenow="{{ onboarding_initial_step|default:1 }}"
-        data-tutorial-progressbar
+        data-tour-progressbar
         class="h-1.5 bg-carbon/15 w-full"
       >
         <div
-          data-tutorial-progress
+          data-tour-progress
           class="h-full bg-vermilion transition-all duration-300 ease-out"
-          style="width: {% widthratio onboarding_initial_step|default:1 5 100 %}%"
+          style="width: {% widthratio onboarding_initial_step|default:1 6 100 %}%"
         ></div>
       </div>
 
-      <nav aria-label="Langkah panduan" class="px-4 sm:px-6 py-2.5 flex items-center gap-1.5 overflow-x-auto">
-        <button
-          type="button"
-          data-tutorial-pill="1"
-          {% if onboarding_initial_step|default:1 == 1 %}aria-current="step"{% endif %}
-          class="shrink-0 px-2.5 py-1 border-2 font-mono text-[11px] font-bold uppercase transition-colors {% if onboarding_initial_step|default:1 == 1 %}bg-cadmium text-carbon border-carbon{% else %}bg-vellum text-graphite border-carbon/30 hover:border-carbon hover:text-carbon{% endif %}"
-        >
-          01 Alur
-        </button>
-        <button
-          type="button"
-          data-tutorial-pill="2"
-          {% if onboarding_initial_step|default:1 == 2 %}aria-current="step"{% endif %}
-          class="shrink-0 px-2.5 py-1 border-2 font-mono text-[11px] font-bold uppercase transition-colors {% if onboarding_initial_step|default:1 == 2 %}bg-cadmium text-carbon border-carbon{% else %}bg-vellum text-graphite border-carbon/30 hover:border-carbon hover:text-carbon{% endif %}"
-        >
-          02 Matkul
-        </button>
-        <button
-          type="button"
-          data-tutorial-pill="3"
-          {% if onboarding_initial_step|default:1 == 3 %}aria-current="step"{% endif %}
-          class="shrink-0 px-2.5 py-1 border-2 font-mono text-[11px] font-bold uppercase transition-colors {% if onboarding_initial_step|default:1 == 3 %}bg-cadmium text-carbon border-carbon{% else %}bg-vellum text-graphite border-carbon/30 hover:border-carbon hover:text-carbon{% endif %}"
-        >
-          03 SCELE
-        </button>
-        <button
-          type="button"
-          data-tutorial-pill="4"
-          {% if onboarding_initial_step|default:1 == 4 %}aria-current="step"{% endif %}
-          class="shrink-0 px-2.5 py-1 border-2 font-mono text-[11px] font-bold uppercase transition-colors {% if onboarding_initial_step|default:1 == 4 %}bg-cadmium text-carbon border-carbon{% else %}bg-vellum text-graphite border-carbon/30 hover:border-carbon hover:text-carbon{% endif %}"
-        >
-          04 Fokus
-        </button>
-        <button
-          type="button"
-          data-tutorial-pill="5"
-          {% if onboarding_initial_step|default:1 == 5 %}aria-current="step"{% endif %}
-          class="shrink-0 px-2.5 py-1 border-2 font-mono text-[11px] font-bold uppercase transition-colors {% if onboarding_initial_step|default:1 == 5 %}bg-cadmium text-carbon border-carbon{% else %}bg-vellum text-graphite border-carbon/30 hover:border-carbon hover:text-carbon{% endif %}"
-        >
-          05 Pengingat
-        </button>
-      </nav>
+      <div class="px-3.5 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5" aria-hidden="true">
+          <span data-tour-dot="1" class="w-5 h-2 border border-carbon bg-cadmium transition-colors"></span>
+          <span data-tour-dot="2" class="w-2.5 h-2 border border-carbon bg-vellum transition-colors"></span>
+          <span data-tour-dot="3" class="w-2.5 h-2 border border-carbon bg-vellum transition-colors"></span>
+          <span data-tour-dot="4" class="w-2.5 h-2 border border-carbon bg-vellum transition-colors"></span>
+          <span data-tour-dot="5" class="w-2.5 h-2 border border-carbon bg-vellum transition-colors"></span>
+          <span data-tour-dot="6" class="w-2.5 h-2 border border-carbon bg-vellum transition-colors"></span>
+        </div>
+        <span class="font-mono text-[10px] uppercase text-graphite tracking-wider">
+          <span class="hidden sm:inline">← / → · ESC</span>
+          <span class="sm:hidden">KETUK ELEMEN ATAU LANJUT</span>
+        </span>
+      </div>
     </div>
 
-    <!-- BODY (Scrollable) -->
-    <div class="p-5 sm:p-7 overflow-y-auto flex-1 space-y-5">
-      <h2 id="tutorial-modal-title" class="sr-only">Panduan Memulai Akun Baru ATR</h2>
-
-      <!-- STEP 1: ALUR KERJA -->
-      <section data-tutorial-step="1" class="space-y-5 {% if onboarding_initial_step|default:1 != 1 %}hidden{% endif %}">
-        <div class="space-y-2">
-          <span class="inline-block px-2.5 py-0.5 bg-cadmium text-carbon font-mono text-[11px] font-bold uppercase border border-carbon">
-            01 // SELAMAT DATANG
-          </span>
-          <h3 class="font-display font-extrabold uppercase text-2xl sm:text-3xl text-carbon tracking-tight leading-tight">
-            Alur Kerja ATR dalam 30 Detik
-          </h3>
-          <p class="text-sm text-graphite leading-relaxed">
-            ATR bukan sekadar to-do list. Aplikasi ini menghitung bobot nilai akademik, deadline, dan jadwal kuliahmu untuk memilihkan tugas paling berdampak saat ini.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="bg-cotton border-2 border-carbon p-4 space-y-1.5">
-            <div class="font-mono text-xs font-bold uppercase text-blueprint">1. Matkul &amp; BRP</div>
-            <p class="text-xs text-graphite leading-relaxed">
-              Masukkan mata kuliah dan persentase bobot nilai agar tugas berbobot besar otomatis naik prioritasnya.
-            </p>
-          </div>
-          <div class="bg-cotton border-2 border-carbon p-4 space-y-1.5">
-            <div class="font-mono text-xs font-bold uppercase text-vermilion">2. Impor SCELE</div>
-            <p class="text-xs text-graphite leading-relaxed">
-              Tarik semua deadline tugas &amp; kuis langsung dari kalender SCELE memakai link export atau file <code class="font-mono text-carbon">.ics</code>.
-            </p>
-          </div>
-          <div class="bg-cotton border-2 border-carbon p-4 space-y-1.5">
-            <div class="font-mono text-xs font-bold uppercase text-carbon">3. Fokus &amp; Pengingat</div>
-            <p class="text-xs text-graphite leading-relaxed">
-              Jalankan Mode Fokus Pomodoro dan terima pengingat otomatis lewat inbox ATR serta bot Telegram.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- STEP 2: MATA KULIAH & BRP -->
-      <section data-tutorial-step="2" class="space-y-5 {% if onboarding_initial_step|default:1 != 2 %}hidden{% endif %}">
-        <div class="space-y-2">
-          <span class="inline-block px-2.5 py-0.5 bg-blueprint text-white font-mono text-[11px] font-bold uppercase border border-carbon">
-            02 // MATA KULIAH &amp; JADWAL
-          </span>
-          <h3 class="font-display font-extrabold uppercase text-2xl sm:text-3xl text-carbon tracking-tight leading-tight">
-            Atur Mata Kuliah, Bobot BRP &amp; Jadwal Kuliah
-          </h3>
-          <p class="text-sm text-graphite leading-relaxed">
-            Semakin besar bobot komponen BRP (misalnya Proyek Akhir 25% vs Kuis 5%), semakin tinggi skor urgensi tugasnya. Tambah jadwal kuliah rutin juga agar ATR hanya menyarankan jam belajar saat kamu sedang kosong.
-          </p>
-        </div>
-
-        <div class="bg-cotton border-2 border-carbon p-4 space-y-3">
-          <div class="font-mono text-xs font-bold uppercase text-carbon">Tips Cepat Mahasiswa Baru</div>
-          <p class="text-xs sm:text-sm text-graphite leading-relaxed">
-            Kamu bisa mengisi mata kuliah satu per satu sesuai KRS, atau pakai <strong>Preset Semester 1 Fasilkom</strong> langsung dari halaman Beranda &amp; BRP untuk mencoba tanpa mengetik dari nol.
-          </p>
-          <div class="pt-1">
-            <a
-              href="{% url 'brp:dashboard' %}"
-              data-tutorial-action-link="true"
-              class="inline-flex items-center justify-center min-h-[40px] px-4 py-2 bg-blueprint hover:bg-carbon text-white border-2 border-carbon font-display font-bold text-xs uppercase tracking-wide transition-colors"
-            >
-              Buka Atur Matkul &amp; BRP →
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <!-- STEP 3: HUBUNGKAN SCELE (.ICS) -->
-      <section data-tutorial-step="3" class="space-y-5 {% if onboarding_initial_step|default:1 != 3 %}hidden{% endif %}">
-        <div class="space-y-2">
-          <span class="inline-block px-2.5 py-0.5 bg-vermilion text-white font-mono text-[11px] font-bold uppercase border border-carbon">
-            03 // SINKRONISASI SCELE
-          </span>
-          <h3 class="font-display font-extrabold uppercase text-2xl sm:text-3xl text-carbon tracking-tight leading-tight">
-            Tarik Deadline Langsung dari Kalender SCELE
-          </h3>
-          <p class="text-sm text-graphite leading-relaxed">
-            Tidak perlu menyalin tanggal deadline satu per satu. Buka halaman export kalender SCELE, pilih data yang ingin diekspor, lalu tempel link atau unggah file <code class="font-mono text-carbon">.ics</code> ke ATR.
-          </p>
-        </div>
-
-        <div class="bg-cotton border-2 border-carbon p-4 space-y-3">
-          <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-carbon leading-relaxed">
-            <li>Klik tombol <strong>Buka Export Kalender SCELE ↗</strong> di bawah (login SCELE jika diminta).</li>
-            <li>Di bagian <em>Events to export</em> pilih <strong>All events</strong>, dan di <em>Time period</em> pilih <strong>Recent and next 60 days</strong>.</li>
-            <li>Pilih <strong>Get calendar URL</strong> lalu salin tautannya, <em>atau</em> klik <strong>Export</strong> untuk mengunduh file <code class="font-mono">.ics</code>.</li>
-            <li>Tempel URL atau unggah file tersebut di menu <strong>BRP &amp; Jadwal → Sinkron SCELE</strong>.</li>
-          </ol>
-
-          <div class="flex flex-wrap gap-2.5 pt-1">
-            <a
-              href="https://scele.cs.ui.ac.id/calendar/export.php?"
-              target="_blank"
-              rel="noopener noreferrer"
-              data-rb-magnet
-              data-rb-glare
-              class="inline-flex items-center justify-center min-h-[40px] px-4 py-2 bg-cadmium hover:bg-carbon hover:text-cadmium text-carbon border-2 border-carbon font-display font-bold text-xs uppercase tracking-wide transition-colors"
-            >
-              Buka Export Kalender SCELE ↗
-            </a>
-            <a
-              href="{% url 'brp:dashboard' %}?tab=sync"
-              data-tutorial-action-link="true"
-              class="inline-flex items-center justify-center min-h-[40px] px-4 py-2 bg-vellum hover:bg-blueprint hover:text-white text-carbon border-2 border-carbon font-display font-bold text-xs uppercase tracking-wide transition-colors"
-            >
-              Buka Tab Sinkron SCELE di ATR →
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <!-- STEP 4: TUGAS, SUBTASK AI & FOKUS -->
-      <section data-tutorial-step="4" class="space-y-5 {% if onboarding_initial_step|default:1 != 4 %}hidden{% endif %}">
-        <div class="space-y-2">
-          <span class="inline-block px-2.5 py-0.5 bg-cadmium text-carbon font-mono text-[11px] font-bold uppercase border border-carbon">
-            04 // EKSEKUSI TUGAS
-          </span>
-          <h3 class="font-display font-extrabold uppercase text-2xl sm:text-3xl text-carbon tracking-tight leading-tight">
-            Pecah Tugas Besar &amp; Kerjakan di Mode Fokus
-          </h3>
-          <p class="text-sm text-graphite leading-relaxed">
-            Setiap tugas mendapat skor urgensi otomatis. Kamu bisa memecah tugas besar menjadi subtask langkah demi langkah dan langsung menyalakan Timer Pomodoro tanpa keluar dari ATR.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="bg-cotton border-2 border-carbon p-4 space-y-2">
-            <div class="font-mono text-xs font-bold uppercase text-carbon">Daftar Tugas &amp; Subtask</div>
-            <p class="text-xs text-graphite leading-relaxed">
-              Gunakan tombol <strong>+ Tugas</strong> di header kapan saja, atau buka detail tugas untuk mencatat progres dan estimasi waktu.
-            </p>
-            <a
-              href="{% url 'tasks:task_list' %}"
-              data-tutorial-action-link="true"
-              class="inline-flex items-center font-mono text-xs font-bold uppercase text-blueprint hover:underline"
-            >
-              Lihat Daftar Tugas →
-            </a>
-          </div>
-          <div class="bg-cotton border-2 border-carbon p-4 space-y-2">
-            <div class="font-mono text-xs font-bold uppercase text-vermilion">Buat Tugas &amp; Mode Fokus</div>
-            <p class="text-xs text-graphite leading-relaxed">
-              Mulai tambah tugas baru, pecah jadi subtask AI, lalu nyalakan sesi Pomodoro 25 menit langsung dari halaman tugas.
-            </p>
-            <a
-              href="{% url 'tasks:task_create' %}"
-              data-tutorial-action-link="true"
-              class="inline-flex items-center font-mono text-xs font-bold uppercase text-blueprint hover:underline"
-            >
-              Buat Tugas Pertama →
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <!-- STEP 5: PENGINGAT & TELEGRAM -->
-      <section data-tutorial-step="5" class="space-y-5 {% if onboarding_initial_step|default:1 != 5 %}hidden{% endif %}">
-        <div class="space-y-2">
-          <span class="inline-block px-2.5 py-0.5 bg-carbon text-cadmium font-mono text-[11px] font-bold uppercase border border-carbon">
-            05 // NOTIFIKASI &amp; TELEGRAM
-          </span>
-          <h3 class="font-display font-extrabold uppercase text-2xl sm:text-3xl text-carbon tracking-tight leading-tight">
-            Pengingat Proaktif &amp; Ringkasan Harian
-          </h3>
-          <p class="text-sm text-graphite leading-relaxed">
-            ATR memantau H-3, H-1, hingga 2 jam sebelum deadline. Kamu bisa menunda pengingat atau menghubungkan bot Telegram agar notifikasi tetap masuk meski tab browser sedang tertutup.
-          </p>
-        </div>
-
-        <div class="bg-cotton border-2 border-carbon p-4 space-y-3">
-          <div class="flex flex-wrap gap-2.5">
-            <a
-              href="{% url 'alerts:telegram_connect' %}"
-              data-tutorial-action-link="true"
-              class="inline-flex items-center justify-center min-h-[40px] px-4 py-2 bg-blueprint hover:bg-carbon text-white border-2 border-carbon font-display font-bold text-xs uppercase tracking-wide transition-colors"
-            >
-              Hubungkan Bot Telegram →
-            </a>
-            <a
-              href="{% url 'alerts:inbox' %}"
-              data-tutorial-action-link="true"
-              class="inline-flex items-center justify-center min-h-[40px] px-4 py-2 bg-vellum hover:bg-cadmium text-carbon border-2 border-carbon font-display font-bold text-xs uppercase tracking-wide transition-colors"
-            >
-              Buka Inbox Pengingat →
-            </a>
-          </div>
-          <p class="text-xs text-graphite">
-            Butuh membuka panduan ini lagi nanti? Klik menu akunmu di pojok kanan atas lalu pilih <strong>Panduan &amp; Tutorial</strong>.
-          </p>
-        </div>
-      </section>
+    <!-- STEP COPY -->
+    <div class="atr-tour-copy p-4 space-y-2.5">
+      <span data-tour-tag class="inline-block px-2 py-0.5 bg-cadmium text-carbon border border-carbon font-mono text-[10px] font-bold uppercase tracking-wider">
+        01 // BERANDA
+      </span>
+      <h2 id="atr-tour-title" data-tour-title class="font-display font-extrabold uppercase text-lg sm:text-xl text-carbon tracking-tight leading-snug">
+        Ruang Kerja Hari Ini &amp; Navigasi Utama
+      </h2>
+      <p id="atr-tour-body" data-tour-body class="text-xs sm:text-[13px] text-graphite leading-relaxed">
+        Ikuti tur singkat ini untuk melihat fitur utama ATR di halaman aslinya.
+      </p>
+      <p data-tour-tip class="hidden px-2.5 py-2 bg-cotton border-l-4 border-blueprint text-[11px] font-sans text-carbon leading-snug"></p>
     </div>
 
     <!-- FOOTER CONTROLS -->
-    <div class="px-4 sm:px-6 py-3.5 bg-cotton border-t-2 border-carbon flex flex-wrap items-center justify-between gap-3 shrink-0">
-      <div class="flex items-center gap-3">
-        <button
-          type="button"
-          data-tutorial-dismiss
-          class="min-h-[40px] px-3 py-2 border-2 border-carbon/40 hover:border-carbon bg-vellum hover:bg-carbon hover:text-cotton text-graphite font-mono text-xs font-bold uppercase transition-colors"
-        >
-          Lewati
-        </button>
-        <span class="hidden sm:inline font-mono text-[11px] uppercase text-graphite">
-          Navigasi: ← / → · Esc
-        </span>
-      </div>
+    <div class="px-3.5 py-2.5 bg-cotton border-t-2 border-carbon flex items-center justify-between gap-2">
+      <button
+        type="button"
+        data-tour-dismiss
+        class="min-h-[36px] px-2.5 py-1.5 border-2 border-carbon/40 hover:border-carbon bg-vellum hover:bg-carbon hover:text-cotton text-graphite font-mono text-[11px] font-bold uppercase transition-colors"
+      >
+        Lewati
+      </button>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2">
         <button
           type="button"
-          data-tutorial-prev
-          {% if onboarding_initial_step|default:1 <= 1 %}disabled{% endif %}
-          class="min-h-[40px] px-4 py-2 border-2 border-carbon bg-vellum hover:bg-carbon hover:text-cotton text-carbon font-display font-bold text-xs uppercase tracking-wide transition-colors {% if onboarding_initial_step|default:1 <= 1 %}opacity-40 cursor-not-allowed{% endif %}"
+          data-tour-prev
+          class="min-h-[36px] px-3 py-1.5 border-2 border-carbon bg-vellum hover:bg-carbon hover:text-cotton text-carbon font-display font-bold text-xs uppercase tracking-wide transition-colors"
         >
           ← Kembali
         </button>
 
         <button
           type="button"
-          data-tutorial-next
+          data-tour-next
           data-rb-magnet
           data-rb-glare
-          class="min-h-[40px] px-5 py-2 bg-blueprint hover:bg-carbon text-white border-2 border-carbon font-display font-bold text-xs uppercase tracking-wide transition-colors {% if onboarding_initial_step|default:1 >= 5 %}hidden{% endif %}"
+          class="min-h-[36px] px-3.5 py-1.5 bg-blueprint hover:bg-carbon text-white border-2 border-carbon font-display font-bold text-xs uppercase tracking-wide transition-colors"
         >
           Lanjut →
         </button>
 
         <button
           type="button"
-          data-tutorial-complete
+          data-tour-complete
           data-rb-magnet
           data-rb-glare
-          class="min-h-[40px] px-5 py-2 bg-vermilion hover:bg-carbon text-white border-2 border-carbon font-display font-bold text-xs uppercase tracking-wide transition-colors {% if onboarding_initial_step|default:1 < 5 %}hidden{% endif %}"
+          class="hidden min-h-[36px] px-4 py-1.5 bg-vermilion hover:bg-carbon text-white border-2 border-carbon font-display font-bold text-xs uppercase tracking-wide transition-colors"
         >
-          Mulai Pakai ATR ✓
+          Selesai ✓
         </button>
       </div>
     </div>
+  </section>
+
+  <!-- FLOATING OFF-ROUTE RESUME PILL (when user navigates elsewhere mid-tour) -->
+  <div
+    id="atr-tour-resume"
+    data-tour-resume
+    role="region"
+    aria-label="Lanjutkan tur panduan"
+    class="atr-tour-resume hidden bg-carbon text-cotton border-2 border-cadmium hard-offset-sm p-2.5 flex items-center justify-between gap-2.5 font-mono text-xs"
+  >
+    <span class="px-2 py-0.5 bg-cadmium text-carbon font-bold uppercase tabular-nums whitespace-nowrap">
+      TUR AKTIF · <span data-tour-resume-num>{{ onboarding_initial_step|default:1 }}</span>/6
+    </span>
+    <button
+      type="button"
+      data-tour-resume-go
+      class="flex-1 sm:flex-initial min-h-[34px] px-3 py-1 bg-vermilion hover:bg-cadmium hover:text-carbon text-white font-display font-bold uppercase tracking-wide transition-colors whitespace-nowrap"
+    >
+      Lanjutkan Tur →
+    </button>
+    <button
+      type="button"
+      data-tour-dismiss
+      aria-label="Hentikan tur"
+      class="min-w-[34px] min-h-[34px] inline-flex items-center justify-center border border-cotton/40 hover:bg-vermilion hover:border-vermilion text-cotton font-bold transition-colors shrink-0"
+    >
+      ×
+    </button>
   </div>
+
+  {% if show_onboarding_tutorial %}
+  <noscript>
+    <div class="fixed bottom-4 right-4 z-50 bg-vellum border-4 border-carbon p-4 hard-offset max-w-xs space-y-2">
+      <p class="font-mono text-xs font-bold uppercase text-carbon">Tur Panduan ATR (Butuh JavaScript)</p>
+      <form method="post" action="{% url 'core:onboarding_update' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="dismiss">
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <button type="submit" class="px-3 py-1.5 bg-carbon text-cadmium font-mono text-xs font-bold uppercase border-2 border-carbon">
+          Tutup Tur
+        </button>
+      </form>
+    </div>
+  </noscript>
+  {% endif %}
 </div>

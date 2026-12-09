@@ -41,6 +41,7 @@
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
   <link rel="stylesheet" href="{% static 'css/atr.css' %}">
   <link rel="stylesheet" href="{% static 'css/react-bits.css' %}">
+  <link rel="stylesheet" href="{% static 'css/tutorial-tour.css' %}">
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' class="bg-cotton text-carbon font-sans min-h-screen antialiased selection:bg-vermilion selection:text-white flex flex-col">
   <div id="htmx-top-bar" aria-hidden="true"></div>
@@ -102,7 +103,7 @@
               <a href="{% url 'alerts:inbox' %}" class="block px-3.5 py-3 hover:bg-cadmium transition-colors">
                 Pengingat &amp; Notifikasi
               </a>
-              <button type="button" data-tutorial-open
+              <button type="button" data-tutorial-open="1"
                       class="w-full text-left block px-3.5 py-3 hover:bg-cadmium transition-colors uppercase font-mono font-bold">
                 Panduan &amp; Tutorial
               </button>

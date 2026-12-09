@@ -353,7 +353,7 @@ def update_onboarding(request):
             step_num = int(raw_step)
         except (TypeError, ValueError):
             step_num = 1
-        pref.onboarding_step = max(1, min(5, step_num))
+        pref.onboarding_step = max(1, min(6, step_num))
     else:
         pref.onboarding_step = 99
 

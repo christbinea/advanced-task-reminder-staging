@@ -1,0 +1,169 @@
+/* ==========================================================================
+   ATR Cross-Page Spotlight Tour — Constructivist Press Anchored UI
+   ========================================================================== */
+
+.atr-tour-scrim {
+  position: fixed;
+  z-index: 60;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(18, 19, 22, 0.72);
+  pointer-events: auto;
+  transition:
+    top 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.atr-tour-ring {
+  position: fixed;
+  z-index: 61;
+  pointer-events: none;
+  border: 3px solid #F2B705;
+  box-shadow:
+    0 0 0 2px #121316,
+    6px 6px 0 0 rgba(196, 43, 20, 0.92);
+  transition:
+    top 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes atrTourRingPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px #121316,
+      6px 6px 0 0 rgba(196, 43, 20, 0.92);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow:
+      0 0 0 4px #F2B705,
+      0 0 0 6px #121316,
+      8px 8px 0 0 #C42B14;
+    transform: scale(1.005);
+  }
+}
+
+.atr-tour-ring.atr-tour-ring-pulse {
+  animation: atrTourRingPulse 380ms cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+
+.atr-tour-popover {
+  position: fixed;
+  z-index: 62;
+  width: min(24rem, calc(100vw - 1.5rem));
+  border: 4px solid #121316;
+  background-color: #FCFBF7;
+  color: #121316;
+  box-shadow: 6px 6px 0 #121316;
+  outline: none;
+  transition:
+    top 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease-out;
+}
+
+.atr-tour-arrow {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  transform: rotate(45deg);
+  z-index: 2;
+}
+
+.atr-tour-popover[data-placement="bottom"] .atr-tour-arrow {
+  top: -10px;
+  left: var(--arrow-left, 28px);
+  background-color: #121316;
+  border-top: 3px solid #121316;
+  border-left: 3px solid #121316;
+  box-shadow: -1.5px -1.5px 0 0 #F2B705;
+}
+
+.atr-tour-popover[data-placement="top"] .atr-tour-arrow {
+  bottom: -10px;
+  left: var(--arrow-left, 28px);
+  background-color: #F5F1E8;
+  border-right: 3px solid #121316;
+  border-bottom: 3px solid #121316;
+}
+
+.atr-tour-popover[data-placement="right"] .atr-tour-arrow {
+  left: -10px;
+  top: var(--arrow-top, 48px);
+  background-color: #FCFBF7;
+  border-left: 3px solid #121316;
+  border-bottom: 3px solid #121316;
+}
+
+.atr-tour-popover[data-placement="left"] .atr-tour-arrow {
+  right: -10px;
+  top: var(--arrow-top, 48px);
+  background-color: #FCFBF7;
+  border-top: 3px solid #121316;
+  border-right: 3px solid #121316;
+}
+
+.atr-tour-popover[data-placement="floating"] .atr-tour-arrow {
+  display: none;
+}
+
+.atr-tour-resume {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 62;
+  max-width: calc(100vw - 2rem);
+}
+
+@media (max-width: 639px) {
+  .atr-tour-popover {
+    left: 0.75rem !important;
+    right: 0.75rem !important;
+    bottom: 0.75rem !important;
+    top: auto !important;
+    width: auto !important;
+    max-height: 48vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .atr-tour-popover .atr-tour-copy {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .atr-tour-arrow {
+    display: none !important;
+  }
+
+  body.atr-tour-mobile-space {
+    padding-bottom: 50vh;
+  }
+
+  .atr-tour-resume {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atr-tour-scrim,
+  .atr-tour-ring,
+  .atr-tour-popover {
+    transition: none !important;
+  }
+
+  .atr-tour-ring.atr-tour-ring-pulse {
+    animation: none !important;
+  }
+}

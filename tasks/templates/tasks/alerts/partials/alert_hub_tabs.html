@@ -1,5 +1,5 @@
 {% with active_url=request.resolver_match.url_name %}
-<nav aria-label="Navigasi pengingat" class="bg-vellum border-2 border-carbon p-2 flex flex-wrap items-center justify-between gap-2 font-mono text-xs uppercase font-bold">
+<nav aria-label="Navigasi pengingat" data-tour-target="alerts-hub" class="bg-vellum border-2 border-carbon p-2 flex flex-wrap items-center justify-between gap-2 font-mono text-xs uppercase font-bold">
   <div data-rb-pill-nav class="relative flex flex-wrap items-center gap-1.5">
     <a href="{% url 'alerts:inbox' %}"
        class="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-2 border-2 transition-colors {% if active_url == 'inbox' %}bg-carbon text-cadmium border-carbon{% else %}bg-cotton text-carbon border-carbon/30 hover:border-carbon hover:bg-cadmium{% endif %}"
